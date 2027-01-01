@@ -2167,6 +2167,17 @@ button:focus-visible {
   color: #8a7768;
 }
 
+/* ---------- へんな すがた ---------- */
+.cell.mine {
+  background: linear-gradient(180deg, #fff8dc, #ffe9b0);
+  box-shadow: 0 0 0 2px #f0b84a inset;
+}
+.cell.unknown small {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #9a8878;
+}
+
 </style>
 </head>
 <body>
@@ -2509,8 +2520,12 @@ button:focus-visible {
   ].map(function (r) {
     return { id: r[0], kanji: r[1], kana: r[2], km: r[3] };
   });
-  // えき に ついた ときの コイン、1しゅう した ときの コイン、1くかん の みちの 長さ(もとの 長さ + 1km あたり)
-  var TRIP_RULE = { stationCoins: 10, lapCoins: 300, segBase: 1500, segPerKm: 900 };
+  /*
+   * walkKm = 1しゅう を あるく 道のり(せんろ は 34.5km だが、みちを あるくと およそ 40km。運用者の指定)。
+   * えき に つく たびに stationCoins。おおきな えき(bigStations)では bigCoins と ガチャけん bigTickets まい。
+   * 1しゅう で lapCoins と ガチャけん lapTickets まい、はじめての 1しゅう で きせかえ。segBase・segPerKm は 画面の みちの 長さ。
+   */
+  var TRIP_RULE = { walkKm: 40, railKm: 34.5, stationCoins: 20, bigStations: ['ueno', 'ikebukuro', 'shinjuku', 'shibuya', 'shinagawa'], bigCoins: 100, bigTickets: 3, lapCoins: 1000, lapTickets: 10, segBase: 1500, segPerKm: 900 };
   // 1くかん ぶんの「おでかけ先」を つくる(i = いま いる えき の ばんごう)
   var YAMA_SEGS = YAMANOTE.map(function (from, i) {
     var to = YAMANOTE[(i + 1) % YAMANOTE.length];
@@ -2522,7 +2537,8 @@ button:focus-visible {
       from: from,
       to: to,
       km: from.km,
-      cost: Math.round(from.km * STEPS_PER_KM),
+      walkKm: Math.round(((from.km * TRIP_RULE.walkKm) / TRIP_RULE.railKm) * 10) / 10,
+      cost: Math.round((((from.km * TRIP_RULE.walkKm) / TRIP_RULE.railKm) * STEPS_PER_KM) / 10) * 10,
       width: width,
       minX: 60,
       maxX: width - 60,
@@ -2801,6 +2817,8 @@ button:focus-visible {
     { id: 'trip_beach', name: 'うみだ!', desc: 'うみべ の とうだい に のぼる', coins: 20, test: function (s) { return (s.trips.visits.beach || 0) >= 1; } },
     { id: 'yamanote_10', name: 'えきスタンプ 10こ', desc: 'やまのてせんの えき を 10こ めぐる', coins: 30, test: function (s) { return Object.keys(s.trips.yamanote.stamps).length >= 10; } },
     { id: 'comeback', name: 'おかえり!', desc: 'おそらへ いった ねこ を あるいて むかえに いく', coins: 50, test: function (s) { return s.counters.revived >= 1; } },
+    { id: 'odd1', name: 'なんか へんだぞ?', desc: 'ねこ が へんな すがた に へんしん する', coins: 30, test: function (s) { return Object.keys(s.oddSeen).length >= 1; } },
+    { id: 'odd3', name: 'へんしん コレクター', desc: 'へんな すがた を 3しゅるい みつける', coins: 100, test: function (s) { return Object.keys(s.oddSeen).length >= 3; } },
     { id: 'gacha_ten', name: '10れん デビュー', desc: '10れん ガチャを ひく', coins: 20, test: function (s) { return s.gacha.tens >= 1; } },
     { id: 'gacha_top', name: 'おおあたり!', desc: 'ガチャで ★4 を あてる', coins: 50, test: function (s) { return s.gacha.best >= 4; } },
     { id: 'yamanote_lap', name: 'ぐるっと いっしゅう', desc: 'やまのてせんを 1しゅう する', coins: 100, test: function (s) { return s.trips.yamanote.laps >= 1; } }
@@ -2950,6 +2968,7 @@ button:focus-visible {
       counters: { walks: 0, distance: 0, feeds: 0, plays: 0, brushes: 0, pets: 0, missions: 0, logins: 1, revived: 0 },
       fedAt: nowMs, // さいごに ごはんを たべた とき(ここから 日数を かぞえる)
       gone: null, // おそらに いる あいだ: { at: しった とき, steps: それから あるいた 歩数 }
+      oddSeen: {}, // これまでに みつけた へんな すがた(ずかん用。みんなで 共通)
       empty: false, // おせわ する ねこ が 1ぴきも いない とき true
       memorial: [], // かえって こなかった ねこ の おもいで
       lastOmikujiDay: null,
@@ -3028,7 +3047,15 @@ button:focus-visible {
 
   function newGrowth() {
     // tally=いまの区間(前の分かれ道から)の そだてかた / life=うまれてからの合計
-    return { personality: null, skill: null, form: null, way: null, tally: zeroTally(), life: zeroTally() };
+    // quirks=そだてかた の「くせ」の 回数 / odd=へんな すがた(なければ null)
+    return { personality: null, skill: null, form: null, way: null, tally: zeroTally(), life: zeroTally(), quirks: zeroQuirks(), odd: null };
+  }
+  function zeroQuirks() {
+    var q = {};
+    QUIRKS.forEach(function (k) {
+      q[k] = 0;
+    });
+    return q;
   }
 
   function newDaily(day) {
@@ -3071,6 +3098,54 @@ button:focus-visible {
     }
     if (up && up.branches.length) result.branches = up.branches;
     return result;
+  }
+
+  /* ---------- へんな しんか(そだてかた の くせ) ---------- */
+
+  /*
+   * ふつうの 分かれ道 とは べつに、そだてかた の「くせ」が たまると へんな すがた に かわる(1ぴき に 1つ。かわったら もどらない)。
+   * くせ: starve=ぐったり するまで おなかを すかせて から ごはん / glut=おなかが すいていない のに ごはん /
+   *       nap=ねかせた 回数 / brush=ブラシの 回数 / back=おそらから かえって きた 回数
+   * お世話ポイントが ODD_MIN_CARE に なるまで(こねこ の あいだ)は かわらない。
+   */
+  var QUIRKS = ['starve', 'glut', 'nap', 'brush', 'back'];
+  var ODD_MIN_CARE = 30;
+  var ODD_GLUT_FROM = 60; // おなか が これ いじょう ある ときの ごはん を「たべすぎ」と かぞえる
+  var ODD_FORMS = [
+    { id: 'ghost', name: 'ふわふわ おばけ', icon: '👻', quirk: 'back', need: 1, hint: 'おそらへ いって、かえって くる と…', note: 'おそらから かえって きて、ひとだま が ついて くるように なった。さびしがりに くい', why: 'おそらから かえって きた からだよ' },
+    { id: 'wild', name: 'のらの おやぶん', icon: '🩹', quirk: 'starve', need: 3, hint: 'ぐったり するまで おなかを すかせる のを なんども のりこえる と…', note: 'なんども ぎりぎりを くぐりぬけて、たくましく なった。はらぺこ に 1にち ながく たえられる', why: 'ぐったり するまで おなかを すかせた ことが なんども あった からだよ' },
+    { id: 'round', name: 'まんまる だいふく', icon: '🍡', quirk: 'glut', need: 25, hint: 'おなかが すいていない のに ごはんを あげつづける と…', note: 'たべすぎて まんまるに。ごはんで もっと ごきげんに なるけれど、あるくと つかれやすい', why: 'おなかが すいていない ときにも たくさん たべた からだよ' },
+    { id: 'sleepy', name: 'ねぼすけ まくら', icon: '💤', quirk: 'nap', need: 20, hint: 'とにかく よく ねかせる と…', note: 'ねるのが だいすきに。ねると げんきが はやく もどる', why: 'たくさん ねた からだよ' },
+    { id: 'shiny', name: 'ぴかぴか きらりん', icon: '✨', quirk: 'brush', need: 40, hint: 'なんども なんども ブラシを する と…', note: 'けが ぴかぴかに ひかるように。よごれにくい', why: 'たくさん ブラシを して もらった からだよ' }
+  ];
+  var ODD_EFFECT = { wildDays: 1, roundFeedMood: 1.5, roundWalkEnergy: 1.2, sleepyRest: 1.5, shinyClean: 0.6, ghostMood: 0.5 };
+
+  function isOdd(c, id) {
+    return !!c.growth && c.growth.odd === id;
+  }
+  function addQuirk(state, key) {
+    state.growth.quirks[key] = Math.min(9999, state.growth.quirks[key] + 1);
+  }
+  // くせ が たまって いれば へんな すがた に かわる。かわった ときは 知らせ(分かれ道 と 同じ 形)を 返す
+  function checkOdd(state) {
+    var g = state.growth;
+    if (g.odd || state.careScore < ODD_MIN_CARE) return null;
+    for (var i = 0; i < ODD_FORMS.length; i++) {
+      var f = ODD_FORMS[i];
+      if (g.quirks[f.quirk] < f.need) continue;
+      g.odd = f.id;
+      state.oddSeen[f.id] = true;
+      return { type: 'branch', kind: 'odd', label: 'へんしん', id: f.id, name: f.name, note: f.note, reason: '', why: f.why };
+    }
+    return null;
+  }
+  // へんな すがた の いちらん(ずかん用)。みつけた もの だけ なまえ が わかる
+  function oddList(state) {
+    var g = state.growth;
+    return ODD_FORMS.map(function (f) {
+      var seen = !!state.oddSeen[f.id];
+      return { id: f.id, icon: f.icon, name: seen ? f.name : '???', hint: f.hint, note: seen ? f.note : '', seen: seen, mine: g.odd === f.id, count: Math.min(f.need, g.quirks[f.quirk]), need: f.need };
+    });
   }
 
   /* ---------- 育て方で変わる 成長の分かれ道 ---------- */
@@ -3144,6 +3219,8 @@ button:focus-visible {
       g.tally = zeroTally(); // 次の分かれ道は、ここからの そだてかた で決まる
       out.push({ type: 'branch', kind: b.kind, label: b.label, id: got.id, name: got.name, note: got.note, reason: reason.name });
     }
+    var odd = checkOdd(state);
+    if (odd) out.push(odd);
     return out;
   }
 
@@ -3159,12 +3236,13 @@ button:focus-visible {
   function lookOf(state) {
     var g = state.growth;
     var form = g.form ? findById(FORMS, g.form) : null;
-    return { personality: g.personality, group: form ? form.group : null };
+    return { personality: g.personality, group: form ? form.group : null, odd: g.odd || null };
   }
 
   // 名前の下に出す ひとこと(こねこ → せいかく → おとなの すがた)
   function titleOf(state) {
     var g = state.growth;
+    if (g.odd) return findById(ODD_FORMS, g.odd).name;
     if (g.form) return findById(FORMS, g.form).name;
     if (g.personality) return findById(PERSONALITIES, g.personality).name;
     return stageOf(state.careScore).name;
@@ -3195,6 +3273,7 @@ button:focus-visible {
       skill: g.skill ? findById(SKILLS, g.skill) : null,
       form: g.form ? findById(FORMS, g.form) : null,
       way: g.way ? findById(WAYS, g.way) : null,
+      odd: g.odd ? findById(ODD_FORMS, g.odd) : null,
       axes: AXES.map(function (a) {
         return { id: a.id, name: a.name, icon: a.icon, value: Math.floor(basis[a.id]), share: total > 0 ? basis[a.id] / total : 0 };
       }),
@@ -3246,11 +3325,12 @@ button:focus-visible {
     var hungerRate = DECAY_PER_MIN.hunger * (state.sleeping ? 0.5 : 1);
     var moodRate = DECAY_PER_MIN.mood * (s.hunger <= 20 || s.clean <= 20 ? 2 : 1);
     if (state.sleeping) moodRate = 0;
+    if (isOdd(state, 'ghost')) moodRate *= ODD_EFFECT.ghostMood;
     decay(s, 'hunger', hungerRate * min);
     decay(s, 'mood', moodRate * min);
-    decay(s, 'clean', DECAY_PER_MIN.clean * (hasSkill(state, 'neat') ? SKILL_EFFECT.neatDecay : 1) * min);
+    decay(s, 'clean', DECAY_PER_MIN.clean * (hasSkill(state, 'neat') ? SKILL_EFFECT.neatDecay : 1) * (isOdd(state, 'shiny') ? ODD_EFFECT.shinyClean : 1) * min);
     if (state.walk) return false;
-    var rate = state.sleeping ? SLEEP_ENERGY_PER_MIN : REST_ENERGY_PER_MIN;
+    var rate = state.sleeping ? SLEEP_ENERGY_PER_MIN * (isOdd(state, 'sleepy') ? ODD_EFFECT.sleepyRest : 1) : REST_ENERGY_PER_MIN;
     s.energy = clamp(s.energy + rate * min, 0, 100);
     if (state.sleeping && s.energy >= 100) {
       state.sleeping = false;
@@ -3418,8 +3498,12 @@ button:focus-visible {
       return { stage: 'gone', days: 0, steps: c.gone.steps, need: STARVE.reviveSteps, toGo: Math.max(0, STARVE.reviveSteps - c.gone.steps), daysLeft: Math.ceil(left) };
     }
     var days = Math.max(0, (nowMs - c.fedAt) / DAY_MS);
-    var stage = days >= STARVE.weakDays ? 'weak' : days >= STARVE.hungryDays ? 'hungry' : 'ok';
-    return { stage: stage, days: Math.floor(days), daysLeft: Math.max(0, Math.ceil(STARVE.goneDays - days)) };
+    var extra = isOdd(c, 'wild') ? ODD_EFFECT.wildDays : 0; // のらの おやぶん は 1にち ながく たえられる
+    var stage = days >= STARVE.weakDays + extra ? 'weak' : days >= STARVE.hungryDays + extra ? 'hungry' : 'ok';
+    return { stage: stage, days: Math.floor(days), daysLeft: Math.max(0, Math.ceil(STARVE.goneDays + extra - days)) };
+  }
+  function goneAfterMs(c) {
+    return (STARVE.goneDays + (isOdd(c, 'wild') ? ODD_EFFECT.wildDays : 0)) * DAY_MS;
   }
   function weakReason(state) {
     return !state.gone && !state.empty && hungerOf(state, state.lastTick).stage === 'weak' ? 'おなかが すいて うごけないにゃ… さきに ごはんを あげよう' : null;
@@ -3443,7 +3527,7 @@ button:focus-visible {
     var events = [];
     var limit = STARVE.reviveDays * DAY_MS;
     function check(c, active) {
-      if (!c.gone && nowMs - c.fedAt >= STARVE.goneDays * DAY_MS) {
+      if (!c.gone && nowMs - c.fedAt >= goneAfterMs(c)) {
         if (active && state.walk) finishWalk(state, nowMs, 'carry');
         c.gone = { at: nowMs, steps: 0 };
         c.sleeping = false;
@@ -3496,6 +3580,7 @@ button:focus-visible {
         c.stats[k] = STARVE.back[k];
       });
       state.counters.revived += 1;
+      c.growth.quirks.back = Math.min(9999, c.growth.quirks.back + 1);
       back.push({ name: c.name, active: active, message: '🌟 ' + c.name + 'が おそらから かえって きた! おかえり!' });
     }
     if (!state.empty) walk(state, true);
@@ -3663,8 +3748,11 @@ button:focus-visible {
       if ((state.inventory[foodId] || 0) <= 0) return { ok: false, message: food.name + 'が ないよ。まちで かってこよう' };
       state.inventory[foodId] -= 1;
     }
+    // くせ: ぐったり するまで すかせて からの ごはん(ぎりぎり)、おなかが すいていない のに ごはん(たべすぎ)
+    if (hungerOf(state, isNum(nowMs) ? nowMs : state.lastTick).stage === 'weak') addQuirk(state, 'starve');
+    else if (state.stats.hunger >= ODD_GLUT_FROM) addQuirk(state, 'glut');
     addStat(state, 'hunger', food.hunger * (hasSkill(state, 'cook') ? SKILL_EFFECT.cookHunger : 1));
-    addStat(state, 'mood', food.mood);
+    addStat(state, 'mood', food.mood * (isOdd(state, 'round') ? ODD_EFFECT.roundFeedMood : 1));
     state.fedAt = isNum(nowMs) ? nowMs : Math.max(state.fedAt, state.lastTick); // はらぺこ の 日数を 0 に もどす
     state.counters.feeds += 1;
     addTally(state, 'food', food.free ? AXIS_POINTS.feed : AXIS_POINTS.treat);
@@ -3694,6 +3782,7 @@ button:focus-visible {
     addStat(state, 'clean', 30);
     addStat(state, 'mood', 5);
     state.counters.brushes += 1;
+    addQuirk(state, 'brush');
     addTally(state, 'groom', AXIS_POINTS.brush);
     homeCare(state);
     var up = addCare(state, 2);
@@ -3706,6 +3795,7 @@ button:focus-visible {
     if (state.sleeping) return { ok: false, message: 'もう ねているよ' };
     if (state.stats.energy >= 95) return { ok: false, message: 'まだ ねむくないにゃ' };
     state.sleeping = true;
+    addQuirk(state, 'nap');
     return { ok: true, message: 'おやすみ… すやすや' };
   }
 
@@ -3921,7 +4011,7 @@ button:focus-visible {
     w.x = nx;
     w.distance += moved;
     addTally(state, 'walk', moved / WALK_STEP_LEN / AXIS_POINTS.walkStepsPer);
-    addStat(state, 'energy', (-moved / WALK_COST.energyPer) * (hasSkill(state, 'legs') ? SKILL_EFFECT.legsEnergy : 1));
+    addStat(state, 'energy', (-moved / WALK_COST.energyPer) * (hasSkill(state, 'legs') ? SKILL_EFFECT.legsEnergy : 1) * (isOdd(state, 'round') ? ODD_EFFECT.roundWalkEnergy : 1));
     addStat(state, 'hunger', -moved / WALK_COST.hungerPer);
     addStat(state, 'clean', -moved / WALK_COST.cleanPer);
     addStat(state, 'mood', moved / WALK_COST.moodPer);
@@ -4115,11 +4205,18 @@ button:focus-visible {
       var firstTime = !trip.stamps[seg.to.id];
       trip.stamps[seg.to.id] = true;
       var gain = TRIP_RULE.stationCoins;
+      var tickets = 0;
+      var big = TRIP_RULE.bigStations.indexOf(seg.to.id) >= 0;
+      if (big) {
+        gain += TRIP_RULE.bigCoins;
+        tickets += TRIP_RULE.bigTickets;
+      }
       var lap = next === 0;
       var prize = null;
       if (lap) {
         trip.laps += 1;
         gain += TRIP_RULE.lapCoins;
+        tickets += TRIP_RULE.lapTickets;
         if (!state.outfit.owned.ekicho) {
           state.outfit.owned.ekicho = true;
           prize = findById(OUTFITS, 'ekicho');
@@ -4127,8 +4224,9 @@ button:focus-visible {
       }
       state.coins += gain;
       w.coins += gain;
+      state.gacha.tickets += tickets;
       addStat(state, 'mood', lap ? 30 : 10);
-      var arrival = { station: seg.to, index: next, firstTime: firstTime, coins: gain, lap: lap, laps: trip.laps, prize: prize, stamps: Object.keys(trip.stamps).length };
+      var arrival = { station: seg.to, index: next, firstTime: firstTime, coins: gain, tickets: tickets, big: big, lap: lap, laps: trip.laps, prize: prize, stamps: Object.keys(trip.stamps).length };
       var done = finishWalk(state, nowMs, 'arrive');
       done.arrival = arrival;
       return { ok: true, type: 'station', finished: done, arrival: arrival, message: seg.to.kana + 'えき に ついた!' };
@@ -5598,6 +5696,7 @@ button:focus-visible {
         if (state.outfit[slot.id]) pts += 6;
       });
       if (g.personality === 'dandy') pts += 7;
+      if (g.odd === 'shiny') pts += 6;
     } else if (theme.id === 'power') {
       pts += Math.min(18, Math.floor(state.steps.count / 500));
       if (g.personality === 'rascal' || g.personality === 'explorer') pts += 7;
@@ -5815,12 +5914,14 @@ button:focus-visible {
         row.from = plan.area.from;
         row.to = plan.area.to;
         row.km = plan.area.km;
+        row.walkKm = plan.area.walkKm;
+        row.big = TRIP_RULE.bigStations.indexOf(plan.area.to.id) >= 0;
         row.at = trip.at;
         row.laps = trip.laps;
         row.stamps = Object.keys(trip.stamps).length;
         row.total = YAMANOTE.length;
         row.stations = YAMANOTE.map(function (st, i) {
-          return { id: st.id, kanji: st.kanji, kana: st.kana, here: i === trip.at, stamped: !!trip.stamps[st.id] };
+          return { id: st.id, kanji: st.kanji, kana: st.kana, here: i === trip.at, stamped: !!trip.stamps[st.id], big: TRIP_RULE.bigStations.indexOf(st.id) >= 0 };
         });
       } else if (a.id !== 'town') {
         var mine = AREA_TREASURES.filter(function (t) {
@@ -5917,6 +6018,11 @@ button:focus-visible {
         kids: isNum(m.kids) ? clamp(Math.floor(m.kids), 0, 99) : 0
       });
     });
+    s.oddSeen = {};
+    ODD_FORMS.forEach(function (f) {
+      if (raw.oddSeen && raw.oddSeen[f.id] === true) s.oddSeen[f.id] = true;
+    });
+    if (s.growth.odd) s.oddSeen[s.growth.odd] = true;
     s.mini = sanitizeMini(raw.mini);
     s.contest = sanitizeContest(raw.contest);
     s.meet = sanitizeMeet(raw.meet);
@@ -6019,6 +6125,11 @@ button:focus-visible {
     AXES.forEach(function (a) {
       if (g.life[a.id] < g.tally[a.id]) g.life[a.id] = g.tally[a.id];
     });
+    var q = raw.quirks && typeof raw.quirks === 'object' ? raw.quirks : {};
+    QUIRKS.forEach(function (k) {
+      if (isNum(q[k]) && q[k] > 0) g.quirks[k] = Math.min(9999, Math.floor(q[k]));
+    });
+    if (findById(ODD_FORMS, raw.odd)) g.odd = raw.odd;
     return g;
   }
 
@@ -6313,6 +6424,11 @@ button:focus-visible {
     areaOf: areaOf,
     areaList: areaList,
     walkNextStop: walkNextStop,
+    ODD_FORMS: ODD_FORMS,
+    ODD_EFFECT: ODD_EFFECT,
+    ODD_MIN_CARE: ODD_MIN_CARE,
+    ODD_GLUT_FROM: ODD_GLUT_FROM,
+    oddList: oddList,
     GACHA: GACHA,
     pullGacha: pullGacha,
     gachaSummary: gachaSummary,
@@ -6826,7 +6942,7 @@ button:focus-visible {
    *   ruff=むなげ / tailW=しっぽの太さ / tailPlume=しっぽの先のふさ / smile=にっこり口
    *   earFold=片耳の先が折れている / chestHeart=胸のハートのもよう
    */
-  var LOOK_BASE = { bodyW: 1, tall: 1, ear: 1, earTuft: 0, earFold: 0, eye: 1, lash: 0, brow: 0, fang: 0, cheek: 0, blush: 1, ruff: 0, chestHeart: 0, tailW: 1, tailPlume: 0, smile: 0 };
+  var LOOK_BASE = { bodyW: 1, tall: 1, ear: 1, earTuft: 0, earFold: 0, eye: 1, lash: 0, brow: 0, fang: 0, cheek: 0, blush: 1, ruff: 0, chestHeart: 0, tailW: 1, tailPlume: 0, smile: 0, wisp: 0, scar: 0, lid: 0, cap: 0, shine: 0 };
   var LOOK_MUL = { bodyW: 1, tall: 1, ear: 1, eye: 1, blush: 1, tailW: 1 }; // 掛け算で重ねる項目(ほかは大きいほうを採る)
   var LOOK_PERSONALITY = {
     gourmand: { bodyW: 1.2, cheek: 0.6, blush: 1.2 },
@@ -6842,15 +6958,24 @@ button:focus-visible {
     life: { ruff: 1, tailPlume: 1, tailW: 1.15, lash: 1 }
   };
 
+  // へんな すがた(そだてかた の くせ で かわる)。ふつうの すがた に 重ねる
+  var LOOK_ODD = {
+    ghost: { wisp: 1, eye: 1.06 }, // ひとだま が ついてくる、うしろが ぼんやり ひかる
+    wild: { scar: 1, brow: 1, fang: 1, bodyW: 0.95, ear: 1.06 }, // きず と ばんそうこう、きりっとした まゆ
+    round: { bodyW: 1.48, cheek: 1, blush: 1.4, tall: 0.95 }, // まんまる
+    sleepy: { lid: 1, cap: 1 }, // とろんとした 目、ナイトキャップ
+    shiny: { shine: 1, lash: 1 } // きらきら ひかる
+  };
   function lookFor(growth) {
     var look = Object.create(LOOK_BASE);
     if (!growth) return look;
-    [LOOK_PERSONALITY[growth.personality], LOOK_GROUP[growth.group]].forEach(function (part) {
+    [LOOK_PERSONALITY[growth.personality], LOOK_GROUP[growth.group], LOOK_ODD[growth.odd]].forEach(function (part) {
       if (!part) return;
       Object.keys(part).forEach(function (k) {
         look[k] = LOOK_MUL[k] ? look[k] * part[k] : Math.max(look[k], part[k]);
       });
     });
+    look.bodyW = Math.min(look.bodyW, 1.62); // 重ねすぎて 絵が くずれない ように
     return look;
   }
 
@@ -7760,6 +7885,9 @@ button:focus-visible {
     var lx = (o.lookX || 0) * s;
     var outfit = o.outfit || null;
     var look = o.look || LOOK_BASE;
+    var tt = o.t || 0;
+    if (look.wisp > 0) glowDot(ctx, cx, cy, 54 * s, '#CFE8FF', 0.42); // おばけ: うしろが ぼんやり ひかる
+    if (look.shine > 0) glowDot(ctx, cx, cy - 4 * s, 50 * s, '#FFF6C8', 0.38);
     if (outfit && outfit.neck) drawNeckItem(ctx, outfit.neck, cx, cy, s);
     drawEars(ctx, c, cx, cy, s, look);
     var hp = headPath(cx, cy, s, look.cheek);
@@ -7834,8 +7962,10 @@ button:focus-visible {
       cc = Object.create(c);
       cc.eyeLid = c.base;
     }
-    drawEye(ctx, cc, cx + lx - 14.5 * s, cy + 2 * s, s * look.eye, face, o.blink, -1);
-    drawEye(ctx, cc, cx + lx + 14.5 * s, cy + 2 * s, s * look.eye, face, o.blink, 1);
+    // ねぼすけ: いつも とろんと した 目(うれしい とき・たべている とき いがい)
+    var eyeFace = look.lid > 0 && (face === 'normal' || face === 'sad') ? 'tired' : face;
+    drawEye(ctx, cc, cx + lx - 14.5 * s, cy + 2 * s, s * look.eye, eyeFace, o.blink, -1);
+    drawEye(ctx, cc, cx + lx + 14.5 * s, cy + 2 * s, s * look.eye, eyeFace, o.blink, 1);
     var featCol = c.darkFur ? '#15111a' : '#3b2a22';
     var eyesOpen = !(o.blink || face === 'sleep');
     for (side = -1; side <= 1; side += 2) {
@@ -7924,8 +8054,114 @@ button:focus-visible {
         ctx.stroke();
       }
     }
+    if (look.scar > 0) {
+      // のらの おやぶん: 目の上の きず と、ほっぺの ばんそうこう
+      var sx = cx + lx + 14.5 * s;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(150,66,58,0.9)';
+      ctx.lineWidth = 1.7 * s;
+      ctx.beginPath();
+      ctx.moveTo(sx - 2.5 * s, cy - 11 * s);
+      ctx.lineTo(sx + 3.5 * s, cy + 10.5 * s);
+      ctx.stroke();
+      ctx.lineWidth = 1.1 * s;
+      ctx.beginPath();
+      ctx.moveTo(sx - 3.6 * s, cy - 6 * s);
+      ctx.lineTo(sx + 1.4 * s, cy - 7.4 * s);
+      ctx.moveTo(sx - 0.8 * s, cy + 6.4 * s);
+      ctx.lineTo(sx + 4.6 * s, cy + 5 * s);
+      ctx.stroke();
+      ctx.restore();
+      var bx = cx + lx - 23 * s;
+      var by = cy + 13.5 * s;
+      for (var bi = -1; bi <= 1; bi += 2) {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(bi * 0.7);
+        shape(ctx, rrPath(-6.5 * s, -2.1 * s, 13 * s, 4.2 * s, 2 * s), linGrad(ctx, 0, -2.1 * s, 0, 2.1 * s, [0, '#FBE6C6', 1, '#E6C598']), 'rgba(150,105,60,0.85)', Math.max(0.6, 0.8 * s));
+        ctx.restore();
+      }
+    }
     if (outfit && outfit.face && face !== 'sleep') drawFaceItem(ctx, outfit.face, cx, cy, s, lx, look.eye);
     if (outfit && outfit.head) drawHeadItem(ctx, outfit.head, cx, cy, s);
+    else if (look.cap > 0) {
+      // ねぼすけ まくら: ナイトキャップ(ぼうし を かぶって いない とき だけ)
+      ctx.save();
+      ctx.translate(cx, cy - 29 * s);
+      var cap = new Path2D();
+      cap.moveTo(-18 * s, 2 * s);
+      cap.quadraticCurveTo(-12 * s, -27 * s, 8 * s, -25 * s);
+      cap.quadraticCurveTo(27 * s, -23 * s, 31 * s, -3 * s);
+      cap.quadraticCurveTo(21 * s, -13 * s, 16 * s, 2 * s);
+      cap.closePath();
+      shape(ctx, cap, linGrad(ctx, -18 * s, -26 * s, 30 * s, 2 * s, [0, '#B9D3F7', 0.5, '#7FA8E8', 1, '#4F78C4']), '#2F4E86', Math.max(0.9, 1.3 * s), function () {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        for (var q = 0; q < 5; q++) {
+          ctx.beginPath();
+          ctx.arc(-9 * s + q * 8 * s, -8 * s - (q % 2) * 6 * s, 1.5 * s, 0, TAU);
+          ctx.fill();
+        }
+      });
+      shape(ctx, rrPath(-20 * s, -2 * s, 38 * s, 7.5 * s, 3.7 * s), linGrad(ctx, 0, -2 * s, 0, 5.5 * s, [0, '#FFFFFF', 1, '#DCE6F4']), '#8A9CBC', Math.max(0.8, 1 * s));
+      shape(ctx, ellPath(31 * s, -1 * s, 5.4 * s, 5.4 * s), ballGrad(ctx, 31 * s, -1 * s, 5.4 * s, '#FFFFFF', '#F1F5FB', '#C9D6EA'), '#8A9CBC', Math.max(0.7, 0.9 * s));
+      ctx.restore();
+    }
+    if (look.shine > 0) {
+      // ぴかぴか きらりん: あたまの つや と、まわりの きらきら
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+      ctx.lineWidth = 2.4 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2 * s, 33 * s, Math.PI * 1.18, Math.PI * 1.42);
+      ctx.stroke();
+      ctx.restore();
+      drawSparkle(ctx, cx - 40 * s, cy - 20 * s, (4 + Math.sin(tt * 4) * 1.6) * s, 0.95, '#FFE58A');
+      drawSparkle(ctx, cx + 42 * s, cy - 4 * s, (3.2 + Math.cos(tt * 3.4) * 1.4) * s, 0.9, '#ffffff');
+      drawSparkle(ctx, cx + 24 * s, cy - 40 * s, (2.6 + Math.sin(tt * 5 + 1) * 1.2) * s, 0.85, '#FFE58A');
+      drawSparkle(ctx, cx - 26 * s, cy - 42 * s, (3 + Math.cos(tt * 4.4 + 2) * 1.3) * s, 0.9, '#ffffff');
+      drawSparkle(ctx, cx - 46 * s, cy + 10 * s, (2.4 + Math.sin(tt * 3.8 + 3) * 1.1) * s, 0.8, '#FFE58A');
+    }
+    if (look.wisp > 0) {
+      // ふわふわ おばけ: ついてくる ひとだま
+      if (!(outfit && outfit.head)) {
+        // おでこの 白い さんかく(ぼうし を かぶって いない とき だけ)
+        var tri = polyPath([cx + lx - 8 * s, cy - 21 * s, cx + lx + 8 * s, cy - 21 * s, cx + lx, cy - 35 * s]);
+        shape(ctx, tri, linGrad(ctx, 0, cy - 35 * s, 0, cy - 21 * s, [0, '#FFFFFF', 1, '#E3ECF8']), 'rgba(120,140,175,0.9)', Math.max(0.7, 1 * s));
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 2 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + lx - 8 * s, cy - 21 * s);
+        ctx.quadraticCurveTo(cx + lx - 22 * s, cy - 23 * s, cx + lx - 29 * s, cy - 15 * s);
+        ctx.moveTo(cx + lx + 8 * s, cy - 21 * s);
+        ctx.quadraticCurveTo(cx + lx + 22 * s, cy - 23 * s, cx + lx + 29 * s, cy - 15 * s);
+        ctx.stroke();
+      }
+      // ひとだま(大きいの と 小さいの)
+      var wisps = [
+        [46, -30, 1.5, 0],
+        [-46, -44, 0.9, 1.7]
+      ];
+      for (var wi = 0; wi < wisps.length; wi++) {
+        var wsc = wisps[wi][2] * s;
+        var wx = cx + wisps[wi][0] * s + Math.sin(tt * 1.6 + wisps[wi][3]) * 3 * s;
+        var wy = cy + wisps[wi][1] * s + Math.sin(tt * 2.3 + wisps[wi][3]) * 4 * s;
+        var sway = Math.sin(tt * 5 + wisps[wi][3]) * 2.4 * wsc;
+        glowDot(ctx, wx, wy, 18 * wsc, '#BFE6FF', 0.75);
+        var flame = new Path2D();
+        flame.moveTo(wx + sway, wy - 13 * wsc);
+        flame.bezierCurveTo(wx + 9 * wsc, wy - 3 * wsc, wx + 8 * wsc, wy + 8 * wsc, wx, wy + 8 * wsc);
+        flame.bezierCurveTo(wx - 8 * wsc, wy + 8 * wsc, wx - 9 * wsc, wy - 3 * wsc, wx + sway, wy - 13 * wsc);
+        shape(ctx, flame, radGrad(ctx, wx - 1.5 * wsc, wy + 1 * wsc, 0.6 * wsc, wx, wy, 11 * wsc, [0, '#FFFFFF', 0.5, '#CFEBFF', 1, '#7FB8F0']), 'rgba(90,140,200,0.75)', Math.max(0.6, 0.8 * wsc));
+        ctx.fillStyle = '#2B2530';
+        ctx.beginPath();
+        ctx.arc(wx - 2.4 * wsc, wy + 1.4 * wsc, 1.1 * wsc, 0, TAU);
+        ctx.arc(wx + 2.4 * wsc, wy + 1.4 * wsc, 1.1 * wsc, 0, TAU);
+        ctx.fill();
+      }
+    }
   }
 
   function drawTail(ctx, c, pts, width, look) {
@@ -11868,7 +12104,7 @@ button:focus-visible {
         el('div', { class: 'event-top' }, [
           el('b', { text: '🚉 ' + arr.station.kana + 'えき に とうちゃく!' }),
           el('small', { text: arr.station.kanji + '駅 ・ スタンプ ' + arr.stamps + ' / ' + L.YAMANOTE.length + (arr.firstTime ? '(あたらしい スタンプ!)' : '') }),
-          el('p', { text: arr.lap ? 'やまのてせんを ぐるっと 1しゅう した! ' + arr.laps + 'しゅうめ たっせい。コイン +' + arr.coins : 'えき に ついた ごほうび: コイン +' + arr.coins })
+          el('p', { text: (arr.lap ? 'やまのてせんを ぐるっと 1しゅう した! ' + arr.laps + 'しゅうめ たっせい。' : arr.big ? 'おおきな えき に ついた! ' : 'えき に ついた ごほうび: ') + 'コイン +' + L.formatNum(arr.coins) + (arr.tickets ? ' ・ 🎟 ガチャけん +' + arr.tickets : '') })
         ])
       );
       if (arr.prize) body.appendChild(el('p', { class: 'note', text: '🎩 1しゅう の きねんに「' + arr.prize.name + '」を もらったよ。🎀 きせかえ の「あたま」で つけられるよ。' }));
@@ -12934,13 +13170,16 @@ button:focus-visible {
     var list = growthQueue;
     growthQueue = [];
     var body = el('div');
-    body.appendChild(el('div', { class: 'grow-top' }, [myCatCanvas(132), el('p', { text: state.name + 'が せいちょうした!' })]));
+    var oddOnly = list.every(function (b) {
+      return b.kind === 'odd';
+    });
+    body.appendChild(el('div', { class: 'grow-top' }, [myCatCanvas(132), el('p', { text: oddOnly ? 'あれ? ' + state.name + 'の ようすが…!' : state.name + 'が せいちょうした!' })]));
     var ul = el('ul', { class: 'tasks' });
     list.forEach(function (b) {
       ul.appendChild(
         el('li', { class: 'task done' }, [
           el('span', { class: 'mark', text: '✨' }),
-          el('b', null, [b.label + ': ' + b.name, el('small', { text: b.note }), el('small', { text: '「' + b.reason + '」の おせわが いちばん おおかったからだよ' })])
+          el('b', null, [b.label + ': ' + b.name, el('small', { text: b.note }), el('small', { text: b.why || '「' + b.reason + '」の おせわが いちばん おおかったからだよ' })])
         ])
       );
     });
@@ -13376,13 +13615,13 @@ button:focus-visible {
     var box = el('div', { class: 'contest-box trip-box' });
     box.appendChild(el('h3', { text: y.icon + ' ' + y.name }));
     box.appendChild(el('b', { class: 'contest-theme', text: y.from.kana + ' → ' + y.to.kana }));
-    box.appendChild(el('p', { text: y.from.kanji + '駅 から ' + y.to.kanji + '駅 まで ' + y.km.toFixed(1) + 'km。' + y.note + '。' }));
+    box.appendChild(el('p', { text: y.from.kanji + '駅 から ' + y.to.kanji + '駅 まで、あるいて ' + y.walkKm.toFixed(1) + 'km' + (y.big ? '(つぎは おおきな えき ★)' : '') + '。' + y.note + '。' }));
     var bar = el('i');
     bar.style.width = Math.round((y.stamps / y.total) * 100) + '%';
     box.appendChild(el('div', { class: 'trip-meter' }, [el('div', { class: 'meter' }, [bar]), el('span', { text: 'スタンプ ' + y.stamps + ' / ' + y.total + (y.laps ? ' ・ ' + y.laps + 'しゅう' : '') })]));
     var chips = el('div', { class: 'stations' });
     y.stations.forEach(function (st) {
-      chips.appendChild(el('span', { class: 'st' + (st.stamped ? ' on' : '') + (st.here ? ' here' : ''), title: st.kana, text: st.kanji }));
+      chips.appendChild(el('span', { class: 'st' + (st.stamped ? ' on' : '') + (st.here ? ' here' : ''), title: st.kana, text: (st.big ? '★' : '') + st.kanji }));
     });
     box.appendChild(chips);
     var go = el('button', {
@@ -13396,7 +13635,7 @@ button:focus-visible {
     });
     if (!y.canGo) go.disabled = true;
     box.appendChild(go);
-    box.appendChild(el('p', { class: 'note', text: y.canGo ? 'えき に つくたびに スタンプ と コイン。1しゅう(34.5km・およそ 4まん8せんぽ)で とくべつな きせかえ が もらえるよ。' : 'あしあと が あと ' + L.formatNum(y.cost - state.steps.bank) + ' たりないよ。あるいて ためよう。' }));
+    box.appendChild(el('p', { class: 'note', text: y.canGo ? 'えき に つくたびに スタンプ と コイン ' + L.TRIP_RULE.stationCoins + '。★の えき では コイン +' + L.TRIP_RULE.bigCoins + ' と ガチャけん ' + L.TRIP_RULE.bigTickets + 'まい。1しゅう(あるいて およそ ' + L.TRIP_RULE.walkKm + 'km・5まん6せんぽ)で コイン ' + L.formatNum(L.TRIP_RULE.lapCoins) + '・ガチャけん ' + L.TRIP_RULE.lapTickets + 'まい・とくべつな きせかえ。' : 'あしあと が あと ' + L.formatNum(y.cost - state.steps.bank) + ' たりないよ。あるいて ためよう。' }));
     body.appendChild(box);
     openSheet('🐾 どこへ いく?', body);
   }
@@ -13816,6 +14055,28 @@ button:focus-visible {
     var body = el('div');
     body.appendChild(el('h3', { text: 'そだちかた' }));
     body.appendChild(growthSection());
+
+    // へんな すがた(そだてかた の くせ で かわる)。みつけた もの だけ なまえ と 絵が 出る
+    var odds = L.oddList(state);
+    var gotO = odds.filter(function (o) {
+      return o.seen;
+    }).length;
+    body.appendChild(el('h3', { text: 'へんな すがた(' + gotO + ' / ' + odds.length + ')' }));
+    var og = el('div', { class: 'grid friend-grid' });
+    odds.forEach(function (o) {
+      if (o.seen) {
+        var look = L.lookOf(state);
+        var cv = el('canvas', { width: '128', height: '128' });
+        var ocx = cv.getContext('2d');
+        ocx.setTransform(2, 0, 0, 2, 0, 0);
+        D.drawCatIcon(ocx, 64, 64, state.coat, 'adult', 0.4, { neck: null, head: null, face: null }, { personality: look.personality, group: look.group, odd: o.id }, state.salon.eye);
+        og.appendChild(el('div', { class: 'cell' + (o.mine ? ' mine' : '') }, [cv, el('span', { text: o.icon + ' ' + o.name + (o.mine ? '(いま)' : '') }), el('small', { text: o.note })]));
+      } else {
+        og.appendChild(el('div', { class: 'cell unknown' }, [el('span', { class: 'big', text: '?' }), el('span', { text: '???' }), el('small', { text: o.hint + (o.count > 0 ? '(いま ' + o.count + ' / ' + o.need + ')' : '') })]));
+      }
+    });
+    body.appendChild(og);
+    body.appendChild(el('p', { class: 'note', text: 'へんな すがた は、ねこ 1ぴき に 1つ。いちど かわると もどらないよ(こねこ の あいだは かわらない)。ほかの すがた は、べつの ねこ で さがそう。' }));
 
     var gotF = Object.keys(state.friends).length;
     body.appendChild(el('h3', { text: 'ともだち(' + gotF + ' / ' + L.FRIENDS.length + ')' }));
