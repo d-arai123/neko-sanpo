@@ -358,6 +358,89 @@ button {
   transform: translate(-50%, 0) scale(1);
 }
 
+/* ---------- ひらいている イベント(あるときだけ出る) ---------- */
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(100deg, #fff1c9 0%, #ffe1ec 55%, #e3efff 100%);
+  box-shadow: 0 0 0 1.5px #f0cf8a inset, 0 2px 0 rgba(200, 150, 70, 0.25);
+  text-align: left;
+}
+
+.event-row:active {
+  transform: scale(0.985);
+}
+
+.event-icon {
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.event-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.event-text b {
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.event-text small {
+  overflow: hidden;
+  color: #9a6a3a;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.event-tokens {
+  flex: none;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1.5px #f0cf8a inset;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-top {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #fff1c9 0%, #ffe1ec 55%, #e3efff 100%);
+  box-shadow: 0 0 0 1.5px #f0cf8a inset;
+}
+
+.event-top b {
+  display: block;
+  font-size: 17px;
+}
+
+.event-top small {
+  display: block;
+  margin-top: 2px;
+  color: #9a6a3a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.event-top p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
 /* ---------- 歩数と おねがい(横に2つ並べる) ---------- */
 .quick {
   display: grid;
@@ -1505,6 +1588,12 @@ button:focus-visible {
 
   <p class="feeling" id="feeling"></p>
 
+  <button type="button" class="event-row" id="btnEvent" aria-label="イベント" hidden>
+    <span class="event-icon" id="eventIcon" aria-hidden="true">🎍</span>
+    <span class="event-text"><b id="eventName">イベント</b><small id="eventUntil"></small></span>
+    <span class="event-tokens" id="eventTokens">0</span>
+  </button>
+
   <div class="quick" id="quick">
     <button type="button" class="steps-row" id="btnSteps" aria-label="きょう あるいた ほすう">
       <span class="steps-icon" aria-hidden="true">👟</span>
@@ -1811,8 +1900,116 @@ button:focus-visible {
     { id: 'party', slot: 'head', name: 'とんがりぼうし', price: 120 },
     { id: 'crown', slot: 'head', name: 'ちいさな おうかん', price: 500 },
     { id: 'glasses', slot: 'face', name: 'まるメガネ', price: 140 },
-    { id: 'sunglasses', slot: 'face', name: 'サングラス', price: 180 }
+    { id: 'sunglasses', slot: 'face', name: 'サングラス', price: 180 },
+    // ここから下は イベント限定。event の イベント中だけ、tokens まいの「しるし」と こうかん できる(コインでは かえない)
+    { id: 'mikan', slot: 'head', name: 'みかんの ぼうし', event: 'newyear', tokens: 10 },
+    { id: 'mizuhiki', slot: 'neck', name: 'こうはくの むすび', event: 'newyear', tokens: 14 },
+    { id: 'wizard_hat', slot: 'head', name: 'ティルルの まほうぼうし', event: 'tiruru', tokens: 16 },
+    { id: 'star_pendant', slot: 'neck', name: 'ほしの ペンダント', event: 'tiruru', tokens: 12 },
+    { id: 'heart_pendant', slot: 'neck', name: 'ハートの ペンダント', event: 'valentine', tokens: 12 },
+    { id: 'sakura_crown', slot: 'head', name: 'さくらの かんむり', event: 'hanami', tokens: 14 },
+    { id: 'space_helmet', slot: 'head', name: 'ピコラ号の ヘルメット', event: 'pikora', tokens: 18 },
+    { id: 'star_pin', slot: 'head', name: 'ねがいぼしの かざり', event: 'tanabata', tokens: 10 },
+    { id: 'sunflower', slot: 'head', name: 'ひまわりの かざり', event: 'summer', tokens: 12 },
+    { id: 'ninja_band', slot: 'head', name: 'こてまり組の はちまき', event: 'kotemari', tokens: 12 },
+    { id: 'ninja_mask', slot: 'face', name: 'にんじゃの ふくめん', event: 'kotemari', tokens: 14 },
+    { id: 'bunny_ears', slot: 'head', name: 'うさぎの みみ', event: 'tsukimi', tokens: 14 },
+    { id: 'witch_hat', slot: 'head', name: 'まじょの ぼうし', event: 'halloween', tokens: 16 },
+    { id: 'santa_hat', slot: 'head', name: 'サンタの ぼうし', event: 'christmas', tokens: 14 },
+    { id: 'xmas_muffler', slot: 'neck', name: 'クリスマスの マフラー', event: 'christmas', tokens: 12 }
   ];
+
+  /* ----- きせつの イベント・コラボ・とくべつな日 ----- */
+  /*
+   * イベント。from / to は [月, 日] で、毎年 同じ日に ひらく(同じ日に 2つは ひらかない)。
+   *   kind: season=きせつの行事 / collab=コラボ(作品は すべて このゲームの中だけの 架空のもの)
+   *   token: あつめる「しるし」の なまえ / gift: はじまった日に もらえる コイン
+   *   guest: コラボの あいだ 街に くる ねこ(こい の あいてには ならない)
+   */
+  var EVENTS = [
+    { id: 'newyear', kind: 'season', name: 'おしょうがつ', icon: '🎍', token: 'おとしだま', from: [1, 1], to: [1, 7], gift: 30, note: 'あたらしい としの おいわい。まどべに かがみもちを かざったよ。' },
+    {
+      id: 'tiruru',
+      kind: 'collab',
+      name: 'まほうねこ ティルル',
+      icon: '🪄',
+      token: 'ほしの かけら',
+      from: [1, 15],
+      to: [1, 28],
+      gift: 20,
+      note: 'かくうの アニメ「まほうねこ ティルル」との コラボ。まほうの つえを さがす ねこ ティルルが、まちに あそびに きたよ。',
+      guest: { name: 'ティルル', coat: 'shiro', eye: 'violet', head: 'wizard_hat', face: null, line: 'ティルル「ほしの かけらを あつめているの。てつだって くれる?」' }
+    },
+    { id: 'valentine', kind: 'season', name: 'バレンタイン', icon: '💝', token: 'チョコ', from: [2, 8], to: [2, 14], gift: 20, note: 'きもちを つたえる きせつ。14日は なかよし度が 2ばい ふえるよ。' },
+    { id: 'hanami', kind: 'season', name: 'おはなみ', icon: '🌸', token: 'はなびら', from: [3, 25], to: [4, 7], gift: 20, note: 'さくらが さいたよ。まちに はなびらが まっているよ。' },
+    {
+      id: 'pikora',
+      kind: 'collab',
+      name: 'うちゅうねこ便 ピコラ号',
+      icon: '🚀',
+      token: 'ほしの きって',
+      from: [4, 20],
+      to: [5, 3],
+      gift: 20,
+      note: 'かくうの アニメ「うちゅうねこ便 ピコラ号」との コラボ。うちゅうの はいたつやさん ピコラが、まちに おりてきたよ。',
+      guest: { name: 'ピコラ', coat: 'hai', eye: 'blue', head: 'space_helmet', face: null, line: 'ピコラ「うちゅうから おとどけものです! きってを あつめると いいこと あるよ」' }
+    },
+    { id: 'tanabata', kind: 'season', name: 'たなばた', icon: '🎋', token: 'たんざく', from: [7, 1], to: [7, 7], gift: 20, note: 'ねがいごとを する きせつ。7日は なかよし度が 2ばい ふえるよ。' },
+    { id: 'summer', kind: 'season', name: 'なつまつり', icon: '🏮', token: 'ふうりん', from: [7, 25], to: [8, 8], gift: 20, note: 'なつの おまつり。さいごの日は せかい ねこの ひ だよ。' },
+    {
+      id: 'kotemari',
+      kind: 'collab',
+      name: 'にんじゃ学園 こてまり組',
+      icon: '🥷',
+      token: 'まきもの',
+      from: [8, 20],
+      to: [9, 2],
+      gift: 20,
+      note: 'かくうの アニメ「にんじゃ学園 こてまり組」との コラボ。しゅぎょう中の ねこ こてまりが、まちに しのびこんだよ。',
+      guest: { name: 'こてまり', coat: 'kuro', eye: 'gold', head: 'ninja_band', face: 'ninja_mask', line: 'こてまり「にんにん。まきものを さがす しゅぎょう中でござる」' }
+    },
+    { id: 'tsukimi', kind: 'season', name: 'おつきみ', icon: '🎑', token: 'おだんご', from: [9, 20], to: [9, 30], gift: 20, note: 'きれいな つきを ながめる きせつ。' },
+    { id: 'halloween', kind: 'season', name: 'ハロウィン', icon: '🎃', token: 'キャンディ', from: [10, 24], to: [10, 31], gift: 20, note: 'おばけの おまつり。まどべに かぼちゃを かざったよ。' },
+    { id: 'christmas', kind: 'season', name: 'クリスマス', icon: '🎄', token: 'ベル', from: [12, 18], to: [12, 25], gift: 25, note: 'まちに ゆきが ふっているよ。まどべに ツリーを かざったよ。' }
+  ];
+  var EVENT_RULE = {
+    tokensPerWalk: 4, // おさんぽ 1かいで 街に おちている しるし の数
+    tokenLogin: 2, // イベント中、その日 はじめて ひらいたとき
+    tokenPerStepUnit: 1, // じっさいに 1,000歩 あるくごと
+    guestTokens: 3, // コラボの ねこ に あいさつ(1日 1かい)
+    missionTarget: 3, // イベントの おねがい: 1日に 街で しるしを この数 あつめる
+    missionTokens: 3,
+    missionCoins: 10,
+    guestX: 1170 // コラボの ねこ が いる ばしょ(こうえんの 先)
+  };
+  /*
+   * きょうは なんの日。boost は その日だけの とくべつな こうか:
+   *   hearts=なかよし度が 2ばい ふえる / coins=街で ひろう コインが 2ばい / care=お世話ポイントが 2ばい
+   */
+  var SPECIAL_DAYS = [
+    { m: 1, d: 1, id: 'ganjitsu', name: 'がんじつ', icon: '🌅', gift: 20 },
+    { m: 2, d: 14, id: 'valentine_day', name: 'バレンタインデー', icon: '💝', boost: 'hearts' },
+    { m: 2, d: 22, id: 'cat_day', name: 'ねこの ひ', icon: '🐱', boost: 'care', gift: 22 },
+    { m: 3, d: 3, id: 'hinamatsuri', name: 'ひなまつり', icon: '🎎', gift: 15 },
+    { m: 3, d: 14, id: 'white_day', name: 'ホワイトデー', icon: '🤍', boost: 'hearts' },
+    { m: 4, d: 1, id: 'april_fool', name: 'エイプリルフール', icon: '🃏', gift: 41 },
+    { m: 5, d: 5, id: 'kodomo', name: 'こどもの ひ', icon: '🎏', boost: 'care', gift: 15 },
+    { m: 7, d: 7, id: 'tanabata_day', name: 'たなばた', icon: '🎋', boost: 'hearts' },
+    { m: 8, d: 8, id: 'world_cat_day', name: 'せかい ねこの ひ', icon: '🌍', boost: 'coins', gift: 20 },
+    { m: 9, d: 29, id: 'manekineko', name: 'まねきねこの ひ', icon: '🐈', boost: 'coins' },
+    { m: 10, d: 31, id: 'halloween_day', name: 'ハロウィン', icon: '🎃', gift: 31 },
+    { m: 11, d: 22, id: 'fuufu', name: 'いい ふうふの ひ', icon: '💑', boost: 'hearts', bond: 10 },
+    { m: 12, d: 24, id: 'xmas_eve', name: 'クリスマス・イブ', icon: '🎄', gift: 24 },
+    { m: 12, d: 25, id: 'xmas', name: 'クリスマス', icon: '🎁', gift: 25 },
+    { m: 12, d: 31, id: 'omisoka', name: 'おおみそか', icon: '🔔', gift: 31 }
+  ];
+  var BOOST_TEXT = {
+    hearts: 'きょうは なかよし度が 2ばい ふえるよ',
+    coins: 'きょうは まちで ひろう コインが 2ばい',
+    care: 'きょうは おせわポイントが 2ばい たまるよ'
+  };
+  var BIRTHDAY_GIFT = 100; // おむかえ から 1年ごとの きねんび
+  var MONTHLY_GIFT = 10; // おむかえ した日と 同じ日(まいつき)
   var OUTFIT_SLOTS = [
     { id: 'neck', name: 'くび' },
     { id: 'head', name: 'あたま' },
@@ -1997,7 +2194,22 @@ button:focus-visible {
       achievements: {},
       growth: newGrowth(),
       salon: newSalon(findById(COATS, opts.coat) ? opts.coat : COATS[0].id),
-      family: newFamily(nowMs)
+      family: newFamily(nowMs),
+      events: newEvents()
+    };
+  }
+
+  function newEvents() {
+    return {
+      key: null, // いま ひらいている イベント(「なまえ@年」)。なければ null
+      tokens: 0, // その イベントの しるし
+      claimed: {}, // はじまりの おくりものを もう もらった イベント
+      loginDay: '', // その日の しるしを もう もらったか
+      guestDay: '', // コラボの ねこ に きょう もう あいさつ したか
+      mission: { day: '', progress: 0, done: false },
+      specialDay: '', // きょうの「とくべつな日」の おくりものを もう もらったか
+      specials: {},
+      boost: null // きょうだけの とくべつな こうか
     };
   }
 
@@ -2064,7 +2276,7 @@ button:focus-visible {
    * { stage: 新しい段階(なければ null), branches: 通った分かれ道の一覧 } を返す。何もなければ null。
    */
   function addCare(state, points) {
-    state.careScore += points;
+    state.careScore += state.events.boost === 'care' ? points * 2 : points;
     var stage = null;
     var st = stageOf(state.careScore);
     if (st.id !== state.stage) {
@@ -2222,6 +2434,7 @@ button:focus-visible {
     if (nowMs <= state.lastTick) {
       // 端末の時計が巻き戻った場合など。減らさずに基準だけ合わせる。
       state.lastTick = nowMs;
+      state.family.dayIdx = Math.min(state.family.dayIdx, dayIndex(nowMs));
       return result;
     }
     var away = (nowMs - state.lastTick) / 60000;
@@ -2233,6 +2446,9 @@ button:focus-visible {
     var login = rollDaily(state, nowMs);
     if (login) result.events.push(login);
     familyDays(state, nowMs, rng).forEach(function (ev) {
+      result.events.push(ev);
+    });
+    syncEvents(state, nowMs).forEach(function (ev) {
       result.events.push(ev);
     });
 
@@ -2431,6 +2647,11 @@ button:focus-visible {
         if (bestId && rng() < 0.7) first = bestId;
       }
     }
+    if (state && state.events.key) {
+      for (i = 0; i < EVENT_RULE.tokensPerWalk; i++) {
+        list.push({ kind: 'token', x: Math.round(420 + i * (span / EVENT_RULE.tokensPerWalk) + rng() * (span / EVENT_RULE.tokensPerWalk - 120)), taken: false });
+      }
+    }
     var friendCount = 2 + tier.extraFriend;
     for (i = 0; i < friendCount; i++) {
       var idx = Math.floor(rng() * pool.length) % pool.length;
@@ -2469,10 +2690,18 @@ button:focus-visible {
       if (p.taken || p.kind === 'friend' || Math.abs(p.x - nx) > PICKUP_RANGE) continue;
       p.taken = true;
       if (p.kind === 'coin') {
-        state.coins += p.value;
-        w.coins += p.value;
-        events.push({ type: 'coin', value: p.value, x: p.x, gold: !!p.gold });
-        bonus = bonus.concat(progressMission(state, 'coin', p.value));
+        var worth = p.value * (state.events.boost === 'coins' ? 2 : 1);
+        state.coins += worth;
+        w.coins += worth;
+        events.push({ type: 'coin', value: worth, x: p.x, gold: !!p.gold });
+        bonus = bonus.concat(progressMission(state, 'coin', worth));
+      } else if (p.kind === 'token') {
+        var evNow = currentEvent(state);
+        if (evNow) {
+          state.events.tokens += 1;
+          events.push({ type: 'token', icon: evNow.icon, name: evNow.token, x: p.x });
+          bonus = bonus.concat(progressEventMission(state, 1));
+        }
       } else if (p.kind === 'event') {
         var hp = findById(WALK_HAPPENINGS, p.id);
         if (hp) {
@@ -2522,6 +2751,10 @@ button:focus-visible {
       best.label = best.friend.name + 'に あいさつ';
       return best;
     }
+    var evG = currentEvent(state);
+    if (evG && evG.guest && Math.abs(EVENT_RULE.guestX - w.x) <= FRIEND_RANGE) {
+      return { type: 'guest', event: evG, guest: evG.guest, x: EVENT_RULE.guestX, label: evG.guest.name + 'に あいさつ' };
+    }
     for (i = 0; i < TOWN.spots.length; i++) {
       var sp = TOWN.spots[i];
       d = Math.abs(sp.x - w.x);
@@ -2546,6 +2779,16 @@ button:focus-visible {
     var target = walkTarget(state);
     if (!target) return { ok: false, message: 'ちかくに なにも ないみたい' };
 
+    if (target.type === 'guest') {
+      var E = state.events;
+      var today0 = dayKey(nowMs);
+      if (E.guestDay === today0) return { ok: true, type: 'guest', guest: target.guest, tokens: 0, message: target.guest.name + '「また あした あそぼうね」' };
+      E.guestDay = today0;
+      E.tokens += EVENT_RULE.guestTokens;
+      addStat(state, 'mood', 8);
+      addTally(state, 'social', 2);
+      return { ok: true, type: 'guest', guest: target.guest, tokens: EVENT_RULE.guestTokens, message: target.guest.line + '(' + target.event.token + ' +' + EVENT_RULE.guestTokens + ')' };
+    }
     if (target.type === 'friend') {
       var f = target.friend;
       target.pickup.taken = true;
@@ -2747,15 +2990,21 @@ button:focus-visible {
     st.total += delta;
     addTally(state, 'walk', delta / AXIS_POINTS.realStepsPer);
     var along = walkAlong(state, delta, nowMs, rng);
+    syncEvents(state, nowMs); // 日付や イベントが かわっていたら、先に あわせる
     if (count > st.best) st.best = count;
 
     var unitsNow = Math.min(STEP_UNITS_MAX, Math.floor(count / STEP_UNIT));
     var newUnits = Math.max(0, unitsNow - st.units);
     st.units = Math.max(st.units, unitsNow);
     var coins = newUnits * STEP_REWARD.coins;
+    var eventTokens = 0;
     if (newUnits > 0) {
       addStat(state, 'energy', newUnits * STEP_REWARD.energy);
       addStat(state, 'mood', newUnits * STEP_REWARD.mood);
+      if (state.events.key) {
+        eventTokens = newUnits * EVENT_RULE.tokenPerStepUnit;
+        state.events.tokens += eventTokens;
+      }
     }
     var goalReached = false;
     if (!st.goalDone && count >= STEP_GOAL) {
@@ -2772,7 +3021,7 @@ button:focus-visible {
     else if (unitsNow < STEP_UNITS_MAX) message += ' あと ' + formatNum((unitsNow + 1) * STEP_UNIT - count) + 'ほで ごほうび';
     var result = finish(
       state,
-      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, tier: stepTier(state), message: message }, up),
+      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, tier: stepTier(state), eventTokens: eventTokens, message: message }, up),
       'steps',
       count,
       true
@@ -2958,8 +3207,15 @@ button:focus-visible {
     var item = findById(OUTFITS, id);
     if (!item) return { ok: false, message: 'その きせかえは ないみたい' };
     if (state.outfit.owned[id]) return { ok: false, message: 'もう もっているよ' };
-    if (state.coins < item.price) return { ok: false, message: 'コインが あと ' + (item.price - state.coins) + 'まい たりないにゃ…' };
-    state.coins -= item.price;
+    if (item.event) {
+      var ev = currentEvent(state);
+      if (!ev || ev.id !== item.event) return { ok: false, message: 'これは「' + findById(EVENTS, item.event).name + '」の あいだだけ こうかん できるよ' };
+      if (state.events.tokens < item.tokens) return { ok: false, message: ev.token + 'が あと ' + (item.tokens - state.events.tokens) + 'こ たりないにゃ…' };
+      state.events.tokens -= item.tokens;
+    } else {
+      if (state.coins < item.price) return { ok: false, message: 'コインが あと ' + (item.price - state.coins) + 'まい たりないにゃ…' };
+      state.coins -= item.price;
+    }
     state.outfit.owned[id] = true;
     state.outfit[item.slot] = id;
     addStat(state, 'mood', 8);
@@ -3001,7 +3257,7 @@ button:focus-visible {
     if (!friend) return 0;
     var before = heartsOf(state, id);
     var cap = state.stage === 'adult' ? LOVE.heartsMax : LOVE.youngCap;
-    var gain = amount > 0 ? amount * COMPAT_VALUE[compatOf(state, friend)] : amount;
+    var gain = amount > 0 ? amount * COMPAT_VALUE[compatOf(state, friend)] * (state.events.boost === 'hearts' ? 2 : 1) : amount;
     var after = clamp(Math.round(before + gain), 0, Math.max(cap, before));
     state.family.hearts[id] = after;
     return after - before;
@@ -3277,6 +3533,7 @@ button:focus-visible {
   function familyDays(state, nowMs, rng) {
     var fam = state.family;
     var today = dayIndex(nowMs);
+    // 端末の 日付が 前に もどった とき(時計の 直し など)は、そこから 数えなおす。そうしないと、進みが 止まってしまう
     var days = clamp(today - fam.dayIdx, 0, LOVE.daysMax);
     fam.dayIdx = today;
     var events = [];
@@ -3398,6 +3655,157 @@ button:focus-visible {
         return b.hearts - a.hearts;
       }),
       log: fam.log.slice()
+    };
+  }
+
+  /* ---------- きせつの イベント・コラボ・とくべつな日 ---------- */
+
+  function monthDay(nowMs) {
+    var d = new Date(nowMs);
+    return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+  }
+
+  // その日に ひらいている イベント(なければ null)。key は「なまえ@年」で、年ごとに 別の イベントとして あつかう。
+  function eventAt(nowMs) {
+    var t = monthDay(nowMs);
+    var md = t.m * 100 + t.d;
+    for (var i = 0; i < EVENTS.length; i++) {
+      var e = EVENTS[i];
+      var from = e.from[0] * 100 + e.from[1];
+      var to = e.to[0] * 100 + e.to[1];
+      if (md >= from && md <= to) {
+        var end = new Date(t.y, e.to[0] - 1, e.to[1], 12).getTime();
+        var out = Object.create(e);
+        out.key = e.id + '@' + t.y;
+        out.daysLeft = Math.max(0, Math.round((end - new Date(t.y, t.m - 1, t.d, 12).getTime()) / DAY_MS));
+        out.until = e.to[0] + '/' + e.to[1];
+        return out;
+      }
+    }
+    return null;
+  }
+
+  // state が おぼえている、いま ひらいている イベント
+  function currentEvent(state) {
+    var key = state.events.key;
+    return key ? findById(EVENTS, key.split('@')[0]) : null;
+  }
+
+  // きょうの「とくべつな日」の一覧(きまった日 と、この ねこ だけの きねんび)
+  function specialsAt(state, nowMs) {
+    var t = monthDay(nowMs);
+    var list = SPECIAL_DAYS.filter(function (sp) {
+      return sp.m === t.m && sp.d === t.d;
+    });
+    var born = monthDay(state.createdAt);
+    if (born.d === t.d && !(born.y === t.y && born.m === t.m)) {
+      var years = t.y - born.y;
+      if (born.m === t.m && years >= 1) list.push({ id: 'birthday', name: 'おむかえ ' + years + 'ねんの きねんび', icon: '🎂', gift: BIRTHDAY_GIFT });
+      else list.push({ id: 'monthly', name: 'おむかえ きねんび(まいつき)', icon: '🎈', gift: MONTHLY_GIFT });
+    }
+    return list;
+  }
+
+  /*
+   * 日付に あわせて、イベントと とくべつな日を きりかえる。あたらしく おきた ことの 一覧を 返す。
+   * (イベントの はじまりの おくりもの・その日の しるし・とくべつな日の おくりもの)
+   */
+  function syncEvents(state, nowMs) {
+    var E = state.events;
+    var out = [];
+    var today = dayKey(nowMs);
+    var ev = eventAt(nowMs);
+    var key = ev ? ev.key : null;
+    if (E.key !== key) {
+      // イベントが かわったら、前の イベントの しるしは なくなる
+      E.key = key;
+      E.tokens = 0;
+      E.guestDay = '';
+      E.mission = { day: '', progress: 0, done: false };
+      E.loginDay = '';
+    }
+    if (ev) {
+      if (!E.claimed[key]) {
+        E.claimed[key] = true;
+        state.coins += ev.gift;
+        out.push({ type: 'event', kind: 'start', id: ev.id, icon: ev.icon, coins: ev.gift, message: ev.icon + ' ' + ev.name + 'が はじまったよ! コイン +' + ev.gift });
+        var keys = Object.keys(E.claimed);
+        if (keys.length > 40) delete E.claimed[keys[0]];
+      }
+      if (E.loginDay !== today) {
+        E.loginDay = today;
+        E.tokens += EVENT_RULE.tokenLogin;
+        out.push({ type: 'event', kind: 'login', id: ev.id, icon: ev.icon, tokens: EVENT_RULE.tokenLogin, message: ev.icon + ' きょうの ' + ev.token + ' +' + EVENT_RULE.tokenLogin });
+      }
+      if (E.mission.day !== today) E.mission = { day: today, progress: 0, done: false };
+    }
+    var specials = specialsAt(state, nowMs);
+    E.boost = null;
+    specials.forEach(function (sp) {
+      if (sp.boost) E.boost = sp.boost;
+    });
+    if (E.specialDay !== today) {
+      E.specialDay = today;
+      E.specials = {};
+    }
+    specials.forEach(function (sp) {
+      if (E.specials[sp.id]) return;
+      E.specials[sp.id] = true;
+      var text = sp.icon + ' きょうは「' + sp.name + '」';
+      if (sp.gift) {
+        state.coins += sp.gift;
+        text += '。コイン +' + sp.gift;
+      }
+      if (sp.bond && state.family.partner) state.family.partner.bond = clamp(state.family.partner.bond + sp.bond, 0, 100);
+      if (sp.boost) text += '。' + BOOST_TEXT[sp.boost];
+      out.push({ type: 'special', id: sp.id, icon: sp.icon, name: sp.name, coins: sp.gift || 0, boost: sp.boost || null, message: text });
+    });
+    return out;
+  }
+
+  // イベントの おねがい(1日に 街で しるしを きまった数 あつめる)を すすめる
+  function progressEventMission(state, amount) {
+    var E = state.events;
+    var ev = currentEvent(state);
+    if (!ev || E.mission.done) return [];
+    E.mission.progress = Math.min(EVENT_RULE.missionTarget, E.mission.progress + amount);
+    if (E.mission.progress < EVENT_RULE.missionTarget) return [];
+    E.mission.done = true;
+    E.tokens += EVENT_RULE.missionTokens;
+    state.coins += EVENT_RULE.missionCoins;
+    return [{ type: 'eventMission', icon: ev.icon, tokens: EVENT_RULE.missionTokens, coins: EVENT_RULE.missionCoins, message: ev.icon + ' イベントの おねがい たっせい! ' + ev.token + ' +' + EVENT_RULE.missionTokens + '・コイン +' + EVENT_RULE.missionCoins }];
+  }
+
+  // きせつ(景色の ふんいきを かえるのに つかう)
+  function seasonAt(nowMs) {
+    var m = monthDay(nowMs).m;
+    return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+  }
+
+  // 画面に出すための イベントの まとめ(state は書き換えない)
+  function eventSummary(state, nowMs) {
+    var E = state.events;
+    var ev = eventAt(nowMs);
+    var active = ev && E.key === ev.key ? ev : null;
+    return {
+      season: seasonAt(nowMs),
+      event: active
+        ? { id: active.id, kind: active.kind, name: active.name, icon: active.icon, token: active.token, note: active.note, until: active.until, daysLeft: active.daysLeft, guest: active.guest || null }
+        : null,
+      tokens: active ? E.tokens : 0,
+      mission: active ? { progress: E.mission.day === dayKey(nowMs) ? E.mission.progress : 0, target: EVENT_RULE.missionTarget, done: E.mission.day === dayKey(nowMs) && E.mission.done } : null,
+      guestDone: E.guestDay === dayKey(nowMs),
+      items: active
+        ? OUTFITS.filter(function (item) {
+            return item.event === active.id;
+          }).map(function (item) {
+            return { id: item.id, slot: item.slot, name: item.name, tokens: item.tokens, owned: !!state.outfit.owned[item.id], canBuy: !state.outfit.owned[item.id] && E.tokens >= item.tokens };
+          })
+        : [],
+      specials: specialsAt(state, nowMs).map(function (sp) {
+        return { id: sp.id, name: sp.name, icon: sp.icon, boost: sp.boost || null, boostText: sp.boost ? BOOST_TEXT[sp.boost] : '' };
+      }),
+      boost: E.boost
     };
   }
 
@@ -3577,6 +3985,7 @@ button:focus-visible {
     });
     if (findById(EYES, salon.eye) && s.salon.eyes[salon.eye]) s.salon.eye = salon.eye;
     s.family = sanitizeFamily(raw.family, nowMs);
+    s.events = sanitizeEvents(raw.events);
     s.walk = null; // さんぽの途中経過は保存しない(再開時は家から)
     return s;
   }
@@ -3644,6 +4053,34 @@ button:focus-visible {
     if (d.missions.length !== MISSION_COUNT) d.missions = d.day ? pickMissions(d.day) : [];
     d.allDone = raw.allDone === true && d.missions.length > 0 && d.missions.every(function (m) { return m.done; });
     return d;
+  }
+
+  function sanitizeEvents(raw) {
+    var E = newEvents();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return E;
+    if (typeof raw.key === 'string' && findById(EVENTS, raw.key.split('@')[0])) E.key = raw.key;
+    E.tokens = E.key && isNum(raw.tokens) ? clamp(Math.floor(raw.tokens), 0, 9999) : 0;
+    if (raw.claimed && typeof raw.claimed === 'object') {
+      Object.keys(raw.claimed).slice(0, 40).forEach(function (k) {
+        if (raw.claimed[k] === true && findById(EVENTS, k.split('@')[0])) E.claimed[k] = true;
+      });
+    }
+    ['loginDay', 'guestDay', 'specialDay'].forEach(function (k) {
+      if (typeof raw[k] === 'string') E[k] = raw[k];
+    });
+    var m = raw.mission && typeof raw.mission === 'object' ? raw.mission : {};
+    E.mission = {
+      day: typeof m.day === 'string' ? m.day : '',
+      progress: isNum(m.progress) ? clamp(Math.floor(m.progress), 0, EVENT_RULE.missionTarget) : 0,
+      done: m.done === true
+    };
+    if (raw.specials && typeof raw.specials === 'object') {
+      Object.keys(raw.specials).slice(0, 10).forEach(function (k) {
+        if (raw.specials[k] === true) E.specials[k] = true;
+      });
+    }
+    E.boost = raw.boost === 'hearts' || raw.boost === 'coins' || raw.boost === 'care' ? raw.boost : null;
+    return E;
   }
 
   // かぞくの記録がない古いセーブは、だれとも つきあっていない 状態から はじめる
@@ -3842,6 +4279,16 @@ button:focus-visible {
     OUTFIT_SLOTS: OUTFIT_SLOTS,
     EYES: EYES,
     EYE_PRICE: EYE_PRICE,
+    EVENTS: EVENTS,
+    EVENT_RULE: EVENT_RULE,
+    SPECIAL_DAYS: SPECIAL_DAYS,
+    BIRTHDAY_GIFT: BIRTHDAY_GIFT,
+    MONTHLY_GIFT: MONTHLY_GIFT,
+    eventAt: eventAt,
+    specialsAt: specialsAt,
+    syncEvents: syncEvents,
+    seasonAt: seasonAt,
+    eventSummary: eventSummary,
     LOVE: LOVE,
     COMPAT_VALUE: COMPAT_VALUE,
     heartsOf: heartsOf,
@@ -4608,6 +5055,121 @@ button:focus-visible {
     ctx.restore();
   }
 
+  // 花(花びらの数・色を変えて、さくら・ひまわり などに使う)
+  function drawFlower(ctx, x, y, r, n, petalIn, petalOut, line, centerCol, s) {
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (i * TAU) / n;
+      var px = x + Math.cos(a) * r * 0.62;
+      var py = y + Math.sin(a) * r * 0.62;
+      shape(ctx, ellPath(px, py, r * 0.56, r * (n > 6 ? 0.26 : 0.44), a), radGrad(ctx, x, y, r * 0.1, x, y, r * 1.2, [0, petalIn, 0.55, petalOut, 1, tint(petalOut, 0.25)]), line, Math.max(0.7, 0.9 * s));
+    }
+    shape(ctx, ellPath(x, y, r * 0.36, r * 0.36), ballGrad(ctx, x, y, r * 0.36, tint(centerCol, 0.45), centerCol, tint(centerCol, -0.35)), tint(centerCol, -0.5), Math.max(0.6, 0.8 * s));
+  }
+
+  // 細いひもに さげる かざり(ペンダント)。ひも を描いて、かざりの中心の位置を返す。
+  function drawCord(ctx, cx, cy, s, col, dark) {
+    var band = neckBandPath(cx, cy, s);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = 3.4 * s;
+    ctx.stroke(band);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.8 * s;
+    ctx.stroke(band);
+    return { x: cx, y: cy + 38.5 * s };
+  }
+
+  function heartPath(x, y, r) {
+    var h = new Path2D();
+    h.moveTo(x, y + r * 0.9);
+    h.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.75, y - r * 1.15, x, y - r * 0.35);
+    h.bezierCurveTo(x + r * 0.75, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.9);
+    h.closePath();
+    return h;
+  }
+
+  // マフラー(色ちがいで 2しゅるい)
+  function drawMuffler(ctx, cx, cy, s, base, dark, light, stripe) {
+    ctx.save();
+    ctx.translate(cx + 12 * s, cy + 30 * s);
+    ctx.rotate(0.1);
+    softShadow(ctx, 2 * s, 24 * s, 9 * s, 2.5 * s, 0.14);
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = Math.max(0.8, 1.1 * s);
+    ctx.lineCap = 'round';
+    for (var f = 0; f < 4; f++) {
+      ctx.beginPath();
+      ctx.moveTo((-3.6 + f * 2.5) * s, 21 * s);
+      ctx.lineTo((-3.9 + f * 2.7) * s, 25.5 * s);
+      ctx.stroke();
+    }
+    shape(ctx, rrPath(-6 * s, 0, 12.5 * s, 22 * s, 3 * s), linGrad(ctx, -6 * s, 0, 6.5 * s, 0, [0, light, 0.45, base, 1, dark]), dark, Math.max(0.9, 1.3 * s), function () {
+      ctx.fillStyle = stripe;
+      ctx.fillRect(-7 * s, 10 * s, 15 * s, 2.6 * s);
+      ctx.fillRect(-7 * s, 15 * s, 15 * s, 2.6 * s);
+    });
+    ctx.restore();
+    drawNeckBand(ctx, cx, cy, s, base, dark, light, 1.45);
+    ctx.save();
+    ctx.setLineDash([2.2 * s, 5.2 * s]);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = stripe;
+    ctx.lineWidth = 8.2 * s;
+    ctx.stroke(neckBandPath(cx, cy, s));
+    ctx.restore();
+  }
+
+  /*
+   * とんがりぼうし(まじょ・まほうつかい・サンタ)。
+   * o: base/dark/light=色, brim=つばの有無, band=帯の色, bend=先の曲がり(-1〜1), stars=星もよう, tip='pom'|'star'|null, fur=白いふち
+   */
+  function drawConeHat(ctx, cx, cy, s, o) {
+    ctx.save();
+    ctx.translate(cx, cy - 27 * s);
+    ctx.rotate(o.tilt || 0);
+    ctx.lineJoin = 'round';
+    var tipX = (o.bend || 0) * 17 * s;
+    var tipY = -37 * s + Math.abs(o.bend || 0) * 12 * s;
+    if (o.brim) {
+      softShadow(ctx, 0, 5 * s, 27 * s, 4 * s, 0.16);
+      shape(ctx, ellPath(0, 0, 29 * s, 7 * s), linGrad(ctx, 0, -7 * s, 0, 7 * s, [0, o.light, 0.5, o.base, 1, o.dark]), o.line, Math.max(1, 1.4 * s));
+    }
+    var cone = new Path2D();
+    cone.moveTo(-16 * s, -1 * s);
+    cone.quadraticCurveTo(-6 * s, -24 * s, tipX, tipY);
+    cone.quadraticCurveTo(7 * s + tipX * 0.4, -20 * s, 16 * s, -1 * s);
+    cone.quadraticCurveTo(0, 4.5 * s, -16 * s, -1 * s);
+    cone.closePath();
+    shape(ctx, cone, linGrad(ctx, -16 * s, 0, 16 * s, 0, [0, o.light, 0.45, o.base, 1, o.dark]), o.line, Math.max(1, 1.4 * s), function () {
+      if (o.stars) {
+        var spots = [[-6, -9, 2.6], [5, -15, 2.1], [-1, -24, 1.7], [8, -5, 1.8]];
+        for (var i = 0; i < spots.length; i++) {
+          ctx.fillStyle = '#FFE58A';
+          ctx.fill(starPath(spots[i][0] * s, spots[i][1] * s, spots[i][2] * s));
+        }
+      }
+      // 右がわの影
+      ctx.fillStyle = linGrad(ctx, 0, 0, 18 * s, 0, [0, 'rgba(0,0,0,0)', 1, 'rgba(20,10,30,0.22)']);
+      ctx.fillRect(-2 * s, -42 * s, 24 * s, 48 * s);
+    });
+    if (o.band) {
+      var band = new Path2D();
+      band.moveTo(-15.5 * s, -3 * s);
+      band.quadraticCurveTo(0, 2.5 * s, 15.5 * s, -3 * s);
+      band.lineTo(14 * s, -8.5 * s);
+      band.quadraticCurveTo(0, -3.5 * s, -14 * s, -8.5 * s);
+      band.closePath();
+      shape(ctx, band, o.band, tint(o.band, -0.45), Math.max(0.8, 1 * s));
+      shape(ctx, rrPath(-3.2 * s, -7.4 * s, 6.4 * s, 6.2 * s, 1.2 * s), '#FFD86B', '#9A6A14', Math.max(0.7, 0.9 * s));
+    }
+    if (o.fur) {
+      shape(ctx, rrPath(-18 * s, -6 * s, 36 * s, 9 * s, 4.5 * s), linGrad(ctx, 0, -6 * s, 0, 3 * s, [0, '#ffffff', 1, '#E6E2EC']), '#B9B2C4', Math.max(0.9, 1.2 * s));
+    }
+    if (o.tip === 'pom') shape(ctx, ellPath(tipX, tipY, 5 * s, 5 * s), ballGrad(ctx, tipX, tipY, 5 * s, '#ffffff', '#F4F1F8', '#C9C2D6'), '#A9A2B8', Math.max(0.8, 1 * s));
+    if (o.tip === 'star') shape(ctx, starPath(tipX, tipY - 2 * s, 6.5 * s), linGrad(ctx, 0, tipY - 8 * s, 0, tipY + 4 * s, [0, '#FFF6C2', 0.5, '#F5C542', 1, '#C98F1E']), '#8A5A12', Math.max(0.8, 1 * s));
+    ctx.restore();
+  }
+
   function drawNeckItem(ctx, id, cx, cy, s) {
     var mx = cx;
     var my = cy + 31.5 * s; // 帯のまんなか(あごの真下)
@@ -4643,35 +5205,32 @@ button:focus-visible {
       drawNeckBand(ctx, cx, cy, s, '#FFFDF8', '#A89A8C', '#FFFFFF');
       drawBow(ctx, mx, my + 3.5 * s, 13 * s, 13 * s, 0, '#4F78D0', '#27468F', '#9DB8F2');
     } else if (id === 'muffler') {
-      // たれさがった はし(先に ふさ)
+      drawMuffler(ctx, cx, cy, s, '#E5484D', '#9C2530', '#FF9AA0', 'rgba(255,255,255,0.8)');
+    } else if (id === 'xmas_muffler') {
+      drawMuffler(ctx, cx, cy, s, '#3FA56B', '#1F6B3C', '#9BE0B6', 'rgba(229,72,77,0.92)');
+    } else if (id === 'mizuhiki') {
+      // こうはくの むすび(白いひもに 赤いしま、まんなかに 赤い むすび と 金の玉)
+      drawNeckBand(ctx, cx, cy, s, '#FFFDF8', '#B9A590', '#FFFFFF', 0.9);
       ctx.save();
-      ctx.translate(cx + 12 * s, cy + 30 * s);
-      ctx.rotate(0.1);
-      softShadow(ctx, 2 * s, 24 * s, 9 * s, 2.5 * s, 0.14);
-      ctx.strokeStyle = '#9C2530';
-      ctx.lineWidth = Math.max(0.8, 1.1 * s);
-      ctx.lineCap = 'round';
-      for (var f = 0; f < 4; f++) {
-        ctx.beginPath();
-        ctx.moveTo((-3.6 + f * 2.5) * s, 21 * s);
-        ctx.lineTo((-3.9 + f * 2.7) * s, 25.5 * s);
-        ctx.stroke();
-      }
-      shape(ctx, rrPath(-6 * s, 0, 12.5 * s, 22 * s, 3 * s), linGrad(ctx, -6 * s, 0, 6.5 * s, 0, [0, '#FF8A8F', 0.45, '#E5484D', 1, '#B82F3A']), '#9C2530', Math.max(0.9, 1.3 * s), function () {
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.fillRect(-7 * s, 10 * s, 15 * s, 2.6 * s);
-        ctx.fillRect(-7 * s, 15 * s, 15 * s, 2.6 * s);
-      });
-      ctx.restore();
-      drawNeckBand(ctx, cx, cy, s, '#E5484D', '#9C2530', '#FF9AA0', 1.45);
-      // 編み目のしま
-      ctx.save();
-      ctx.setLineDash([2.2 * s, 5.2 * s]);
+      ctx.setLineDash([3 * s, 4 * s]);
       ctx.lineCap = 'butt';
-      ctx.strokeStyle = 'rgba(255,255,255,0.78)';
-      ctx.lineWidth = 8.2 * s;
+      ctx.strokeStyle = '#E5484D';
+      ctx.lineWidth = 5.2 * s;
       ctx.stroke(neckBandPath(cx, cy, s));
       ctx.restore();
+      drawBow(ctx, mx, my + 4 * s, 12 * s, 11 * s, 0, '#E5484D', '#9C2530', '#FF9AA0');
+      shape(ctx, ellPath(mx, my + 4 * s, 2.6 * s, 2.6 * s), ballGrad(ctx, mx, my + 4 * s, 2.6 * s, '#FFF6C2', '#F5C542', '#B9801C'), '#8A5A12', Math.max(0.7, 0.8 * s));
+    } else if (id === 'star_pendant') {
+      var c1 = drawCord(ctx, cx, cy, s, '#F5D56B', '#9A6A14');
+      glowDot(ctx, c1.x, c1.y + 1 * s, 13 * s, '#FFF2A8', 0.5);
+      shape(ctx, starPath(c1.x, c1.y + 1 * s, 7.6 * s), linGrad(ctx, 0, c1.y - 7 * s, 0, c1.y + 9 * s, [0, '#FFFBE0', 0.5, '#FFD54A', 1, '#D99A1E']), '#8A5A12', Math.max(0.8, 1.1 * s));
+    } else if (id === 'heart_pendant') {
+      var c2 = drawCord(ctx, cx, cy, s, '#F7B5C6', '#B85A78');
+      shape(ctx, heartPath(c2.x, c2.y + 0.5 * s, 6.6 * s), radGrad(ctx, c2.x - 2 * s, c2.y - 2.5 * s, 0.6 * s, c2.x, c2.y, 8 * s, [0, '#FFC2CF', 0.5, '#F0506E', 1, '#B8284A']), '#8E1E3A', Math.max(0.8, 1.1 * s));
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.beginPath();
+      ctx.ellipse(c2.x - 2.6 * s, c2.y - 2.2 * s, 1.6 * s, 1 * s, -0.6, 0, TAU);
+      ctx.fill();
     } else if (id === 'pearl') {
       // ひもの上に、まんなかほど大きい つぶを並べる
       for (var i = 0; i < 9; i++) {
@@ -4717,6 +5276,29 @@ button:focus-visible {
         ctx.lineTo(gx - r * 0.2, ey - r * 0.62);
         ctx.stroke();
       }
+    } else if (id === 'ninja_mask') {
+      // 鼻から下を おおう 布
+      var mask = new Path2D();
+      mask.moveTo(cx - 34.5 * s, cy + 7 * s);
+      mask.quadraticCurveTo(cx, cy + 12.5 * s, cx + 34.5 * s, cy + 7 * s);
+      mask.lineTo(cx + 35 * s, cy + 18 * s);
+      mask.bezierCurveTo(cx + 22 * s, cy + 27.5 * s, cx + 10 * s, cy + 28.5 * s, cx, cy + 28.5 * s);
+      mask.bezierCurveTo(cx - 10 * s, cy + 28.5 * s, cx - 22 * s, cy + 27.5 * s, cx - 35 * s, cy + 18 * s);
+      mask.closePath();
+      shape(ctx, mask, linGrad(ctx, 0, cy + 6 * s, 0, cy + 29 * s, [0, '#4A5A86', 0.5, '#33406A', 1, '#222C4E']), '#161C36', Math.max(1, 1.4 * s), function () {
+        // 布の しわ
+        ctx.strokeStyle = 'rgba(15,20,45,0.45)';
+        ctx.lineWidth = Math.max(0.7, 1 * s);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 26 * s, cy + 14 * s);
+        ctx.quadraticCurveTo(cx, cy + 18 * s, cx + 26 * s, cy + 14 * s);
+        ctx.moveTo(cx - 18 * s, cy + 21 * s);
+        ctx.quadraticCurveTo(cx, cy + 24 * s, cx + 18 * s, cy + 21 * s);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(cx - 36 * s, cy + 6 * s, 72 * s, 3.5 * s);
+      });
     } else if (id === 'sunglasses') {
       var w = 11.5 * s * es;
       var h = 8.6 * s * es;
@@ -4812,6 +5394,168 @@ button:focus-visible {
           ctx.stroke();
         }
       });
+    } else if (id === 'witch_hat') {
+      drawConeHat(ctx, cx, cy, s, { base: '#6B4FA8', dark: '#3E2A6E', light: '#9E86D6', line: '#2A1B50', brim: true, band: '#F28B3A', bend: 0.55, tilt: -0.08 });
+    } else if (id === 'wizard_hat') {
+      drawConeHat(ctx, cx, cy, s, { base: '#3F6FCF', dark: '#27468F', light: '#8FB3F5', line: '#1B2F66', brim: true, stars: true, bend: -0.25, tip: 'star', tilt: 0.06 });
+    } else if (id === 'santa_hat') {
+      drawConeHat(ctx, cx, cy, s, { base: '#E5484D', dark: '#A62A36', light: '#FF8F94', line: '#7E1C28', fur: true, bend: 0.95, tip: 'pom', tilt: -0.05 });
+    } else if (id === 'mikan') {
+      // あたまの てっぺんに ちょこんと のった みかん
+      var mx2 = cx - 1 * s;
+      var my2 = cy - 36 * s;
+      softShadow(ctx, mx2, cy - 27 * s, 10 * s, 2.6 * s, 0.2);
+      shape(ctx, ellPath(mx2, my2, 11.5 * s, 10 * s), ballGrad(ctx, mx2, my2, 11.5 * s, '#FFE0A6', '#F6A13A', '#D9781A'), '#A85A10', Math.max(1, 1.3 * s), function () {
+        // 皮の つぶつぶ
+        ctx.fillStyle = 'rgba(190,100,20,0.28)';
+        for (i = 0; i < 9; i++) {
+          ctx.beginPath();
+          ctx.arc(mx2 + (hash(i, 71) - 0.5) * 17 * s, my2 + (hash(i, 72) - 0.3) * 13 * s, 0.7 * s, 0, TAU);
+          ctx.fill();
+        }
+      });
+      var leafM = new Path2D();
+      leafM.moveTo(mx2, my2 - 9 * s);
+      leafM.quadraticCurveTo(mx2 + 9 * s, my2 - 17 * s, mx2 + 13 * s, my2 - 10 * s);
+      leafM.quadraticCurveTo(mx2 + 6 * s, my2 - 7 * s, mx2, my2 - 9 * s);
+      shape(ctx, leafM, linGrad(ctx, 0, my2 - 17 * s, 0, my2 - 7 * s, [0, '#8FD48A', 1, '#3F8E4C']), '#2F6E3C', Math.max(0.8, 1 * s));
+      shape(ctx, rrPath(mx2 - 1.3 * s, my2 - 12.5 * s, 2.6 * s, 4 * s, 1 * s), '#5E8A3A', '#3E5E26', Math.max(0.6, 0.8 * s));
+    } else if (id === 'sakura_crown') {
+      // 耳の あいだに ならぶ さくら
+      var leafS = new Path2D();
+      leafS.moveTo(cx - 24 * s, cy - 27 * s);
+      leafS.quadraticCurveTo(cx, cy - 37 * s, cx + 24 * s, cy - 27 * s);
+      ctx.strokeStyle = '#6FA86A';
+      ctx.lineWidth = 2.4 * s;
+      ctx.lineCap = 'round';
+      ctx.stroke(leafS);
+      drawFlower(ctx, cx - 15 * s, cy - 30 * s, 7.2 * s, 5, '#FF9DB8', '#FFD3E0', '#C96A8A', '#F7C843', s);
+      drawFlower(ctx, cx + 15 * s, cy - 30 * s, 7.2 * s, 5, '#FF9DB8', '#FFD3E0', '#C96A8A', '#F7C843', s);
+      drawFlower(ctx, cx, cy - 34 * s, 8.6 * s, 5, '#FF8FB0', '#FFC9DA', '#C96A8A', '#F7C843', s);
+    } else if (id === 'sunflower') {
+      var sx2 = cx + 23 * s;
+      var sy2 = cy - 28 * s;
+      var leafF = new Path2D();
+      leafF.moveTo(sx2 - 3 * s, sy2 + 4 * s);
+      leafF.quadraticCurveTo(sx2 - 16 * s, sy2 + 2 * s, sx2 - 16 * s, sy2 + 11 * s);
+      leafF.quadraticCurveTo(sx2 - 6 * s, sy2 + 12 * s, sx2 - 3 * s, sy2 + 4 * s);
+      shape(ctx, leafF, linGrad(ctx, 0, sy2, 0, sy2 + 12 * s, [0, '#8FD48A', 1, '#4A9A56']), '#2F6E3C', Math.max(0.8, 1 * s));
+      drawFlower(ctx, sx2, sy2, 11 * s, 12, '#FFB52E', '#FFE066', '#B9801C', '#7A4A1E', s);
+    } else if (id === 'star_pin') {
+      var px2 = cx + 23 * s;
+      var py2 = cy - 29 * s;
+      // みずいろの リボンの しっぽ
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#2F76B0';
+      ctx.lineWidth = 4.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(px2 + 3 * s, py2 + 4 * s);
+      ctx.quadraticCurveTo(px2 + 10 * s, py2 + 10 * s, px2 + 8 * s, py2 + 17 * s);
+      ctx.moveTo(px2 - 2 * s, py2 + 5 * s);
+      ctx.quadraticCurveTo(px2 + 1 * s, py2 + 12 * s, px2 - 3 * s, py2 + 16 * s);
+      ctx.stroke();
+      ctx.strokeStyle = '#8FD0F5';
+      ctx.lineWidth = 2.4 * s;
+      ctx.stroke();
+      glowDot(ctx, px2, py2, 16 * s, '#FFF2A8', 0.55);
+      shape(ctx, starPath(px2, py2, 9.5 * s), linGrad(ctx, 0, py2 - 9 * s, 0, py2 + 9 * s, [0, '#FFFBE0', 0.5, '#FFD54A', 1, '#D99A1E']), '#8A5A12', Math.max(0.9, 1.2 * s));
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(px2 - 2.5 * s, py2 - 2.5 * s, 2 * s, 1.1 * s, -0.6, 0, TAU);
+      ctx.fill();
+    } else if (id === 'ninja_band') {
+      // うしろで むすんだ はしが なびく
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (i = 0; i < 2; i++) {
+        var tail = new Path2D();
+        tail.moveTo(cx + 33 * s, cy - 17 * s);
+        tail.quadraticCurveTo(cx + (46 + i * 2) * s, cy - (24 - i * 9) * s, cx + (53 - i * 4) * s, cy - (13 - i * 12) * s);
+        ctx.strokeStyle = '#161C36';
+        ctx.lineWidth = 7 * s;
+        ctx.stroke(tail);
+        ctx.strokeStyle = i === 0 ? '#3A4A78' : '#2C3860';
+        ctx.lineWidth = 4.6 * s;
+        ctx.stroke(tail);
+      }
+      var bandN = new Path2D();
+      bandN.moveTo(cx - 35.5 * s, cy - 12 * s);
+      bandN.bezierCurveTo(cx - 34 * s, cy - 26 * s, cx - 16 * s, cy - 31.5 * s, cx, cy - 31.5 * s);
+      bandN.bezierCurveTo(cx + 16 * s, cy - 31.5 * s, cx + 34 * s, cy - 26 * s, cx + 35.5 * s, cy - 12 * s);
+      bandN.lineTo(cx + 34 * s, cy - 6 * s);
+      bandN.bezierCurveTo(cx + 30 * s, cy - 17 * s, cx + 16 * s, cy - 21 * s, cx, cy - 21 * s);
+      bandN.bezierCurveTo(cx - 16 * s, cy - 21 * s, cx - 30 * s, cy - 17 * s, cx - 34 * s, cy - 6 * s);
+      bandN.closePath();
+      shape(ctx, bandN, linGrad(ctx, 0, cy - 32 * s, 0, cy - 8 * s, [0, '#55689C', 0.5, '#3A4A78', 1, '#27325A']), '#161C36', Math.max(1, 1.4 * s));
+      // ひたいの 金ぞくの 板
+      shape(ctx, rrPath(cx - 11 * s, cy - 30 * s, 22 * s, 8.6 * s, 2.2 * s), linGrad(ctx, 0, cy - 30 * s, 0, cy - 21 * s, [0, '#F4F6FA', 0.5, '#C2C9D6', 1, '#8F98AA']), '#5A6274', Math.max(0.9, 1.1 * s));
+      ctx.strokeStyle = '#5A6274';
+      ctx.lineWidth = Math.max(0.8, 1.1 * s);
+      ctx.beginPath();
+      ctx.arc(cx, cy - 25.7 * s, 2.4 * s, 0.4, TAU * 0.9);
+      ctx.stroke();
+    } else if (id === 'bunny_ears') {
+      // カチューシャの 上に のびる うさぎの みみ
+      for (var sd = -1; sd <= 1; sd += 2) {
+        ctx.save();
+        ctx.translate(cx + sd * 11 * s, cy - 29 * s);
+        ctx.rotate(sd * 0.16);
+        var ear = new Path2D();
+        ear.moveTo(-6.5 * s, 0);
+        ear.bezierCurveTo(-9.5 * s, -18 * s, -6 * s, -36 * s, 0, -39 * s);
+        ear.bezierCurveTo(6 * s, -36 * s, 9.5 * s, -18 * s, 6.5 * s, 0);
+        ear.closePath();
+        shape(ctx, ear, linGrad(ctx, -8 * s, 0, 8 * s, 0, [0, '#ffffff', 0.6, '#F6F2F4', 1, '#DDD3DA']), '#A89AA4', Math.max(1, 1.3 * s));
+        var inner = new Path2D();
+        inner.moveTo(-3 * s, -3 * s);
+        inner.bezierCurveTo(-5 * s, -17 * s, -3 * s, -29 * s, 0, -32 * s);
+        inner.bezierCurveTo(3 * s, -29 * s, 5 * s, -17 * s, 3 * s, -3 * s);
+        inner.closePath();
+        ctx.fillStyle = linGrad(ctx, 0, -32 * s, 0, -3 * s, [0, '#FFC9D6', 1, '#F59AB0']);
+        ctx.fill(inner);
+        ctx.restore();
+      }
+      var hb = new Path2D();
+      hb.moveTo(cx - 24 * s, cy - 24 * s);
+      hb.quadraticCurveTo(cx, cy - 36 * s, cx + 24 * s, cy - 24 * s);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#A89AA4';
+      ctx.lineWidth = 5 * s;
+      ctx.stroke(hb);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3 * s;
+      ctx.stroke(hb);
+    } else if (id === 'space_helmet') {
+      // まるい ガラスの ヘルメット(あたま ぜんたいを つつむ)
+      var hx = cx;
+      var hy = cy - 4 * s;
+      var hr = 50 * s;
+      // アンテナ
+      ctx.strokeStyle = '#8F98AA';
+      ctx.lineWidth = 2 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hx + 12 * s, hy - hr + 3 * s);
+      ctx.lineTo(hx + 17 * s, hy - hr - 10 * s);
+      ctx.stroke();
+      shape(ctx, ellPath(hx + 17.5 * s, hy - hr - 12 * s, 3.4 * s, 3.4 * s), ballGrad(ctx, hx + 17.5 * s, hy - hr - 12 * s, 3.4 * s, '#FFC2C2', '#F0506E', '#B8284A'), '#8E1E3A', Math.max(0.7, 0.9 * s));
+      shape(ctx, ellPath(hx, hy, hr, hr), radGrad(ctx, hx - hr * 0.35, hy - hr * 0.4, hr * 0.05, hx, hy, hr, [0, 'rgba(255,255,255,0.42)', 0.35, 'rgba(210,235,255,0.08)', 0.85, 'rgba(170,210,245,0.16)', 1, 'rgba(150,195,240,0.42)']), 'rgba(120,160,205,0.9)', Math.max(1.2, 2 * s));
+      // ガラスの ひかり
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath();
+      ctx.arc(hx, hy, hr * 0.82, Math.PI * 1.08, Math.PI * 1.34);
+      ctx.stroke();
+      ctx.lineWidth = 1.8 * s;
+      ctx.beginPath();
+      ctx.arc(hx, hy, hr * 0.82, Math.PI * 1.4, Math.PI * 1.47);
+      ctx.stroke();
+      // くびの わっか
+      var ring = new Path2D();
+      ring.ellipse(hx, hy + hr * 0.83, hr * 0.6, 6.5 * s, 0, 0, TAU);
+      shape(ctx, ring, linGrad(ctx, hx - hr * 0.6, 0, hx + hr * 0.6, 0, [0, '#F4F6FA', 0.5, '#B9C2D2', 1, '#7F8AA0']), '#4E5870', Math.max(1, 1.3 * s));
+      ctx.fillStyle = '#F0506E';
+      ctx.fillRect(hx - 4 * s, hy + hr * 0.83 - 2 * s, 8 * s, 4 * s);
     } else if (id === 'party') {
       ctx.save();
       ctx.translate(cx + 2 * s, cy - 28 * s);
@@ -5446,7 +6190,7 @@ button:focus-visible {
     ctx.fillRect(0, FLOOR_Y, W, 16);
   }
 
-  function drawWindow(ctx, env, t) {
+  function drawWindow(ctx, env, t, fxEvent) {
     var x = 34;
     var y = 44;
     var w = 124;
@@ -5524,6 +6268,7 @@ button:focus-visible {
     shape(ctx, rrPath(x - 26, y - 20, w + 52, 7, 3.5), linGrad(ctx, 0, y - 20, 0, y - 13, [0, '#d9a773', 1, '#a8743f']), 'rgba(100,60,30,0.5)', 1);
     // 窓台の鉢うえ
     drawPot(ctx, x + w - 12, y + h + 4, 0.8, t);
+    if (fxEvent) drawSillDecor(ctx, fxEvent, x + 28, y + h + 4, t);
   }
 
   function drawPot(ctx, x, y, s, t) {
@@ -5770,7 +6515,7 @@ button:focus-visible {
     var anim = view.anim || { type: 'idle', age: 0 };
     var i;
     drawRoom(ctx, env, t);
-    drawWindow(ctx, env, t);
+    drawWindow(ctx, env, t, view.fx ? view.fx.event : null);
     drawPicture(ctx);
     drawCatTower(ctx, t);
 
@@ -6695,6 +7440,180 @@ button:focus-visible {
     ctx.restore();
   }
 
+  // イベントの「しるし」(絵文字を 入れた まるい 玉)
+  function drawToken(ctx, x, y, t, i, icon) {
+    var bob = Math.sin(t * 2.8 + i * 2.1) * 3;
+    softShadow(ctx, x, CAT_Y + 2, 9, 2.6, 0.18);
+    ctx.save();
+    ctx.translate(x, y + bob);
+    glowDot(ctx, 0, 0, 24, '#ffe9a8', 0.5);
+    shape(ctx, ellPath(0, 0, 12, 12), radGrad(ctx, -4, -5, 1, 0, 0, 13, [0, '#ffffff', 0.6, '#FFF6DC', 1, '#FFE3A0']), 'rgba(214,150,40,0.9)', 1.5);
+    text(ctx, icon, 0, 1, 14, '#5a4033');
+    drawSparkle(ctx, 12, -11, 3.4 + Math.sin(t * 4 + i) * 1.3, 0.95, '#ffffff');
+    drawSparkle(ctx, -13, 8, 2.4 + Math.cos(t * 3 + i) * 1, 0.8, '#fff6c2');
+    ctx.restore();
+  }
+
+  /*
+   * きせつや イベントの ふんいきを 出す、空から まう もの。
+   * kind: snow=ゆき / petal=はなびら / leaf=おちば / star=きらめく ほし / heart=ハート
+   */
+  function drawParticles(ctx, kind, t, amount) {
+    var n = Math.round(26 * (amount || 1));
+    for (var i = 0; i < n; i++) {
+      var speed = 14 + hash(i, 81) * 18;
+      var sway = Math.sin(t * (0.6 + hash(i, 82)) + i) * 14;
+      var x = (((hash(i, 83) * W + sway + t * (kind === 'snow' ? 4 : 9) * (hash(i, 84) - 0.3)) % W) + W) % W;
+      var y = (hash(i, 85) * (H + 20) + t * speed) % (H + 20) - 10;
+      var size = 0.7 + hash(i, 86) * 0.8;
+      var rot = t * (0.8 + hash(i, 87) * 1.6) + i;
+      if (kind === 'snow') {
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.55 + hash(i, 88) * 0.4).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, 1.4 + size * 1.5, 0, TAU);
+        ctx.fill();
+      } else if (kind === 'star') {
+        // 星は 落ちずに、空で またたく
+        var sx = hash(i, 91) * W;
+        var sy = hash(i, 92) * 150;
+        drawSparkle(ctx, sx, sy, (2 + hash(i, 93) * 3.5) * (0.6 + 0.4 * Math.sin(t * 2.2 + i * 1.7)), 0.85, i % 3 === 0 ? '#FFE58A' : '#ffffff');
+      } else {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(size, size * (0.55 + 0.45 * Math.abs(Math.sin(rot * 0.7))));
+        if (kind === 'petal') {
+          shape(ctx, ellPath(0, 0, 4.2, 2.6), radGrad(ctx, -1, -0.5, 0.3, 0, 0, 4.5, [0, '#FFF0F5', 1, '#FFB3C8']), 'rgba(214,120,150,0.45)', 0.6);
+        } else if (kind === 'heart') {
+          shape(ctx, heartPath(0, 0, 3.6), radGrad(ctx, -1, -1, 0.3, 0, 0, 4.5, [0, '#FFD0DC', 1, '#F0708E']), 'rgba(180,60,90,0.5)', 0.6);
+        } else {
+          var lf = new Path2D();
+          lf.moveTo(-5, 0);
+          lf.quadraticCurveTo(0, -4.4, 5, 0);
+          lf.quadraticCurveTo(0, 4.4, -5, 0);
+          var cols = ['#E8903A', '#D9582E', '#E5B53A'];
+          shape(ctx, lf, cols[i % 3], 'rgba(120,60,20,0.55)', 0.7);
+          ctx.strokeStyle = 'rgba(120,60,20,0.5)';
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(4, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  // イベントや きせつ から、まう ものを きめる
+  function particleFor(fx) {
+    if (!fx) return null;
+    var byEvent = { newyear: ['snow', 0.7], christmas: ['snow', 1.3], hanami: ['petal', 1.2], valentine: ['heart', 0.6], tanabata: ['star', 1], tiruru: ['star', 1], pikora: ['star', 0.8], tsukimi: ['leaf', 0.6], halloween: ['leaf', 0.9] };
+    if (fx.event && byEvent[fx.event]) return byEvent[fx.event];
+    if (fx.event) return null;
+    var bySeason = { winter: ['snow', 0.45], spring: ['petal', 0.45], autumn: ['leaf', 0.45] };
+    return bySeason[fx.season] || null;
+  }
+
+  /*
+   * まどべの かざり(イベントの あいだだけ)。x, y は まどの 台の 上の 位置。
+   */
+  function drawSillDecor(ctx, id, x, y, t) {
+    var i;
+    if (id === 'newyear' || id === 'tsukimi') {
+      // 木の 台(さんぼう)
+      softShadow(ctx, x, y + 1, 20, 3.5, 0.2);
+      var stand = new Path2D();
+      stand.moveTo(x - 15, y - 9);
+      stand.lineTo(x + 15, y - 9);
+      stand.lineTo(x + 11, y);
+      stand.lineTo(x - 11, y);
+      stand.closePath();
+      shape(ctx, stand, linGrad(ctx, 0, y - 9, 0, y, [0, '#F3DDB8', 1, '#CFA877']), 'rgba(120,80,40,0.7)', 1);
+      shape(ctx, rrPath(x - 18, y - 12, 36, 4, 1.5), linGrad(ctx, 0, y - 12, 0, y - 8, [0, '#FBEBCF', 1, '#DDBD8E']), 'rgba(120,80,40,0.7)', 1);
+      if (id === 'newyear') {
+        // かがみもち(しろい もちを 2つ かさねて、みかんを のせる)
+        ctx.fillStyle = '#E5484D';
+        ctx.fillRect(x - 16, y - 13.5, 32, 1.8);
+        shape(ctx, ellPath(x, y - 19, 14, 7.5), radGrad(ctx, x - 5, y - 23, 1, x, y - 19, 15, [0, '#ffffff', 0.6, '#FBF6EE', 1, '#E2D6C4']), 'rgba(150,130,110,0.7)', 1);
+        shape(ctx, ellPath(x, y - 28, 10.5, 6), radGrad(ctx, x - 4, y - 31, 1, x, y - 28, 11, [0, '#ffffff', 0.6, '#FBF6EE', 1, '#E2D6C4']), 'rgba(150,130,110,0.7)', 1);
+        shape(ctx, ellPath(x, y - 37, 5.6, 5), ballGrad(ctx, x, y - 37, 5.6, '#FFE0A6', '#F6A13A', '#D9781A'), '#A85A10', 0.9);
+        var lf2 = new Path2D();
+        lf2.moveTo(x, y - 41.5);
+        lf2.quadraticCurveTo(x + 5, y - 46, x + 7.5, y - 42);
+        lf2.quadraticCurveTo(x + 3, y - 40.5, x, y - 41.5);
+        shape(ctx, lf2, '#5FAE62', '#2F6E3C', 0.8);
+      } else {
+        // おつきみ だんご(3つ ならべて、上に 1つ)
+        var balls = [[-8, -18], [0, -18], [8, -18], [-4, -25.5], [4, -25.5], [0, -33]];
+        for (i = 0; i < balls.length; i++) {
+          shape(ctx, ellPath(x + balls[i][0], y + balls[i][1], 5.2, 5.2), ballGrad(ctx, x + balls[i][0], y + balls[i][1], 5.2, '#ffffff', '#FBF6EE', '#DDD0BC'), 'rgba(150,130,110,0.7)', 0.9);
+        }
+      }
+    } else if (id === 'halloween') {
+      softShadow(ctx, x, y + 1, 19, 3.5, 0.22);
+      // 中の あかり
+      glowDot(ctx, x, y - 13, 26, '#FFC04A', 0.35 + Math.sin(t * 5) * 0.08);
+      shape(ctx, rrPath(x - 2, y - 31, 4.5, 7, 1.5), '#6E8F3A', '#3E5E26', 0.9);
+      shape(ctx, ellPath(x, y - 13, 17, 13.5), ballGrad(ctx, x, y - 13, 17, '#FFC27A', '#F28B2E', '#C25E12'), '#8E3F0A', 1.2, function () {
+        ctx.strokeStyle = 'rgba(150,70,10,0.45)';
+        ctx.lineWidth = 1;
+        for (i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.ellipse(x + i * 6, y - 13, 5.5, 13.5, 0, 0, TAU);
+          ctx.stroke();
+        }
+      });
+      // 目と 口(中から ひかる)
+      ctx.fillStyle = '#FFE27A';
+      ctx.strokeStyle = '#7A3208';
+      ctx.lineWidth = 0.9;
+      [[-6.5, 1], [6.5, -1]].forEach(function (e) {
+        var eye = new Path2D();
+        eye.moveTo(x + e[0] - 3.4, y - 14);
+        eye.lineTo(x + e[0], y - 20);
+        eye.lineTo(x + e[0] + 3.4, y - 14);
+        eye.closePath();
+        ctx.fill(eye);
+        ctx.stroke(eye);
+      });
+      var mouth = new Path2D();
+      mouth.moveTo(x - 9, y - 9);
+      mouth.lineTo(x - 5, y - 6);
+      mouth.lineTo(x - 2, y - 9);
+      mouth.lineTo(x + 2, y - 6);
+      mouth.lineTo(x + 5, y - 9);
+      mouth.lineTo(x + 9, y - 9);
+      mouth.quadraticCurveTo(x, y - 0.5, x - 9, y - 9);
+      mouth.closePath();
+      ctx.fill(mouth);
+      ctx.stroke(mouth);
+    } else if (id === 'christmas') {
+      softShadow(ctx, x, y + 1, 17, 3.2, 0.22);
+      shape(ctx, rrPath(x - 6, y - 8, 12, 8, 2), linGrad(ctx, 0, y - 8, 0, y, [0, '#D9846A', 1, '#A8553E']), 'rgba(90,40,25,0.7)', 1);
+      shape(ctx, rrPath(x - 1.8, y - 13, 3.6, 6, 1), '#8A5A34', 'rgba(70,40,20,0.7)', 0.8);
+      var tiers = [[17, -12, -25], [13.5, -22, -34], [10, -31, -43]];
+      for (i = 0; i < tiers.length; i++) {
+        var tr = new Path2D();
+        tr.moveTo(x - tiers[i][0], y + tiers[i][1]);
+        tr.quadraticCurveTo(x, y + tiers[i][1] + 3.5, x + tiers[i][0], y + tiers[i][1]);
+        tr.lineTo(x, y + tiers[i][2]);
+        tr.closePath();
+        ctx.lineJoin = 'round';
+        shape(ctx, tr, linGrad(ctx, x - 16, 0, x + 16, 0, [0, '#7FD49A', 0.5, '#3FA56B', 1, '#24703F']), '#1B5531', 1);
+      }
+      // かざりの 玉(ちかちか ひかる)
+      var orn = [[-9, -14, '#FF6B81'], [6, -16, '#FFD54A'], [-3, -21, '#6BB8FF'], [7, -26, '#FF6B81'], [-6, -27, '#FFD54A'], [1, -35, '#6BB8FF']];
+      for (i = 0; i < orn.length; i++) {
+        var on = 0.6 + 0.4 * Math.sin(t * 3 + i * 1.9);
+        glowDot(ctx, x + orn[i][0], y + orn[i][1], 5, orn[i][2], 0.5 * on);
+        shape(ctx, ellPath(x + orn[i][0], y + orn[i][1], 2.1, 2.1), ballGrad(ctx, x + orn[i][0], y + orn[i][1], 2.1, '#ffffff', orn[i][2], tint(orn[i][2], -0.35)), 'rgba(60,30,30,0.5)', 0.6);
+      }
+      glowDot(ctx, x, y - 45, 9, '#FFF2A8', 0.6);
+      shape(ctx, starPath(x, y - 45, 5), linGrad(ctx, 0, y - 50, 0, y - 40, [0, '#FFFBE0', 1, '#F5B82E']), '#8A5A12', 0.8);
+    }
+  }
+
   function drawTreasure(ctx, x, y, t, i) {
     var pulse = 0.75 + 0.25 * Math.sin(t * 4 + i);
     softShadow(ctx, x, CAT_Y + 2, 8, 2.5, 0.18);
@@ -6900,11 +7819,21 @@ button:focus-visible {
 
     // 落ちているもの と 友だちねこ
     if (w) {
+      var evNow = st.events.key ? L.findById(L.EVENTS, st.events.key.split('@')[0]) : null;
+      // コラボの あいだ 街に いる ゲストの ねこ
+      if (evNow && evNow.guest && L.EVENT_RULE.guestX > viewL && L.EVENT_RULE.guestX < viewR) {
+        var gx = L.EVENT_RULE.guestX;
+        glowDot(ctx, gx, CAT_Y - 50, 60, '#FFF2C8', 0.28 + Math.sin(t * 2) * 0.05);
+        drawCat(ctx, gx, CAT_Y - 12, { coat: evNow.guest.coat, stage: 'adult', scale: 0.86, pose: 'sit', t: t, seed: 11, face: 'happy', eye: evNow.guest.eye, outfit: { head: evNow.guest.head, face: evNow.guest.face } });
+        drawSparkle(ctx, gx - 34, CAT_Y - 84 + Math.sin(t * 3) * 3, 5, 0.9, '#FFE58A');
+        drawSparkle(ctx, gx + 36, CAT_Y - 60 + Math.cos(t * 2.4) * 3, 4, 0.85, '#ffffff');
+      }
       for (i = 0; i < w.pickups.length; i++) {
         var p = w.pickups[i];
         if (p.x < viewL || p.x > viewR) continue;
         if (p.kind === 'coin' && !p.taken) drawCoin(ctx, p.x, CAT_Y - 18, t, i, p.gold);
         else if (p.kind === 'event' && !p.taken) drawHappening(ctx, p.x, CAT_Y - 34, t, i);
+        else if (p.kind === 'token' && !p.taken) drawToken(ctx, p.x, CAT_Y - 30, t, i, evNow ? evNow.icon : '★');
         else if (p.kind === 'treasure' && !p.taken) drawTreasure(ctx, p.x, CAT_Y - 16, t, i);
         else if (p.kind === 'friend') {
           var fr = L.findById(L.FRIENDS, p.id);
@@ -6920,6 +7849,7 @@ button:focus-visible {
       var tg = view.target;
       if (tg) {
         if (tg.type === 'friend') drawMarker(ctx, tg.pickup.x, CAT_Y - 106, t);
+        else if (tg.type === 'guest') drawMarker(ctx, tg.x, CAT_Y - 124, t);
         else drawMarker(ctx, tg.spot.x, GY - (tg.spot.kind === 'rest' ? 58 : tg.spot.kind === 'park' ? 96 : tg.spot.kind === 'port' ? 72 : 160), t);
       }
       // じぶんのねこ
@@ -6993,6 +7923,10 @@ button:focus-visible {
       ctx.restore();
     }
 
+    // きせつや イベントの 舞いもの(ゆき・はなびら・おちば など)。画面に 対して 降らせる。
+    var pk = particleFor(view.fx);
+    if (pk) drawParticles(ctx, pk[0], t, pk[1]);
+
     // 手前のぼかした草木(奥行きを出すため、ねこより速く流れる)
     var fCol = mix('#2f5d4a', '#0d1630', env.dark * 0.8);
     var foff = camX * 1.45;
@@ -7063,6 +7997,10 @@ button:focus-visible {
     storage = null;
   }
 
+  var timeShift = 0; // 見た目の確認用: アドレスに ?date=2027-10-30 と付けると、その日として動く
+  function nowMs() {
+    return Date.now() + timeShift;
+  }
   var holdTime = 0; // 同じ向きに 歩きつづけている 秒数(長くなると はしる)
   var holdDir = 0;
   var mmFriends = []; // 小さな地図に出している、街のねこ の しるし
@@ -7102,7 +8040,7 @@ button:focus-visible {
   var outfitTab = 'neck'; // きせかえ の画面で、いま開いている種類
 
   function log(level, message) {
-    S.appendLog(storage, level, message, Date.now());
+    S.appendLog(storage, level, message, nowMs());
   }
 
   /* ---------- 部品づくりの小道具 ---------- */
@@ -7185,7 +8123,7 @@ button:focus-visible {
   function save() {
     if (!state) return;
     if (yieldToNewerSave()) return;
-    var r = S.saveGame(storage, state, Date.now());
+    var r = S.saveGame(storage, state, nowMs());
     if (r.ok) {
       saveBroken = false;
       lastSaved = r.text;
@@ -7265,7 +8203,7 @@ button:focus-visible {
     $('sleepLabel').textContent = state.sleeping ? 'おこす' : 'ねる';
     $('sleepIcon').textContent = state.sleeping ? '☀️' : '🌙';
     $('feeling').textContent = view.mode === 'walk' ? walkHint() : state.name + 'は ' + L.FACE_LINES[L.moodFace(state)];
-    var sm = L.stepSummary(state, Date.now());
+    var sm = L.stepSummary(state, nowMs());
     $('stepsToday').textContent = L.formatNum(sm.count) + 'ほ';
     $('stepsBar').style.width = Math.round(sm.unitProgress * 100) + '%';
     var dm = L.dailySummary(state);
@@ -7273,6 +8211,19 @@ button:focus-visible {
     var pips = $('dailyPips');
     pips.classList.toggle('all', dm.allDone);
     for (var i = 0; i < pips.children.length; i++) pips.children[i].classList.toggle('on', i < dm.done);
+    var es = L.eventSummary(state, nowMs());
+    var row = $('btnEvent');
+    var showEvent = !!es.event && view.mode === 'home';
+    if (row.hidden === showEvent) {
+      row.hidden = !showEvent;
+      fitCanvas();
+    }
+    if (es.event) {
+      $('eventIcon').textContent = es.event.icon;
+      $('eventName').textContent = (es.event.kind === 'collab' ? 'コラボ: ' : '') + es.event.name;
+      $('eventUntil').textContent = es.event.until + ' まで(あと ' + es.event.daysLeft + 'にち)' + (es.specials.length ? '・きょうは ' + es.specials[0].name : '');
+      $('eventTokens').textContent = es.event.icon + ' ' + es.tokens;
+    }
     var partner = state.family.partner;
     $('familyText').textContent = partner ? (partner.status === 'spouse' ? 'ふうふ' : 'こいびと') : state.family.kids.some(function (k) { return k.home; }) ? 'おやこ' : 'ひとり';
     $('familyBar').style.width = partner ? Math.round(partner.bond) + '%' : '0%';
@@ -7372,7 +8323,7 @@ button:focus-visible {
 
   function petCat() {
     if (!state || view.mode !== 'home') return;
-    var r = L.pet(state, Date.now());
+    var r = L.pet(state, nowMs());
     if (r.message) say(r.message, 1800);
     if (r.ok) {
       setAnim('pet', 1.2);
@@ -7525,6 +8476,9 @@ button:focus-visible {
         view.floaters.push({ x: ev.x, text: '+' + ev.value, age: 0, color: '#c7861a' });
         view.happyUntil = view.t + (ev.gold ? 1.6 : 0.8);
         if (ev.gold) say('✨ きんの コインを みつけた! コイン +' + ev.value);
+      } else if (ev.type === 'token') {
+        view.floaters.push({ x: ev.x, text: ev.icon + '+1', age: 0, color: '#c7861a' });
+        view.happyUntil = view.t + 1;
       } else if (ev.type === 'happening') {
         view.floaters.push({ x: ev.x, text: ev.icon, age: 0, color: '#e8603c' });
         say(ev.icon + ' ' + ev.text + (ev.coins ? '(コイン +' + ev.coins + ')' : ''), 3400);
@@ -7533,7 +8487,7 @@ button:focus-visible {
         view.happyUntil = view.t + 1.4;
         say(ev.item.icon + ' ' + ev.item.name + 'を みつけた!' + (ev.isNew ? '(はじめて!)' : ''));
       } else if (ev.type === 'exhausted') {
-        leaveWalk(L.finishWalk(state, Date.now(), 'exhausted'));
+        leaveWalk(L.finishWalk(state, nowMs(), 'exhausted'));
         return;
       }
     }
@@ -7542,7 +8496,7 @@ button:focus-visible {
 
   function interact() {
     if (!state || !state.walk || sheet.open) return;
-    var r = L.walkInteract(state, Date.now());
+    var r = L.walkInteract(state, nowMs());
     if (r.finished) {
       leaveWalk(r.finished);
       return;
@@ -7563,7 +8517,7 @@ button:focus-visible {
 
   function carryHome() {
     if (!state || !state.walk) return;
-    leaveWalk(L.finishWalk(state, Date.now(), 'carry'));
+    leaveWalk(L.finishWalk(state, nowMs(), 'carry'));
   }
 
   function releaseInput() {
@@ -7587,7 +8541,7 @@ button:focus-visible {
       pendingSteps = n;
       return true;
     }
-    var r = L.applySteps(state, n, Date.now());
+    var r = L.applySteps(state, n, nowMs());
     if (!r.ok) log('warn', '歩数を受けつけなかった(' + source + '): ' + n);
     say(r.message, r.stageUp ? 5200 : 4200);
     if (r.ok && r.changed) {
@@ -7599,6 +8553,10 @@ button:focus-visible {
     refreshHud();
     showBonus(r.bonus);
     queueGrowth(r.branches);
+    if (r.eventTokens > 0) {
+      var evNow = L.eventSummary(state, nowMs()).event;
+      if (evNow) toast(evNow.icon + ' あるいた ごほうび! ' + evNow.token + ' +' + r.eventTokens);
+    }
     if (r.along) {
       whenFree(function () {
         openAlong(r);
@@ -7673,7 +8631,7 @@ button:focus-visible {
 
   function openSteps() {
     if (!state) return;
-    var sm = L.stepSummary(state, Date.now());
+    var sm = L.stepSummary(state, nowMs());
     var body = el('div');
     body.appendChild(el('p', { class: 'steps-big' }, [L.formatNum(sm.count), el('small', { text: 'ほ' })]));
     var sub = sm.goalDone
@@ -7788,8 +8746,17 @@ button:focus-visible {
   }
 
   // その日の最初や、長い留守のあとに開いたときの あいさつ
-  function openWelcome(login, gift, family) {
+  function openWelcome(login, gift, family, festive) {
     var body = el('div');
+    if (festive && festive.length) {
+      var es = L.eventSummary(state, nowMs());
+      var top = el('div', { class: 'event-top' });
+      festive.forEach(function (e, i) {
+        top.appendChild(el(i === 0 ? 'b' : 'small', { text: e.message }));
+      });
+      if (es.event) top.appendChild(el('p', { text: es.event.note + '(' + es.event.until + ' まで)' }));
+      body.appendChild(top);
+    }
     var rows = el('ul', { class: 'result' });
     if (login) rows.appendChild(el('li', null, [el('span', { text: '🎁 れんぞく ' + login.streak + 'にちめ' }), el('span', { text: 'コイン +' + login.coins })]));
     if (gift) {
@@ -7801,10 +8768,12 @@ button:focus-visible {
     if (family && family.length) {
       body.appendChild(el('h3', { text: 'かぞくの できごと' }));
       var fl = el('ul', { class: 'famlog' });
-      family.forEach(function (e) {
+      // 長く あけた あとは 出来事が 多いので、あたらしい ものから 8つ までを 見せる
+      family.slice(-8).forEach(function (e) {
         fl.appendChild(el('li', { text: e.message }));
       });
       body.appendChild(fl);
+      if (family.length > 8) body.appendChild(el('p', { text: 'ほかにも ' + (family.length - 8) + 'つの できごとが あったよ(💞 かぞく で みられます)' }));
     }
     body.appendChild(el('h3', { text: 'きょうの おねがい' }));
     body.appendChild(missionList());
@@ -7816,6 +8785,7 @@ button:focus-visible {
         if (state.family.pending) window.setTimeout(openBabyChoice, 400);
       }
     });
+    if (festive && festive.length) addHearts(4, 196, 230);
     if (gift) showBonus(gift.bonus);
   }
 
@@ -7837,13 +8807,20 @@ button:focus-visible {
         return e.type === 'achievement';
       })
     );
+    // イベントの はじまり・その日の しるし・とくべつな日
+    var festive = r.events.filter(function (e) {
+      return e.type === 'event' || e.type === 'special';
+    });
     var gift = L.awayGift(state, r.awayMin);
-    if (!login && !gift && !family.length) return false;
+    if (!login && !gift && !family.length && !festive.length) return false;
     refreshHud();
     save();
     if (view.mode === 'home' && !sheet.open) {
-      openWelcome(login, gift, family);
+      openWelcome(login, gift, family, festive);
     } else {
+      festive.forEach(function (e) {
+        toast(e.message);
+      });
       if (login) toast(login.message);
       if (gift) {
         toast('🐾 おるすばんの おみやげ! コイン +' + gift.coins + (gift.treasure ? ' ' + gift.treasure.icon : ''));
@@ -7854,6 +8831,76 @@ button:focus-visible {
       });
     }
     return true;
+  }
+
+  /* ---------- きせつの イベント・コラボ ---------- */
+
+  function openEvent(message) {
+    if (!state) return;
+    var es = L.eventSummary(state, nowMs());
+    if (!es.event) return;
+    var ev = es.event;
+    var body = el('div');
+    var top = el('div', { class: 'event-top' }, [
+      el('b', { text: ev.icon + ' ' + ev.name }),
+      el('small', { text: ev.until + ' まで(あと ' + ev.daysLeft + 'にち)・もっている ' + ev.token + ': ' + es.tokens + 'こ' }),
+      el('p', { text: message || ev.note })
+    ]);
+    body.appendChild(top);
+    es.specials.forEach(function (sp) {
+      body.appendChild(el('p', { class: 'note', text: sp.icon + ' きょうは「' + sp.name + '」' + (sp.boostText ? '。' + sp.boostText : '') }));
+    });
+
+    body.appendChild(el('h3', { text: ev.token + 'の あつめかた' }));
+    var bar = el('i');
+    bar.style.width = Math.round((es.mission.progress / es.mission.target) * 100) + '%';
+    var ways = el('ul', { class: 'tasks' }, [
+      el('li', { class: 'task' + (es.mission.done ? ' done' : '') }, [
+        el('span', { class: 'mark', text: es.mission.done ? '✓' : '' }),
+        el('b', null, ['イベントの おねがい', el('small', { text: 'きょう まちで ' + ev.token + 'を ' + es.mission.target + 'こ ひろう(ごほうび: ' + ev.token + ' +' + L.EVENT_RULE.missionTokens + '・コイン +' + L.EVENT_RULE.missionCoins + ')' })]),
+        el('span', { class: 'num', text: es.mission.progress + ' / ' + es.mission.target }),
+        el('div', { class: 'meter' }, [bar])
+      ]),
+      el('li', { class: 'task locked' }, [el('span', { class: 'mark', text: '🐾' }), el('b', null, ['おさんぽで ひろう', el('small', { text: 'まちに ' + L.EVENT_RULE.tokensPerWalk + 'こ おちているよ' })])]),
+      el('li', { class: 'task locked' }, [el('span', { class: 'mark', text: '👟' }), el('b', null, ['じっさいに あるく', el('small', { text: '1,000ほ ごとに +' + L.EVENT_RULE.tokenPerStepUnit })])]),
+      el('li', { class: 'task locked' }, [el('span', { class: 'mark', text: '🎁' }), el('b', null, ['まいにち ひらく', el('small', { text: '1にち 1かい +' + L.EVENT_RULE.tokenLogin })])])
+    ]);
+    if (ev.guest) {
+      ways.appendChild(
+        el('li', { class: 'task' + (es.guestDone ? ' done' : ' locked') }, [
+          el('span', { class: 'mark', text: es.guestDone ? '✓' : '😺' }),
+          el('b', null, [ev.guest.name + 'に あいさつ する', el('small', { text: 'こうえんの さきに いるよ。1にち 1かい +' + L.EVENT_RULE.guestTokens })])
+        ])
+      );
+    }
+    body.appendChild(ways);
+
+    body.appendChild(el('h3', { text: 'いまだけの きせかえ' }));
+    var rows = el('div', { class: 'rows' });
+    es.items.forEach(function (item) {
+      var only = {};
+      only[item.slot] = item.id;
+      var on = state.outfit[item.slot] === item.id;
+      var btn = el('button', {
+        class: 'ghost' + (item.owned ? '' : ' buy'),
+        type: 'button',
+        text: item.owned ? (on ? 'はずす' : 'つける') : 'こうかん',
+        onclick: function () {
+          var r = item.owned ? L.wearOutfit(state, item.id) : L.buyOutfit(state, item.id);
+          refreshHud();
+          save();
+          openEvent(r.message);
+          showBonus(r.bonus);
+        }
+      });
+      if (!item.owned && !item.canBuy) btn.disabled = true;
+      rows.appendChild(outfitRow(myCatCanvas(56, only), item.name, el('small', { text: item.owned ? (on ? 'つけているよ' : 'もっているよ') : ev.icon + ' ' + ev.token + ' ' + item.tokens + 'こ' }), btn, on));
+    });
+    body.appendChild(rows);
+    body.appendChild(el('p', { class: 'note', text: 'イベントが おわると、のこった ' + ev.token + 'は なくなるよ。こうかん した きせかえは ずっと つかえるよ。' }));
+    var keep = sheet.open ? $('sheetBody').scrollTop : 0;
+    openSheet(ev.kind === 'collab' ? 'コラボ イベント' : 'きせつの イベント', body);
+    $('sheetBody').scrollTop = keep;
   }
 
   /* ---------- かぞく(恋愛・結婚・子ども) ---------- */
@@ -7915,7 +8962,7 @@ button:focus-visible {
     ].forEach(function (c) {
       var btn = el('button', { class: 'row-btn', type: 'button' }, [el('span', { class: 'row-icon', text: c[1] }), el('span', { class: 'row-main' }, [el('b', { text: c[2] }), el('small', { text: c[3] })])]);
       btn.addEventListener('click', function () {
-        var r = L.resolveBaby(state, c[0], Date.now());
+        var r = L.resolveBaby(state, c[0], nowMs());
         sheet.onClose = null;
         closeSheet();
         refreshHud();
@@ -7934,7 +8981,7 @@ button:focus-visible {
   function openFriend(friendId, message) {
     if (!state) return;
     var friend = L.findById(L.FRIENDS, friendId);
-    var now = Date.now();
+    var now = nowMs();
     var sum = L.familySummary(state, now);
     var me = null;
     sum.friends.forEach(function (f) {
@@ -7975,22 +9022,22 @@ button:focus-visible {
       var food = L.FOODS[id];
       var have = state.inventory[id] || 0;
       choice(FOOD_ICON[id], food.name + 'を あげる', have > 0 ? 'もっている かず: ' + have + (me.hearts >= 20 && friend.likes === id ? '(すきな ものみたい)' : '') : 'もっていない(まちの おみせで かえるよ)', have > 0, function () {
-        again(L.giveGift(state, friendId, id, Date.now()));
+        again(L.giveGift(state, friendId, id, nowMs()));
       });
     });
     if (sum.adult) {
       choice('🌸', 'デートに さそう', me.hearts >= L.LOVE.dateMin ? nearestPlace(state.walk ? state.walk.x : 0) + 'で いっしょに すごす' : 'なかよし度 ' + L.LOVE.dateMin + ' から さそえるよ', me.hearts >= L.LOVE.dateMin, function () {
-        again(L.goDate(state, friendId, Date.now(), nearestPlace(state.walk ? state.walk.x : 0)));
+        again(L.goDate(state, friendId, nowMs(), nearestPlace(state.walk ? state.walk.x : 0)));
       });
       if (!sum.partner) {
         choice('💌', 'こくはく する', me.hearts >= L.LOVE.confessMin ? chanceText(me.confessChance) : 'なかよし度 ' + L.LOVE.confessMin + ' から つたえられるよ', me.hearts >= L.LOVE.confessMin, function () {
-          var r = L.confess(state, friendId, Date.now());
+          var r = L.confess(state, friendId, nowMs());
           if (r.ok && r.accepted) addHearts(5, 196, 200);
           again(r);
         });
       } else if (partner && partner.status === 'lover') {
         choice('💍', 'プロポーズ する', sum.ring ? (partner.bond >= L.LOVE.proposeBond ? 'きっと うまくいくよ' : 'きずな ' + L.LOVE.proposeBond + ' から うまくいくよ') : 'ゆびわが いるよ(かぞくの がめんで かえる)', sum.ring && !partner.fight, function () {
-          again(L.propose(state, Date.now()));
+          again(L.propose(state, nowMs()));
         });
       }
     } else {
@@ -8005,7 +9052,7 @@ button:focus-visible {
 
   function openFamily(message) {
     if (!state) return;
-    var now = Date.now();
+    var now = nowMs();
     var sum = L.familySummary(state, now);
     var body = el('div');
     function again(r) {
@@ -8063,7 +9110,7 @@ button:focus-visible {
             type: 'button',
             text: '💍 プロポーズ する',
             onclick: function () {
-              again(L.propose(state, Date.now()));
+              again(L.propose(state, nowMs()));
             }
           });
           proposeBtn.disabled = p.fight;
@@ -8090,7 +9137,7 @@ button:focus-visible {
                   type: 'button',
                   text: label,
                   onclick: function () {
-                    again(L.breakUp(state, Date.now(), custody));
+                    again(L.breakUp(state, nowMs(), custody));
                   }
                 })
               );
@@ -8394,7 +9441,7 @@ button:focus-visible {
       });
     } else {
       L.OUTFITS.filter(function (item) {
-        return item.slot === outfitTab;
+        return item.slot === outfitTab && (!item.event || state.outfit.owned[item.id]);
       }).forEach(function (item) {
         var owned = !!state.outfit.owned[item.id];
         var on = state.outfit[item.slot] === item.id;
@@ -8467,7 +9514,7 @@ button:focus-visible {
         type: 'button',
         text: 'この コードを よみこむ',
         onclick: function () {
-          var r = L.importCode(area.value, Date.now());
+          var r = L.importCode(area.value, nowMs());
           if (!r.ok) {
             msg.textContent = r.message;
             msg.hidden = false;
@@ -8489,7 +9536,7 @@ button:focus-visible {
     view.hearts = [];
     view.nextAnim = null;
     setAnim('idle', 0);
-    L.tick(state, Date.now());
+    L.tick(state, nowMs());
     growthQueue = [];
     queueGrowth(L.checkGrowth(state));
     log('info', 'ひきつぎコードから読み込んだ(' + source + ')');
@@ -8605,6 +9652,7 @@ button:focus-visible {
     body.appendChild(el('p', { text: 'おさんぽでは ◀ ▶ で あるき、おしつづけると はしります。まんなかの ボタンで おみせや ねこに はなしかけます。「?」の ところでは なにかが おきます。げんきが なくなる まえに おうちへ かえりましょう。' }));
     body.appendChild(el('p', { text: 'じっさいに あるくと、その あいだ ねこも いっしょに おさんぽして、コインや たからものを みつけてきます。たくさん あるいた ひほど、まちの コインや であいが ふえます。' }));
     body.appendChild(el('p', { text: 'おとなに なると、まちの ねこと こいを して、けっこんしたり こどもを そだてたり できます(💞 かぞく)。' }));
+    body.appendChild(el('p', { text: 'きせつの イベントや コラボの あいだは、まちで「しるし」を あつめて、いまだけの きせかえと こうかん できます。とくべつな日には、おくりものや その日だけの こうかが あります。' }));
     body.appendChild(el('p', { text: 'どんな おせわを おおく するかで、せいかく・とくぎ・おとなの すがた・いきかた が かわります。いまの ようすは ずかんの「そだちかた」で みられます。' }));
     body.appendChild(el('p', { text: 'とじている あいだも じかんは すすみます(さいだい 8じかんぶん)。' }));
 
@@ -8760,7 +9808,7 @@ button:focus-visible {
         type: 'button',
         text: 'おむかえする',
         onclick: function () {
-          state = L.newState(Date.now(), { name: nameInput.value, coat: chosen });
+          state = L.newState(nowMs(), { name: nameInput.value, coat: chosen });
           view.state = state;
           log('info', '新しいねこをおむかえした');
           closeSheet();
@@ -8809,8 +9857,10 @@ button:focus-visible {
 
   function everySecond() {
     view.hour = currentHour();
+    var open = L.eventAt(nowMs());
+    view.fx = { event: open ? open.id : null, season: L.seasonAt(nowMs()) };
     if (!state) return;
-    afterTick(L.tick(state, Date.now()));
+    afterTick(L.tick(state, nowMs()));
     refreshHud();
   }
 
@@ -9018,6 +10068,9 @@ button:focus-visible {
     $('btnFamily').addEventListener('click', function () {
       openFamily();
     });
+    $('btnEvent').addEventListener('click', function () {
+      openEvent();
+    });
     $('btnOutfit').addEventListener('click', function () {
       openOutfit();
     });
@@ -9114,12 +10167,16 @@ button:focus-visible {
     var m = /[?&]hour=(\d+(?:\.\d+)?)/.exec(window.location.search);
     if (m) hourOverride = Math.min(23.99, parseFloat(m[1]));
     view.hour = currentHour();
+    // 見た目の確認用: ?date=2027-10-30 と付けると、その日の 正午として動く(イベントの確認に使う)
+    var dm = /[?&]date=(\d{4})-(\d{1,2})-(\d{1,2})/.exec(window.location.search);
+    if (dm) timeShift = new Date(parseInt(dm[1], 10), parseInt(dm[2], 10) - 1, parseInt(dm[3], 10), 12).getTime() - Date.now();
+    view.fx = { event: null, season: L.seasonAt(nowMs()) };
 
     bind();
     buildMinimap();
     fitCanvas();
 
-    var now = Date.now();
+    var now = nowMs();
     lastSaved = S.readRaw(storage);
     var res = S.loadGame(storage, now);
     if (res.state) {
