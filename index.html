@@ -1095,6 +1095,93 @@ button {
   color: var(--ink-soft);
 }
 
+/* ---------- 成長の分かれ道 ---------- */
+.grow-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff6d9, #ffe7b0);
+  box-shadow: 0 0 0 1.5px #ecd48f inset;
+}
+
+.grow-top canvas {
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+
+.grow-top p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.grow-top b {
+  font-size: 18px;
+}
+
+.axes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.axes li {
+  display: grid;
+  grid-template-columns: 96px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.axes .meter i {
+  background: linear-gradient(180deg, #d9c8b4, #c2ad95);
+}
+
+.axes .top .meter i {
+  background: linear-gradient(180deg, #ffb07f, var(--accent));
+}
+
+.axes .num {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- きせかえ の種類の切りかえ ---------- */
+.tabs {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 10px;
+}
+
+.tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tab[aria-selected="true"] {
+  background: linear-gradient(180deg, #ffb07f, var(--accent));
+  box-shadow: 0 2px 0 var(--accent-dark);
+  color: #fff;
+}
+
 /* ---------- きせかえ ---------- */
 .fit-top {
   display: flex;
@@ -1335,13 +1422,29 @@ button:focus-visible {
     { id: 'adult', name: 'おとなねこ', min: 120 }
   ];
 
+  // 毛の色。starter は最初に選べるもの。price のあるものは、びようしつ で そめられる。
   var COATS = [
-    { id: 'tora', name: 'ちゃトラ' },
-    { id: 'shiro', name: 'しろ' },
-    { id: 'kuro', name: 'くろ' },
-    { id: 'hai', name: 'グレー' },
-    { id: 'mike', name: 'ミケ' }
+    { id: 'tora', name: 'ちゃトラ', starter: true, price: 150 },
+    { id: 'shiro', name: 'しろ', starter: true, price: 150 },
+    { id: 'kuro', name: 'くろ', starter: true, price: 150 },
+    { id: 'hai', name: 'グレー', starter: true, price: 150 },
+    { id: 'mike', name: 'ミケ', starter: true, price: 150 },
+    { id: 'cream', name: 'クリーム', price: 200 },
+    { id: 'choco', name: 'チョコ', price: 200 },
+    { id: 'kiji', name: 'キジトラ', price: 200 },
+    { id: 'hachi', name: 'はちわれ', price: 250 },
+    { id: 'sabi', name: 'サビ', price: 250 }
   ];
+  // 目の色(びようしつ で かえられる)。絵の色は draw.js が id で決める。
+  var EYES = [
+    { id: 'green', name: 'みどり' },
+    { id: 'blue', name: 'あお' },
+    { id: 'gold', name: 'きんいろ' },
+    { id: 'orange', name: 'オレンジ' },
+    { id: 'violet', name: 'むらさき' },
+    { id: 'pink', name: 'ピンク' }
+  ];
+  var EYE_PRICE = 80;
 
   var FOODS = {
     kibble: { id: 'kibble', name: 'カリカリ', hunger: 22, mood: 2, free: true },
@@ -1437,13 +1540,22 @@ button:focus-visible {
     { id: 'collar_blue', slot: 'neck', name: 'あおい くびわ', price: 60 },
     { id: 'bandana', slot: 'neck', name: 'みどりの バンダナ', price: 120 },
     { id: 'bowtie', slot: 'neck', name: 'ちょうネクタイ', price: 150 },
+    { id: 'muffler', slot: 'neck', name: 'あかい マフラー', price: 130 },
+    { id: 'pearl', slot: 'neck', name: 'パールの ネックレス', price: 220 },
     { id: 'ribbon', slot: 'head', name: 'ピンクの リボン', price: 100 },
+    { id: 'ribbon_blue', slot: 'head', name: 'みずいろの リボン', price: 100 },
     { id: 'flower', slot: 'head', name: 'はなかざり', price: 140 },
-    { id: 'crown', slot: 'head', name: 'ちいさな おうかん', price: 500 }
+    { id: 'beret', slot: 'head', name: 'ベレーぼう', price: 160 },
+    { id: 'straw', slot: 'head', name: 'むぎわらぼうし', price: 180 },
+    { id: 'party', slot: 'head', name: 'とんがりぼうし', price: 120 },
+    { id: 'crown', slot: 'head', name: 'ちいさな おうかん', price: 500 },
+    { id: 'glasses', slot: 'face', name: 'まるメガネ', price: 140 },
+    { id: 'sunglasses', slot: 'face', name: 'サングラス', price: 180 }
   ];
   var OUTFIT_SLOTS = [
     { id: 'neck', name: 'くび' },
-    { id: 'head', name: 'あたま' }
+    { id: 'head', name: 'あたま' },
+    { id: 'face', name: 'かお' }
   ];
 
   // じっせき(長く遊ぶための目標)。test が true になったら達成。
@@ -1460,10 +1572,100 @@ button:focus-visible {
     { id: 'streak3', name: '3にち れんぞく', desc: '3にち つづけて あそぶ', coins: 15, test: function (s) { return s.daily.best >= 3; } },
     { id: 'streak7', name: '7にち れんぞく', desc: '7にち つづけて あそぶ', coins: 40, test: function (s) { return s.daily.best >= 7; } },
     { id: 'mission10', name: 'おねがい じょうず', desc: 'おねがいを 10こ たっせいする', coins: 30, test: function (s) { return s.counters.missions >= 10; } },
-    { id: 'dressup', name: 'おしゃれさん', desc: 'きせかえを 3つ あつめる', coins: 30, test: function (s) { return Object.keys(s.outfit.owned).length >= 3; } }
+    { id: 'dressup', name: 'おしゃれさん', desc: 'きせかえを 3つ あつめる', coins: 30, test: function (s) { return Object.keys(s.outfit.owned).length >= 3; } },
+    { id: 'dressup10', name: 'きせかえ コレクター', desc: 'きせかえを 10こ あつめる', coins: 80, test: function (s) { return Object.keys(s.outfit.owned).length >= 10; } },
+    { id: 'salon', name: 'イメージチェンジ', desc: 'びようしつで けの いろか めの いろを かえる', coins: 20, test: function (s) { return Object.keys(s.salon.coats).length >= 2 || Object.keys(s.salon.eyes).length >= 1; } },
+    { id: 'personality', name: 'せいかくが きまった', desc: 'わかねこに そだてて せいかくを きめる', coins: 15, test: function (s) { return !!s.growth.personality; } },
+    { id: 'skill', name: 'とくぎを おぼえた', desc: 'とくぎを 1つ おぼえる', coins: 20, test: function (s) { return !!s.growth.skill; } },
+    { id: 'way', name: 'じぶんの いきかた', desc: 'いきかたが きまるまで そだてる', coins: 60, test: function (s) { return !!s.growth.way; } }
   ];
 
   var CODE_HEAD = 'NEKO1'; // ひきつぎコードの先頭の目印
+
+  /* ----- 育て方で変わる 成長の分かれ道 ----- */
+
+  // そだてかた の6つの向き。お世話をするたびに、その向きの点が たまる。
+  var AXES = [
+    { id: 'food', name: 'ごはん', icon: '🍚' },
+    { id: 'play', name: 'あそび', icon: '🧶' },
+    { id: 'groom', name: 'おていれ', icon: '🪮' },
+    { id: 'love', name: 'ふれあい', icon: '💗' },
+    { id: 'walk', name: 'おさんぽ', icon: '🐾' },
+    { id: 'social', name: 'なかま', icon: '😺' }
+  ];
+  // 何をすると 何点たまるか
+  var AXIS_POINTS = {
+    feed: 3, // カリカリ
+    treat: 4, // おさかな・おやつ
+    play: 3,
+    brush: 3,
+    pet: 1,
+    walkStepsPer: 50, // 街の中で この歩数あるくごとに 1点
+    realStepsPer: 500, // じっさいに この歩数あるくごとに 1点
+    treasure: 2,
+    greet: 4,
+    park: 3,
+    shop: 1,
+    port: 2,
+    shrine: 1,
+    outfit: 3
+  };
+  // 6つの向きを 3つの なかま に分ける(おとなの姿と いきかた を決めるのに使う)
+  var GROUPS = [
+    { id: 'body', name: 'からだ', axes: ['play', 'walk'] },
+    { id: 'heart', name: 'こころ', axes: ['love', 'social'] },
+    { id: 'life', name: 'くらし', axes: ['food', 'groom'] }
+  ];
+  // 分かれ道。お世話ポイントが at に届いたとき、それまでの そだてかた で行き先が決まる。
+  var BRANCHES = [
+    { at: 30, kind: 'personality', label: 'せいかく' },
+    { at: 60, kind: 'skill', label: 'とくぎ' },
+    { at: 120, kind: 'form', label: 'おとなの すがた' },
+    { at: 200, kind: 'way', label: 'いきかた' }
+  ];
+  var PERSONALITIES = [
+    { id: 'gourmand', axis: 'food', name: 'くいしんぼ', note: 'たべるのが だいすき。からだが まるくなる' },
+    { id: 'rascal', axis: 'play', name: 'やんちゃ', note: 'あそびざかり。みみが ぴんと たって きりっと した かお' },
+    { id: 'dandy', axis: 'groom', name: 'おしゃれ', note: 'けなみが じまん。ふわふわの けに なる' },
+    { id: 'cuddly', axis: 'love', name: 'あまえんぼ', note: 'なでられるのが すき。めが おおきく うるうる' },
+    { id: 'explorer', axis: 'walk', name: 'たんけんか', note: 'そとが だいすき。すらっと した からだに なる' },
+    { id: 'popular', axis: 'social', name: 'にんきもの', note: 'だれとでも なかよし。にこにこ ほっぺ' }
+  ];
+  var SKILLS = [
+    { id: 'cook', axis: 'food', name: 'あじわいじょうず', note: 'ごはんで おなかが 25% おおく ふくれる' },
+    { id: 'jumper', axis: 'play', name: 'あそびじょうず', note: 'あそぶと ごきげんが 1.5ばい あがる' },
+    { id: 'neat', axis: 'groom', name: 'きれいずき', note: 'きれいが へる はやさが はんぶんに なる' },
+    { id: 'sweet', axis: 'love', name: 'あまえじょうず', note: 'なでたときの ごきげんが 3ばい あがる' },
+    { id: 'legs', axis: 'walk', name: 'けんきゃく', note: 'おさんぽで げんきが 30% へりにくい' },
+    { id: 'dealer', axis: 'social', name: 'かいものじょうず', note: 'まちの おみせが 25% やすくなる' }
+  ];
+  var SKILL_EFFECT = { cookHunger: 1.25, jumperMood: 1.5, neatDecay: 0.5, sweetMood: 3, legsEnergy: 0.7, dealerPrice: 0.75 };
+  // おとなの すがた(せいかく 6 × なかま 3 = 18とおり)
+  var FORM_NAMES = {
+    gourmand: { body: 'ちからもち', heart: 'おおらかさん', life: 'グルメねこ' },
+    rascal: { body: 'スポーツねこ', heart: 'おやぶんねこ', life: 'いたずらめいじん' },
+    dandy: { body: 'モデルねこ', heart: 'アイドルねこ', life: 'きぞくねこ' },
+    cuddly: { body: 'げんきっこ', heart: 'いやしねこ', life: 'はこいりねこ' },
+    explorer: { body: 'ぼうけんか', heart: 'みちあんない', life: 'たからハンター' },
+    popular: { body: 'ヒーローねこ', heart: 'まちの にんきもの', life: 'しゃちょうねこ' }
+  };
+  var FORM_NOTES = {
+    body: 'からだを よく うごかして そだった。がっしり した からだつき',
+    heart: 'たくさん ふれあって そだった。やさしい かおつき',
+    life: 'くらしを たいせつに そだった。ゆうがな けなみ'
+  };
+  var FORMS = [];
+  PERSONALITIES.forEach(function (p) {
+    GROUPS.forEach(function (g) {
+      FORMS.push({ id: p.id + '_' + g.id, personality: p.id, group: g.id, name: FORM_NAMES[p.id][g.id], note: FORM_NOTES[g.id] });
+    });
+  });
+  var WAYS = [
+    { id: 'traveler', group: 'body', name: 'たびねこ', note: 'おるすばんの おみやげの コインが 1.5ばいに なる' },
+    { id: 'caring', group: 'heart', name: 'なかまおもい', note: 'おねがいを たっせい したときの コインが +2' },
+    { id: 'homey', group: 'life', name: 'くらしじょうず', note: 'まいにちの ごほうびの コインが +3' }
+  ];
+  var WAY_EFFECT = { travelerGift: 1.5, caringMission: 2, homeyLogin: 3 };
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -1524,9 +1726,31 @@ button:focus-visible {
       lastPetAt: 0,
       steps: newSteps(dayKey(nowMs)),
       daily: newDaily(dayKey(nowMs)),
-      outfit: { owned: {}, neck: null, head: null },
-      achievements: {}
+      outfit: { owned: {}, neck: null, head: null, face: null },
+      achievements: {},
+      growth: newGrowth(),
+      salon: newSalon(findById(COATS, opts.coat) ? opts.coat : COATS[0].id)
     };
+  }
+
+  function newSalon(coat) {
+    // coats=そめたことのある毛の色(もとの色を含む) / eyes=買った目の色 / eye=いまの目の色(null は毛の色ごとの もとの色)
+    var salon = { coats: {}, eyes: {}, eye: null };
+    salon.coats[coat] = true;
+    return salon;
+  }
+
+  function zeroTally() {
+    var t = {};
+    AXES.forEach(function (a) {
+      t[a.id] = 0;
+    });
+    return t;
+  }
+
+  function newGrowth() {
+    // tally=いまの区間(前の分かれ道から)の そだてかた / life=うまれてからの合計
+    return { personality: null, skill: null, form: null, way: null, tally: zeroTally(), life: zeroTally() };
   }
 
   function newDaily(day) {
@@ -1543,23 +1767,159 @@ button:focus-visible {
     state.stats[key] = clamp(state.stats[key] + delta, 0, 100);
   }
 
-  // お世話ポイントを足す。成長したら新しい段階を返す(しなければ null)。
+  /*
+   * お世話ポイントを足す。成長の段階が上がったり、分かれ道を通ったりしたら
+   * { stage: 新しい段階(なければ null), branches: 通った分かれ道の一覧 } を返す。何もなければ null。
+   */
   function addCare(state, points) {
     state.careScore += points;
+    var stage = null;
     var st = stageOf(state.careScore);
     if (st.id !== state.stage) {
       state.stage = st.id;
-      return st;
+      stage = st;
     }
+    var branches = checkGrowth(state);
+    return stage || branches.length ? { stage: stage, branches: branches } : null;
+  }
+
+  // お世話の結果に、成長(段階が上がった・分かれ道を通った)の知らせを足す
+  function withStageUp(result, up) {
+    if (up && up.stage) {
+      result.stageUp = up.stage;
+      if (typeof result.message === 'string') result.message += ' ✨' + up.stage.name + 'に せいちょうした!';
+    }
+    if (up && up.branches.length) result.branches = up.branches;
+    return result;
+  }
+
+  /* ---------- 育て方で変わる 成長の分かれ道 ---------- */
+
+  function addTally(state, axis, points) {
+    if (!isNum(points) || points <= 0) return;
+    state.growth.tally[axis] += points;
+    state.growth.life[axis] += points;
+  }
+
+  // いちばん点の高い向きを返す。同点なら、うまれてからの合計が多いほう、それも同じなら並び順。
+  function topAxis(tally, life) {
+    var best = null;
+    for (var i = 0; i < AXES.length; i++) {
+      var id = AXES[i].id;
+      if (best === null || tally[id] > tally[best] || (tally[id] === tally[best] && life[id] > life[best])) best = id;
+    }
+    return best;
+  }
+
+  function topGroup(tally, life) {
+    function sum(t, g) {
+      return t[g.axes[0]] + t[g.axes[1]];
+    }
+    var best = null;
+    for (var i = 0; i < GROUPS.length; i++) {
+      var g = GROUPS[i];
+      if (best === null || sum(tally, g) > sum(tally, best) || (sum(tally, g) === sum(tally, best) && sum(life, g) > sum(life, best))) best = g;
+    }
+    return best.id;
+  }
+
+  function findBy(list, key, value) {
+    for (var i = 0; i < list.length; i++) if (list[i][key] === value) return list[i];
     return null;
   }
 
-  function withStageUp(result, stageUp) {
-    if (stageUp) {
-      result.stageUp = stageUp;
-      result.message += ' ✨' + stageUp.name + 'に せいちょうした!';
+  // いまの区間に何も記録がないとき(古いセーブなど)は、うまれてからの合計で決める
+  function basisOf(growth) {
+    var any = AXES.some(function (a) {
+      return growth.tally[a.id] > 0;
+    });
+    return any ? growth.tally : growth.life;
+  }
+
+  // この分かれ道を いま通ったら どこへ行くか(state は書き換えない)
+  function branchOutcome(state, kind) {
+    var g = state.growth;
+    var basis = basisOf(g);
+    if (kind === 'personality') return findBy(PERSONALITIES, 'axis', topAxis(basis, g.life));
+    if (kind === 'skill') return findBy(SKILLS, 'axis', topAxis(basis, g.life));
+    if (kind === 'form') return findById(FORMS, (g.personality || PERSONALITIES[0].id) + '_' + topGroup(basis, g.life));
+    if (kind === 'way') return findBy(WAYS, 'group', topGroup(basis, g.life));
+    return null;
+  }
+
+  /*
+   * お世話ポイントが届いている分かれ道のうち、まだ決まっていないものを決める。
+   * 決まった分かれ道の一覧を返す(古いセーブでは、いくつかまとめて決まることがある)。
+   */
+  function checkGrowth(state) {
+    var out = [];
+    var g = state.growth;
+    for (var i = 0; i < BRANCHES.length; i++) {
+      var b = BRANCHES[i];
+      if (state.careScore < b.at || g[b.kind]) continue;
+      var basis = basisOf(g);
+      var reason = b.kind === 'form' || b.kind === 'way' ? findById(GROUPS, topGroup(basis, g.life)) : findById(AXES, topAxis(basis, g.life));
+      var got = branchOutcome(state, b.kind);
+      g[b.kind] = got.id;
+      g.tally = zeroTally(); // 次の分かれ道は、ここからの そだてかた で決まる
+      out.push({ type: 'branch', kind: b.kind, label: b.label, id: got.id, name: got.name, note: got.note, reason: reason.name });
     }
-    return result;
+    return out;
+  }
+
+  function hasSkill(state, id) {
+    return state.growth.skill === id;
+  }
+
+  function hasWay(state, id) {
+    return state.growth.way === id;
+  }
+
+  // 絵を描き分けるための手がかり(せいかく と、おとなの すがた の なかま)
+  function lookOf(state) {
+    var g = state.growth;
+    var form = g.form ? findById(FORMS, g.form) : null;
+    return { personality: g.personality, group: form ? form.group : null };
+  }
+
+  // 名前の下に出す ひとこと(こねこ → せいかく → おとなの すがた)
+  function titleOf(state) {
+    var g = state.growth;
+    if (g.form) return findById(FORMS, g.form).name;
+    if (g.personality) return findById(PERSONALITIES, g.personality).name;
+    return stageOf(state.careScore).name;
+  }
+
+  // 画面に出すための 成長のまとめ(state は書き換えない)
+  function growthSummary(state) {
+    var g = state.growth;
+    // 分かれ道を1つでも通ったあとは「そこからの そだてかた」だけを見せる(通る前の点が残って見えると紛らわしい)
+    var basis = g.personality ? g.tally : basisOf(g);
+    var total = 0;
+    AXES.forEach(function (a) {
+      total += basis[a.id];
+    });
+    var next = null;
+    for (var i = 0; i < BRANCHES.length; i++) {
+      if (!g[BRANCHES[i].kind]) {
+        var b = BRANCHES[i];
+        var guess = total > 0 ? branchOutcome(state, b.kind) : null;
+        next = { kind: b.kind, label: b.label, at: b.at, remaining: Math.max(0, Math.ceil(b.at - state.careScore)), guess: guess ? guess.name : null };
+        break;
+      }
+    }
+    return {
+      stage: stageOf(state.careScore),
+      title: titleOf(state),
+      personality: g.personality ? findById(PERSONALITIES, g.personality) : null,
+      skill: g.skill ? findById(SKILLS, g.skill) : null,
+      form: g.form ? findById(FORMS, g.form) : null,
+      way: g.way ? findById(WAYS, g.way) : null,
+      axes: AXES.map(function (a) {
+        return { id: a.id, name: a.name, icon: a.icon, value: Math.floor(basis[a.id]), share: total > 0 ? basis[a.id] / total : 0 };
+      }),
+      next: next
+    };
   }
 
   /* ---------- 時間の経過 ---------- */
@@ -1587,7 +1947,7 @@ button:focus-visible {
     if (state.sleeping) moodRate = 0;
     decay(s, 'hunger', hungerRate * min);
     decay(s, 'mood', moodRate * min);
-    decay(s, 'clean', DECAY_PER_MIN.clean * min);
+    decay(s, 'clean', DECAY_PER_MIN.clean * (hasSkill(state, 'neat') ? SKILL_EFFECT.neatDecay : 1) * min);
 
     if (!state.walk) {
       var rate = state.sleeping ? SLEEP_ENERGY_PER_MIN : REST_ENERGY_PER_MIN;
@@ -1623,9 +1983,10 @@ button:focus-visible {
       if ((state.inventory[foodId] || 0) <= 0) return { ok: false, message: food.name + 'が ないよ。まちで かってこよう' };
       state.inventory[foodId] -= 1;
     }
-    addStat(state, 'hunger', food.hunger);
+    addStat(state, 'hunger', food.hunger * (hasSkill(state, 'cook') ? SKILL_EFFECT.cookHunger : 1));
     addStat(state, 'mood', food.mood);
     state.counters.feeds += 1;
+    addTally(state, 'food', food.free ? AXIS_POINTS.feed : AXIS_POINTS.treat);
     var up = addCare(state, food.free ? 2 : 3);
     return finish(state, withStageUp({ ok: true, food: food, message: food.name + 'を たべた! おいしいにゃ〜' }, up), 'feed', 1);
   }
@@ -1634,10 +1995,11 @@ button:focus-visible {
     var busy = busyReason(state);
     if (busy) return { ok: false, message: busy };
     if (state.stats.energy < 10) return { ok: false, message: 'つかれて あそべないにゃ… ねかせてあげよう' };
-    addStat(state, 'mood', 20);
+    addStat(state, 'mood', 20 * (hasSkill(state, 'jumper') ? SKILL_EFFECT.jumperMood : 1));
     addStat(state, 'energy', -10);
     addStat(state, 'hunger', -5);
     state.counters.plays += 1;
+    addTally(state, 'play', AXIS_POINTS.play);
     var up = addCare(state, 2);
     return finish(state, withStageUp({ ok: true, message: 'ボールで あそんだ! たのしいにゃ!' }, up), 'play', 1);
   }
@@ -1649,6 +2011,7 @@ button:focus-visible {
     addStat(state, 'clean', 30);
     addStat(state, 'mood', 5);
     state.counters.brushes += 1;
+    addTally(state, 'groom', AXIS_POINTS.brush);
     var up = addCare(state, 2);
     return finish(state, withStageUp({ ok: true, message: 'ブラッシングで つやつやに なった!' }, up), 'brush', 1);
   }
@@ -1672,8 +2035,9 @@ button:focus-visible {
     if (state.sleeping) return { ok: false, message: 'むにゃむにゃ…' };
     if (nowMs - state.lastPetAt < PET_COOLDOWN_MS) return { ok: false, message: '' };
     state.lastPetAt = nowMs;
-    addStat(state, 'mood', 3);
+    addStat(state, 'mood', 3 * (hasSkill(state, 'sweet') ? SKILL_EFFECT.sweetMood : 1));
     state.counters.pets += 1;
+    addTally(state, 'love', AXIS_POINTS.pet);
     return finish(state, { ok: true, message: 'ごろごろ… きもちいいにゃ' }, 'pet', 1);
   }
 
@@ -1754,7 +2118,8 @@ button:focus-visible {
     if (moved === 0) return { events: events, moved: 0, bonus: [] };
     w.x = nx;
     w.distance += moved;
-    addStat(state, 'energy', -moved / WALK_COST.energyPer);
+    addTally(state, 'walk', moved / WALK_STEP_LEN / AXIS_POINTS.walkStepsPer);
+    addStat(state, 'energy', (-moved / WALK_COST.energyPer) * (hasSkill(state, 'legs') ? SKILL_EFFECT.legsEnergy : 1));
     addStat(state, 'hunger', -moved / WALK_COST.hungerPer);
     addStat(state, 'clean', -moved / WALK_COST.cleanPer);
     addStat(state, 'mood', moved / WALK_COST.moodPer);
@@ -1773,6 +2138,7 @@ button:focus-visible {
         var isNew = !state.treasures[p.id];
         state.treasures[p.id] = (state.treasures[p.id] || 0) + 1;
         w.treasures.push(p.id);
+        addTally(state, 'walk', AXIS_POINTS.treasure);
         events.push({ type: 'treasure', id: p.id, isNew: isNew, x: p.x, item: findById(TREASURES, p.id) });
       }
     }
@@ -1812,8 +2178,13 @@ button:focus-visible {
         best = { type: 'spot', spot: sp };
       }
     }
-    if (best) best.label = best.spot.kind === 'shop' ? best.spot.action + '(' + best.spot.price + 'コイン)' : best.spot.action;
+    if (best) best.label = best.spot.kind === 'shop' ? best.spot.action + '(' + shopPrice(state, best.spot) + 'コイン)' : best.spot.action;
     return best;
+  }
+
+  // お店の値段(とくぎ「かいものじょうず」があると やすくなる)
+  function shopPrice(state, spot) {
+    return hasSkill(state, 'dealer') ? Math.max(1, Math.ceil(spot.price * SKILL_EFFECT.dealerPrice)) : spot.price;
   }
 
   function walkInteract(state, nowMs, rng) {
@@ -1830,6 +2201,7 @@ button:focus-visible {
       state.friends[f.id] = (state.friends[f.id] || 0) + 1;
       w.friends.push(f.id);
       addStat(state, 'mood', first ? 12 : 5);
+      addTally(state, 'social', AXIS_POINTS.greet);
       var up = addCare(state, first ? 5 : 1);
       return finish(
         state,
@@ -1846,9 +2218,11 @@ button:focus-visible {
     }
     if (sp.kind === 'shop') {
       var food = FOODS[sp.sells];
-      if (state.coins < sp.price) return { ok: false, type: 'shop', message: 'コインが たりないにゃ…(' + sp.price + 'コイン)' };
-      state.coins -= sp.price;
+      var price = shopPrice(state, sp);
+      if (state.coins < price) return { ok: false, type: 'shop', message: 'コインが たりないにゃ…(' + price + 'コイン)' };
+      state.coins -= price;
       state.inventory[sp.sells] = (state.inventory[sp.sells] || 0) + 1;
+      addTally(state, 'food', AXIS_POINTS.shop);
       return { ok: true, type: 'shop', food: food, message: food.name + 'を かった! おうちで たべよう' };
     }
     if (sp.kind === 'park') {
@@ -1857,6 +2231,7 @@ button:focus-visible {
       w.used.park = true;
       addStat(state, 'mood', 18);
       addStat(state, 'energy', -8);
+      addTally(state, 'play', AXIS_POINTS.park);
       return withStageUp({ ok: true, type: 'park', message: 'すべりだいで あそんだ! たのしい!' }, addCare(state, 2));
     }
     if (sp.kind === 'rest') {
@@ -1874,6 +2249,7 @@ button:focus-visible {
       state.coins += luck.coins;
       w.coins += luck.coins;
       addStat(state, 'mood', 8);
+      addTally(state, 'social', AXIS_POINTS.shrine);
       return { ok: true, type: 'shrine', luck: luck, message: 'おみくじは「' + luck.name + '」! ' + luck.coins + 'コイン もらった' };
     }
     if (sp.kind === 'port') {
@@ -1881,6 +2257,7 @@ button:focus-visible {
       w.used.port = true;
       state.inventory.fish = (state.inventory.fish || 0) + 1;
       addStat(state, 'mood', 6);
+      addTally(state, 'social', AXIS_POINTS.port);
       return { ok: true, type: 'port', message: 'りょうしさんが おさかなを くれた!' };
     }
     return { ok: false, message: 'なにも おきなかった' };
@@ -1904,7 +2281,8 @@ button:focus-visible {
     if (reason === 'exhausted') addStat(state, 'mood', -10);
     else if (summary.distance >= 500) addStat(state, 'mood', 5);
     var up = addCare(state, 2 + Math.floor(summary.distance / 400));
-    if (up) summary.stageUp = up;
+    if (up && up.stage) summary.stageUp = up.stage;
+    if (up && up.branches.length) summary.branches = up.branches;
     state.diary.unshift(copyDiary(summary)); // 日記には写しを残す(下で足す bonus を保存しないため)
     if (state.diary.length > DIARY_MAX) state.diary.length = DIARY_MAX;
     summary.bonus = checkAchievements(state);
@@ -1963,6 +2341,7 @@ button:focus-visible {
     var delta = count - st.count;
     st.count = count;
     st.total += delta;
+    addTally(state, 'walk', delta / AXIS_POINTS.realStepsPer);
     if (count > st.best) st.best = count;
 
     var unitsNow = Math.min(STEP_UNITS_MAX, Math.floor(count / STEP_UNIT));
@@ -2065,7 +2444,7 @@ button:focus-visible {
     d.missions = pickMissions(today);
     d.allDone = false;
     state.counters.logins += 1;
-    var coins = LOGIN_BASE + LOGIN_PER_DAY * Math.min(d.streak, LOGIN_CAP_DAYS);
+    var coins = LOGIN_BASE + LOGIN_PER_DAY * Math.min(d.streak, LOGIN_CAP_DAYS) + (hasWay(state, 'homey') ? WAY_EFFECT.homeyLogin : 0);
     state.coins += coins;
     // きょうの歩数がもう入っていれば、歩数の おねがい に反映しておく
     if (state.steps.day === today && state.steps.count > 0) progressMission(state, 'steps', state.steps.count, true);
@@ -2086,11 +2465,12 @@ button:focus-visible {
       var def = findById(MISSIONS, m.id);
       m.progress = absolute ? Math.max(m.progress, amount) : m.progress + amount;
       if (m.progress >= def.target) {
+        var reward = missionCoins(state);
         m.progress = def.target;
         m.done = true;
-        state.coins += MISSION_COINS;
+        state.coins += reward;
         state.counters.missions += 1;
-        out.push({ type: 'mission', id: m.id, coins: MISSION_COINS, message: '✅ おねがい たっせい! コイン +' + MISSION_COINS });
+        out.push({ type: 'mission', id: m.id, coins: reward, message: '✅ おねがい たっせい! コイン +' + reward });
       }
     }
     if (out.length && !d.allDone && d.missions.every(function (x) { return x.done; })) {
@@ -2100,6 +2480,10 @@ button:focus-visible {
       out.push({ type: 'missionAll', coins: MISSION_ALL_COINS, message: '🎉 きょうの おねがい ぜんぶ たっせい! コイン +' + MISSION_ALL_COINS });
     }
     return out;
+  }
+
+  function missionCoins(state) {
+    return MISSION_COINS + (hasWay(state, 'caring') ? WAY_EFFECT.caringMission : 0);
   }
 
   // 画面に出すための、きょうの おねがい のまとめ(state は書き換えない)
@@ -2116,7 +2500,8 @@ button:focus-visible {
       allDone: d.allDone,
       streak: d.streak,
       best: d.best,
-      nextLoginCoins: LOGIN_BASE + LOGIN_PER_DAY * Math.min(d.streak + 1, LOGIN_CAP_DAYS)
+      missionCoins: missionCoins(state),
+      nextLoginCoins: LOGIN_BASE + LOGIN_PER_DAY * Math.min(d.streak + 1, LOGIN_CAP_DAYS) + (hasWay(state, 'homey') ? WAY_EFFECT.homeyLogin : 0)
     };
   }
 
@@ -2149,7 +2534,7 @@ button:focus-visible {
     if (!isNum(awayMin) || awayMin < AWAY_GIFT_MIN) return null;
     rng = rng || Math.random;
     var hours = Math.min(MAX_ELAPSED_MIN / 60, Math.floor(awayMin / 60));
-    var coins = 2 + hours + Math.floor(rng() * 4);
+    var coins = Math.ceil((2 + hours + Math.floor(rng() * 4)) * (hasWay(state, 'traveler') ? WAY_EFFECT.travelerGift : 1));
     var gift = { hours: hours, coins: coins, treasure: null, isNew: false };
     state.coins += coins;
     if (rng() < AWAY_GIFT_TREASURE_RATE) {
@@ -2173,6 +2558,7 @@ button:focus-visible {
     state.outfit.owned[id] = true;
     state.outfit[item.slot] = id;
     addStat(state, 'mood', 8);
+    addTally(state, 'groom', AXIS_POINTS.outfit);
     return finish(state, { ok: true, item: item, message: item.name + 'を かった! にあう?' });
   }
 
@@ -2186,6 +2572,46 @@ button:focus-visible {
     }
     state.outfit[item.slot] = id;
     return { ok: true, item: item, wearing: true, message: item.name + 'を つけた!' };
+  }
+
+  /* ---------- びようしつ(毛の色・目の色を かえる) ---------- */
+
+  // 毛の色を かえる。はじめての色はコインで そめる。いちど そめた色には、いつでも ただで もどせる。
+  function changeCoat(state, id) {
+    var coat = findById(COATS, id);
+    if (!coat) return { ok: false, message: 'その いろは ないみたい' };
+    if (state.coat === id) return { ok: false, message: 'いま その いろだよ' };
+    var owned = !!state.salon.coats[id];
+    if (!owned) {
+      if (state.coins < coat.price) return { ok: false, message: 'コインが あと ' + (coat.price - state.coins) + 'まい たりないにゃ…' };
+      state.coins -= coat.price;
+      state.salon.coats[id] = true;
+      addStat(state, 'mood', 8);
+      addTally(state, 'groom', AXIS_POINTS.outfit);
+    }
+    state.coat = id;
+    return finish(state, { ok: true, coat: coat, bought: !owned, message: coat.name + 'に ' + (owned ? 'もどした' : 'そめた') + 'よ!' });
+  }
+
+  // 目の色を かえる。id が null なら、毛の色ごとの もとの色に もどす。
+  function changeEye(state, id) {
+    if (id === null) {
+      if (state.salon.eye === null) return { ok: false, message: 'いま もとの いろだよ' };
+      state.salon.eye = null;
+      return { ok: true, eye: null, bought: false, message: 'めの いろを もとに もどしたよ' };
+    }
+    var eye = findById(EYES, id);
+    if (!eye) return { ok: false, message: 'その いろは ないみたい' };
+    if (state.salon.eye === id) return { ok: false, message: 'いま その いろだよ' };
+    var owned = !!state.salon.eyes[id];
+    if (!owned) {
+      if (state.coins < EYE_PRICE) return { ok: false, message: 'コインが あと ' + (EYE_PRICE - state.coins) + 'まい たりないにゃ…' };
+      state.coins -= EYE_PRICE;
+      state.salon.eyes[id] = true;
+      addTally(state, 'groom', AXIS_POINTS.outfit);
+    }
+    state.salon.eye = id;
+    return finish(state, { ok: true, eye: eye, bought: !owned, message: 'めの いろが ' + eye.name + 'に なった!' });
   }
 
   /* ---------- ひきつぎコード(セーブを文字にして、別の場所へ持っていく) ---------- */
@@ -2313,8 +2739,56 @@ button:focus-visible {
     ACHIEVEMENTS.forEach(function (a) {
       if (ach[a.id] === true) s.achievements[a.id] = true;
     });
+    s.growth = sanitizeGrowth(raw.growth, s);
+    s.salon = newSalon(s.coat);
+    var salon = raw.salon && typeof raw.salon === 'object' && !Array.isArray(raw.salon) ? raw.salon : {};
+    COATS.forEach(function (coat) {
+      if (salon.coats && salon.coats[coat.id] === true) s.salon.coats[coat.id] = true;
+    });
+    EYES.forEach(function (eye) {
+      if (salon.eyes && salon.eyes[eye.id] === true) s.salon.eyes[eye.id] = true;
+    });
+    if (findById(EYES, salon.eye) && s.salon.eyes[salon.eye]) s.salon.eye = salon.eye;
     s.walk = null; // さんぽの途中経過は保存しない(再開時は家から)
     return s;
+  }
+
+  /*
+   * 成長の記録がない古いセーブは、これまでの お世話の回数から そだてかた を見積もる。
+   * (そうしないと、もう育っている ねこの せいかく が決められない)
+   */
+  function sanitizeGrowth(raw, s) {
+    var g = newGrowth();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      var c = s.counters;
+      g.life.food = c.feeds * AXIS_POINTS.feed;
+      g.life.play = c.plays * AXIS_POINTS.play;
+      g.life.groom = c.brushes * AXIS_POINTS.brush;
+      g.life.love = c.pets * AXIS_POINTS.pet;
+      g.life.walk = Math.floor(c.distance / WALK_STEP_LEN / AXIS_POINTS.walkStepsPer + s.steps.total / AXIS_POINTS.realStepsPer);
+      var met = 0;
+      Object.keys(s.friends).forEach(function (id) {
+        met += s.friends[id];
+      });
+      g.life.social = met * AXIS_POINTS.greet;
+      return g;
+    }
+    if (findById(PERSONALITIES, raw.personality)) g.personality = raw.personality;
+    if (findById(SKILLS, raw.skill)) g.skill = raw.skill;
+    var form = findById(FORMS, raw.form);
+    // おとなの すがた は、せいかく と つじつまが合うものだけ受けつける
+    if (form && form.personality === g.personality) g.form = raw.form;
+    if (findById(WAYS, raw.way)) g.way = raw.way;
+    ['tally', 'life'].forEach(function (key) {
+      var t = raw[key] && typeof raw[key] === 'object' ? raw[key] : {};
+      AXES.forEach(function (a) {
+        if (isNum(t[a.id]) && t[a.id] > 0) g[key][a.id] = Math.min(t[a.id], 1e7);
+      });
+    });
+    AXES.forEach(function (a) {
+      if (g.life[a.id] < g.tally[a.id]) g.life[a.id] = g.tally[a.id];
+    });
+    return g;
   }
 
   /*
@@ -2345,7 +2819,7 @@ button:focus-visible {
   }
 
   function sanitizeOutfit(raw) {
-    var o = { owned: {}, neck: null, head: null };
+    var o = { owned: {}, neck: null, head: null, face: null };
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return o;
     var owned = raw.owned && typeof raw.owned === 'object' ? raw.owned : {};
     OUTFITS.forEach(function (item) {
@@ -2438,6 +2912,21 @@ button:focus-visible {
     STEP_GOAL: STEP_GOAL,
     STEP_GOAL_COINS: STEP_GOAL_COINS,
     STEP_MAX: STEP_MAX,
+    AXES: AXES,
+    AXIS_POINTS: AXIS_POINTS,
+    GROUPS: GROUPS,
+    BRANCHES: BRANCHES,
+    PERSONALITIES: PERSONALITIES,
+    SKILLS: SKILLS,
+    SKILL_EFFECT: SKILL_EFFECT,
+    FORMS: FORMS,
+    WAYS: WAYS,
+    WAY_EFFECT: WAY_EFFECT,
+    checkGrowth: checkGrowth,
+    growthSummary: growthSummary,
+    lookOf: lookOf,
+    titleOf: titleOf,
+    shopPrice: shopPrice,
     MISSIONS: MISSIONS,
     MISSION_COINS: MISSION_COINS,
     MISSION_ALL_COINS: MISSION_ALL_COINS,
@@ -2447,6 +2936,10 @@ button:focus-visible {
     AWAY_GIFT_MIN: AWAY_GIFT_MIN,
     OUTFITS: OUTFITS,
     OUTFIT_SLOTS: OUTFIT_SLOTS,
+    EYES: EYES,
+    EYE_PRICE: EYE_PRICE,
+    changeCoat: changeCoat,
+    changeEye: changeEye,
     ACHIEVEMENTS: ACHIEVEMENTS,
     DAY_MS: DAY_MS,
     pickMissions: pickMissions,
@@ -2900,24 +3393,72 @@ button:focus-visible {
     hai: { base: '#A9B1BF', dark: '#838C9D', light: '#D2D8E1', belly: '#F0F2F6', stripe: '#737C8E', ear: '#F0A8B0', line: '#4E5665', iris: '#E3A94A', tabby: true },
     mike: { base: '#FFFAF2', dark: '#E3D5C4', light: '#FFFFFF', belly: '#FFFFFF', ear: '#F8B4B4', line: '#9A8572', iris: '#8FB34A', patchA: '#EE9C45', patchB: '#4D4656' },
     hachi: { base: '#433D4C', dark: '#2C2734', light: '#625A6E', belly: '#FFFAF2', ear: '#C28E97', line: '#211D27', iris: '#8FC46A', mask: '#FFFAF2', socks: '#FFFAF2', darkFur: true },
-    sabi: { base: '#5E4937', dark: '#3F2F20', light: '#806650', belly: '#6E5746', ear: '#C7928A', line: '#2A1E14', iris: '#E8B84A', patchA: '#D98A3A', mottled: true, darkFur: true }
+    sabi: { base: '#5E4937', dark: '#3F2F20', light: '#806650', belly: '#6E5746', ear: '#C7928A', line: '#2A1E14', iris: '#E8B84A', patchA: '#D98A3A', mottled: true, darkFur: true },
+    cream: { base: '#F6E1B8', dark: '#DDBE8A', light: '#FFF4DC', belly: '#FFF9EC', ear: '#F5A9A9', line: '#9A7A4E', iris: '#7FB0D9' },
+    choco: { base: '#7A5238', dark: '#553524', light: '#9C7050', belly: '#8E6447', ear: '#D09A92', line: '#33200F', iris: '#E9B949', darkFur: true },
+    kiji: { base: '#A8875E', dark: '#7E6240', light: '#CDB08A', belly: '#EBDDC4', stripe: '#4E3B26', ear: '#E9A2A2', line: '#4A371F', iris: '#9DBB46', tabby: true }
   };
+  // びようしつ で かえられる 目の色
+  var EYE_COLORS = { green: '#86B23C', blue: '#58A6D6', gold: '#EBC843', orange: '#E88A3A', violet: '#9C7FDB', pink: '#E87BA8' };
   var STAGE_SHAPE = {
     kitten: { scale: 0.72, head: 1.17 },
     young: { scale: 0.86, head: 1.07 },
     adult: { scale: 1, head: 1 }
   };
 
+  /*
+   * 育ち方で変わる 見た目。せいかく(6つ)と、おとなの すがた の なかま(3つ)を掛け合わせる。
+   *   bodyW=体の太さ / tall=全体の大きさ / ear=耳の高さ / earTuft=耳の先の毛 / eye=目の大きさ
+   *   lash=まつげ / brow=きりっとした眉 / fang=きば / cheek=ほっぺの毛 / blush=ほっぺの赤み
+   *   ruff=むなげ / tailW=しっぽの太さ / tailPlume=しっぽの先のふさ / smile=にっこり口
+   *   earFold=片耳の先が折れている / chestHeart=胸のハートのもよう
+   */
+  var LOOK_BASE = { bodyW: 1, tall: 1, ear: 1, earTuft: 0, earFold: 0, eye: 1, lash: 0, brow: 0, fang: 0, cheek: 0, blush: 1, ruff: 0, chestHeart: 0, tailW: 1, tailPlume: 0, smile: 0 };
+  var LOOK_MUL = { bodyW: 1, tall: 1, ear: 1, eye: 1, blush: 1, tailW: 1 }; // 掛け算で重ねる項目(ほかは大きいほうを採る)
+  var LOOK_PERSONALITY = {
+    gourmand: { bodyW: 1.2, cheek: 0.6, blush: 1.2 },
+    rascal: { ear: 1.14, brow: 1, fang: 1, tailW: 0.9 },
+    dandy: { ruff: 0.8, cheek: 1, tailW: 1.4, tailPlume: 1, lash: 1 },
+    cuddly: { eye: 1.16, blush: 1.6, ear: 0.92 },
+    explorer: { bodyW: 0.9, tall: 1.04, earTuft: 1, tailW: 0.9 },
+    popular: { smile: 1, blush: 1.45, cheek: 0.4, earFold: 1 }
+  };
+  var LOOK_GROUP = {
+    body: { bodyW: 1.07, tall: 1.05, ear: 1.04 },
+    heart: { eye: 1.07, blush: 1.3, smile: 1, chestHeart: 1 },
+    life: { ruff: 1, tailPlume: 1, tailW: 1.15, lash: 1 }
+  };
+
+  function lookFor(growth) {
+    var look = Object.create(LOOK_BASE);
+    if (!growth) return look;
+    [LOOK_PERSONALITY[growth.personality], LOOK_GROUP[growth.group]].forEach(function (part) {
+      if (!part) return;
+      Object.keys(part).forEach(function (k) {
+        look[k] = LOOK_MUL[k] ? look[k] * part[k] : Math.max(look[k], part[k]);
+      });
+    });
+    return look;
+  }
+
   function furGrad(ctx, c, cx, cy, r) {
     return ballGrad(ctx, cx, cy, r, c.light, c.base, c.dark);
   }
 
-  function drawEars(ctx, c, cx, cy, s) {
+  function drawEars(ctx, c, cx, cy, s, look) {
+    var earS = look ? look.ear : 1;
+    var baseY = cy - 12 * s;
+    ctx.save();
+    // 耳の付け根を動かさずに、高さだけ変える
+    ctx.translate(0, baseY);
+    ctx.scale(1, earS);
+    ctx.translate(0, -baseY);
     for (var side = -1; side <= 1; side += 2) {
       var bx1 = cx + side * 33 * s;
       var by1 = cy - 10 * s;
-      var tx = cx + side * 29 * s;
-      var ty = cy - 49 * s;
+      var folded = look && look.earFold > 0 && side === 1;
+      var tx = cx + side * (folded ? 27 : 29) * s;
+      var ty = cy - (folded ? 39 : 49) * s;
       var bx2 = cx + side * 7 * s;
       var by2 = cy - 26 * s;
       var p = new Path2D();
@@ -2927,6 +3468,7 @@ button:focus-visible {
       p.closePath();
       var earFill = c.patchB && side === 1 ? c.patchB : c.patchA && !c.mottled && side === -1 ? c.patchA : furGrad(ctx, c, tx, cy - 28 * s, 26 * s);
       shape(ctx, p, earFill, c.line, 1.5);
+      if (folded) continue; // 折れた耳は内側が見えないので、折れた部分だけを下で描く
       var q = new Path2D();
       q.moveTo(cx + side * 28.5 * s, cy - 17 * s);
       q.quadraticCurveTo(cx + side * 31 * s, cy - 33 * s, cx + side * 27.5 * s, cy - 41 * s);
@@ -2934,21 +3476,53 @@ button:focus-visible {
       q.closePath();
       ctx.fillStyle = linGrad(ctx, 0, cy - 42 * s, 0, cy - 16 * s, [0, tint(c.ear, 0.15), 1, tint(c.ear, -0.18)]);
       ctx.fill(q);
+      if (look && look.earTuft > 0) {
+        // 耳の先に ぴんと立つ、短い ふさ毛
+        var tuft = new Path2D();
+        tuft.moveTo(tx - side * 4 * s, ty + 4.5 * s);
+        tuft.quadraticCurveTo(tx - side * 0.5 * s, ty - 3 * s, tx + side * 2.2 * s, ty - 8.5 * s);
+        tuft.quadraticCurveTo(tx + side * 3.2 * s, ty - 1 * s, tx + side * 2.6 * s, ty + 4.5 * s);
+        tuft.closePath();
+        ctx.lineJoin = 'round';
+        shape(ctx, tuft, c.darkFur ? c.light : c.dark, c.line, 1.1);
+      }
+      if (look && look.earFold > 0 && side === 1) {
+        // 片方の耳の先が、前に ちょこんと折れている
+        var fold = new Path2D();
+        fold.moveTo(cx + 35 * s, cy - 35 * s);
+        fold.lineTo(cx + 18 * s, cy - 40 * s);
+        fold.quadraticCurveTo(cx + 19 * s, cy - 30 * s, cx + 24 * s, cy - 22 * s);
+        fold.quadraticCurveTo(cx + 31 * s, cy - 27 * s, cx + 35 * s, cy - 35 * s);
+        fold.closePath();
+        ctx.lineJoin = 'round';
+        shape(ctx, fold, linGrad(ctx, 0, cy - 40 * s, 0, cy - 22 * s, [0, c.patchB || c.base, 1, c.patchB ? tint(c.patchB, -0.2) : c.dark]), c.line, 1.4);
+      }
     }
+    ctx.restore();
   }
 
-  function headPath(cx, cy, s) {
+  // f は ほっぺの毛の ふさふさ具合(0〜1)
+  function headPath(cx, cy, s, f) {
+    f = f || 0;
     var p = new Path2D();
     p.moveTo(cx - 34 * s, cy + 2 * s);
     p.bezierCurveTo(cx - 37 * s, cy - 22 * s, cx - 18 * s, cy - 30 * s, cx, cy - 30 * s);
     p.bezierCurveTo(cx + 18 * s, cy - 30 * s, cx + 37 * s, cy - 22 * s, cx + 34 * s, cy + 2 * s);
-    p.lineTo(cx + 40 * s, cy + 9 * s);
+    p.lineTo(cx + (40 + 5 * f) * s, cy + (9 - 1 * f) * s);
     p.lineTo(cx + 32 * s, cy + 12 * s);
-    p.lineTo(cx + 35 * s, cy + 18 * s);
+    p.lineTo(cx + (35 + 7 * f) * s, cy + (18 + 1 * f) * s);
+    if (f > 0.5) {
+      p.lineTo(cx + 30 * s, cy + 20 * s);
+      p.lineTo(cx + (31 + 4 * f) * s, cy + 25 * s);
+    }
     p.bezierCurveTo(cx + 22 * s, cy + 27 * s, cx + 10 * s, cy + 28 * s, cx, cy + 28 * s);
-    p.bezierCurveTo(cx - 10 * s, cy + 28 * s, cx - 22 * s, cy + 27 * s, cx - 35 * s, cy + 18 * s);
+    p.bezierCurveTo(cx - 10 * s, cy + 28 * s, cx - 22 * s, cy + 27 * s, cx - (f > 0.5 ? 31 + 4 * f : 35 + 7 * f) * s, cy + (f > 0.5 ? 25 : 18 + 1 * f) * s);
+    if (f > 0.5) {
+      p.lineTo(cx - 30 * s, cy + 20 * s);
+      p.lineTo(cx - (35 + 7 * f) * s, cy + (18 + 1 * f) * s);
+    }
     p.lineTo(cx - 32 * s, cy + 12 * s);
-    p.lineTo(cx - 40 * s, cy + 9 * s);
+    p.lineTo(cx - (40 + 5 * f) * s, cy + (9 - 1 * f) * s);
     p.closePath();
     return p;
   }
@@ -3030,21 +3604,22 @@ button:focus-visible {
     return p;
   }
 
-  function drawNeckBand(ctx, cx, cy, s, base, dark, light) {
+  function drawNeckBand(ctx, cx, cy, s, base, dark, light, thick) {
     var band = neckBandPath(cx, cy, s);
+    var k = thick || 1;
     ctx.lineCap = 'round';
     // 体に落ちる影
     ctx.save();
     ctx.translate(0, 2.2 * s);
     ctx.strokeStyle = 'rgba(50,25,30,0.2)';
-    ctx.lineWidth = 8 * s;
+    ctx.lineWidth = 8 * s * k;
     ctx.stroke(band);
     ctx.restore();
     ctx.strokeStyle = dark;
-    ctx.lineWidth = 8.4 * s;
+    ctx.lineWidth = (6 * k + 2.4) * s;
     ctx.stroke(band);
     ctx.strokeStyle = base;
-    ctx.lineWidth = 6 * s;
+    ctx.lineWidth = 6 * s * k;
     ctx.stroke(band);
     // 上側のつや
     ctx.save();
@@ -3148,12 +3723,203 @@ button:focus-visible {
     } else if (id === 'bowtie') {
       drawNeckBand(ctx, cx, cy, s, '#FFFDF8', '#A89A8C', '#FFFFFF');
       drawBow(ctx, mx, my + 3.5 * s, 13 * s, 13 * s, 0, '#4F78D0', '#27468F', '#9DB8F2');
+    } else if (id === 'muffler') {
+      // たれさがった はし(先に ふさ)
+      ctx.save();
+      ctx.translate(cx + 12 * s, cy + 30 * s);
+      ctx.rotate(0.1);
+      softShadow(ctx, 2 * s, 24 * s, 9 * s, 2.5 * s, 0.14);
+      ctx.strokeStyle = '#9C2530';
+      ctx.lineWidth = Math.max(0.8, 1.1 * s);
+      ctx.lineCap = 'round';
+      for (var f = 0; f < 4; f++) {
+        ctx.beginPath();
+        ctx.moveTo((-3.6 + f * 2.5) * s, 21 * s);
+        ctx.lineTo((-3.9 + f * 2.7) * s, 25.5 * s);
+        ctx.stroke();
+      }
+      shape(ctx, rrPath(-6 * s, 0, 12.5 * s, 22 * s, 3 * s), linGrad(ctx, -6 * s, 0, 6.5 * s, 0, [0, '#FF8A8F', 0.45, '#E5484D', 1, '#B82F3A']), '#9C2530', Math.max(0.9, 1.3 * s), function () {
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.fillRect(-7 * s, 10 * s, 15 * s, 2.6 * s);
+        ctx.fillRect(-7 * s, 15 * s, 15 * s, 2.6 * s);
+      });
+      ctx.restore();
+      drawNeckBand(ctx, cx, cy, s, '#E5484D', '#9C2530', '#FF9AA0', 1.45);
+      // 編み目のしま
+      ctx.save();
+      ctx.setLineDash([2.2 * s, 5.2 * s]);
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = 'rgba(255,255,255,0.78)';
+      ctx.lineWidth = 8.2 * s;
+      ctx.stroke(neckBandPath(cx, cy, s));
+      ctx.restore();
+    } else if (id === 'pearl') {
+      // ひもの上に、まんなかほど大きい つぶを並べる
+      for (var i = 0; i < 9; i++) {
+        var t = 0.14 + i * 0.09;
+        var u = 1 - t;
+        var px = u * u * (cx - 26 * s) + 2 * u * t * cx + t * t * (cx + 26 * s);
+        var py = u * u * (cy + 19 * s) + 2 * u * t * (cy + 44 * s) + t * t * (cy + 19 * s);
+        var pr = (2.5 + (1 - Math.abs(i - 4) / 4) * 1.1) * s;
+        softShadow(ctx, px, py + pr * 1.1, pr, pr * 0.4, 0.16);
+        shape(ctx, ellPath(px, py + 1 * s, pr, pr), ballGrad(ctx, px, py + 1 * s, pr, '#ffffff', '#F3ECF7', '#B7A6C6'), '#8F7FA0', Math.max(0.6, 0.75 * s));
+      }
+    }
+  }
+
+  // かおに つけるもの(メガネなど)。ex は目の中心の左右の位置、es は目の大きさの倍率。
+  function drawFaceItem(ctx, id, cx, cy, s, lx, es) {
+    var ey = cy + 2 * s;
+    var side;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (id === 'glasses') {
+      var r = 10.4 * s * es;
+      var frame = '#5A3E2B';
+      // つる(耳のほうへ)と、鼻にかかる橋
+      ctx.strokeStyle = frame;
+      ctx.lineWidth = 1.9 * s;
+      ctx.beginPath();
+      for (side = -1; side <= 1; side += 2) {
+        ctx.moveTo(cx + lx + side * (14.5 * s + r), ey - 1 * s);
+        ctx.lineTo(cx + side * 35 * s, ey - 4 * s);
+      }
+      ctx.moveTo(cx + lx - (14.5 * s - r), ey - 0.5 * s);
+      ctx.quadraticCurveTo(cx + lx, ey - 4 * s, cx + lx + (14.5 * s - r), ey - 0.5 * s);
+      ctx.stroke();
+      for (side = -1; side <= 1; side += 2) {
+        var gx = cx + lx + side * 14.5 * s;
+        shape(ctx, ellPath(gx, ey, r, r), radGrad(ctx, gx - r * 0.4, ey - r * 0.5, r * 0.1, gx, ey, r, [0, 'rgba(255,255,255,0.42)', 0.5, 'rgba(210,235,255,0.14)', 1, 'rgba(170,205,240,0.2)']), frame, 2 * s);
+        // レンズの光
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1.3 * s;
+        ctx.beginPath();
+        ctx.moveTo(gx - r * 0.55, ey - r * 0.25);
+        ctx.lineTo(gx - r * 0.2, ey - r * 0.62);
+        ctx.stroke();
+      }
+    } else if (id === 'sunglasses') {
+      var w = 11.5 * s * es;
+      var h = 8.6 * s * es;
+      ctx.strokeStyle = '#0E0F16';
+      ctx.lineWidth = 2.2 * s;
+      ctx.beginPath();
+      for (side = -1; side <= 1; side += 2) {
+        ctx.moveTo(cx + lx + side * (14.5 * s + w), ey - 2 * s);
+        ctx.lineTo(cx + side * 35 * s, ey - 5 * s);
+      }
+      ctx.moveTo(cx + lx - (14.5 * s - w), ey - 3 * s);
+      ctx.lineTo(cx + lx + (14.5 * s - w), ey - 3 * s);
+      ctx.stroke();
+      for (side = -1; side <= 1; side += 2) {
+        var sx = cx + lx + side * 14.5 * s;
+        var lens = new Path2D();
+        lens.moveTo(sx - w, ey - h * 0.75);
+        lens.lineTo(sx + w, ey - h * 0.75);
+        lens.quadraticCurveTo(sx + w * 1.05, ey + h * 0.9, sx + w * 0.2, ey + h);
+        lens.lineTo(sx - w * 0.2, ey + h);
+        lens.quadraticCurveTo(sx - w * 1.05, ey + h * 0.9, sx - w, ey - h * 0.75);
+        lens.closePath();
+        shape(ctx, lens, linGrad(ctx, sx - w, ey - h, sx + w, ey + h, [0, '#5A6080', 0.45, '#262A3D', 1, '#10121B']), '#0E0F16', 1.6 * s, function () {
+          ctx.fillStyle = 'rgba(255,255,255,0.3)';
+          ctx.beginPath();
+          ctx.moveTo(sx - w * 0.7, ey - h * 0.75);
+          ctx.lineTo(sx - w * 0.25, ey - h * 0.75);
+          ctx.lineTo(sx - w * 0.75, ey + h * 0.4);
+          ctx.lineTo(sx - w * 1.1, ey + h * 0.2);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
     }
   }
 
   function drawHeadItem(ctx, id, cx, cy, s) {
+    var i;
     if (id === 'ribbon') {
       drawBow(ctx, cx + 23 * s, cy - 27 * s, 12 * s, 13 * s, 0.32, '#FF8FB0', '#C2456E', '#FFD0DE');
+    } else if (id === 'ribbon_blue') {
+      drawBow(ctx, cx - 23 * s, cy - 27 * s, 12 * s, 13 * s, -0.32, '#7CC4F2', '#2F76B0', '#D3EEFF');
+    } else if (id === 'beret') {
+      ctx.save();
+      ctx.translate(cx - 4 * s, cy - 31 * s);
+      ctx.rotate(-0.17);
+      // ちょこんと立った つまみ
+      shape(ctx, rrPath(-1.6 * s, -18.5 * s, 3.2 * s, 6 * s, 1.5 * s), '#9C2E45', '#6E1D30', Math.max(0.8, 1 * s));
+      shape(ctx, ellPath(0, -4 * s, 25 * s, 11.5 * s), radGrad(ctx, -9 * s, -10 * s, 2 * s, 0, -4 * s, 27 * s, [0, '#F7A3B0', 0.45, '#D9546A', 1, '#A5324A']), '#6E1D30', Math.max(1, 1.5 * s));
+      // ふちの帯
+      shape(ctx, rrPath(-17 * s, 3.4 * s, 34 * s, 5.2 * s, 2.6 * s), linGrad(ctx, 0, 3.4 * s, 0, 8.6 * s, [0, '#B23A52', 1, '#7E2238']), '#6E1D30', Math.max(0.8, 1.2 * s));
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(-9 * s, -9 * s, 8 * s, 3 * s, -0.3, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    } else if (id === 'straw') {
+      var by = cy - 27 * s; // つばの高さ
+      softShadow(ctx, cx, by + 6 * s, 34 * s, 5 * s, 0.16);
+      // つば
+      shape(ctx, ellPath(cx, by, 38 * s, 9 * s), linGrad(ctx, 0, by - 9 * s, 0, by + 9 * s, [0, '#FBE9AE', 0.55, '#EBCB74', 1, '#C99E45']), '#8F6A22', Math.max(1, 1.5 * s), function () {
+        ctx.strokeStyle = 'rgba(150,110,40,0.3)';
+        ctx.lineWidth = Math.max(0.6, 0.9 * s);
+        for (i = 1; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.ellipse(cx, by, (38 - i * 7) * s, (9 - i * 2) * s, 0, 0, TAU);
+          ctx.stroke();
+        }
+      });
+      // 山の部分
+      var dome = new Path2D();
+      dome.moveTo(cx - 20 * s, by - 1 * s);
+      dome.bezierCurveTo(cx - 21 * s, by - 24 * s, cx + 21 * s, by - 24 * s, cx + 20 * s, by - 1 * s);
+      dome.quadraticCurveTo(cx, by + 4 * s, cx - 20 * s, by - 1 * s);
+      dome.closePath();
+      shape(ctx, dome, radGrad(ctx, cx - 7 * s, by - 15 * s, 2 * s, cx, by - 8 * s, 24 * s, [0, '#FFF3C8', 0.5, '#EFD383', 1, '#C99E45']), '#8F6A22', Math.max(1, 1.5 * s), function () {
+        // あか いろの リボン
+        ctx.fillStyle = linGrad(ctx, 0, by - 8 * s, 0, by - 1 * s, [0, '#F0636B', 1, '#C2333E']);
+        ctx.beginPath();
+        ctx.moveTo(cx - 22 * s, by - 8.5 * s);
+        ctx.quadraticCurveTo(cx, by - 4 * s, cx + 22 * s, by - 8.5 * s);
+        ctx.lineTo(cx + 22 * s, by - 1.5 * s);
+        ctx.quadraticCurveTo(cx, by + 3.5 * s, cx - 22 * s, by - 1.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        // 編み目
+        ctx.strokeStyle = 'rgba(150,110,40,0.28)';
+        ctx.lineWidth = Math.max(0.6, 0.9 * s);
+        for (i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 7 * s, by - 20 * s);
+          ctx.quadraticCurveTo(cx + i * 8.5 * s, by - 14 * s, cx + i * 8.5 * s, by - 9 * s);
+          ctx.stroke();
+        }
+      });
+    } else if (id === 'party') {
+      ctx.save();
+      ctx.translate(cx + 2 * s, cy - 28 * s);
+      ctx.rotate(0.14);
+      var cone = new Path2D();
+      cone.moveTo(-12 * s, 0);
+      cone.lineTo(0, -32 * s);
+      cone.lineTo(12 * s, 0);
+      cone.quadraticCurveTo(0, 5 * s, -12 * s, 0);
+      cone.closePath();
+      ctx.lineJoin = 'round';
+      shape(ctx, cone, linGrad(ctx, -12 * s, 0, 12 * s, 0, [0, '#FFE58A', 0.5, '#FFC94A', 1, '#E59E22']), '#9A6A14', Math.max(1, 1.4 * s), function () {
+        // ななめの しま
+        ctx.strokeStyle = '#F26D8F';
+        ctx.lineWidth = 3.4 * s;
+        for (i = 0; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(-16 * s, -4 * s - i * 8 * s);
+          ctx.lineTo(16 * s, 4 * s - i * 8 * s);
+          ctx.stroke();
+        }
+        ctx.fillStyle = linGrad(ctx, -12 * s, 0, 12 * s, 0, [0, 'rgba(255,255,255,0.28)', 0.5, 'rgba(255,255,255,0)', 1, 'rgba(120,60,0,0.22)']);
+        ctx.fillRect(-14 * s, -34 * s, 28 * s, 40 * s);
+      });
+      // てっぺんの ポンポン
+      shape(ctx, ellPath(0, -33 * s, 4.6 * s, 4.6 * s), ballGrad(ctx, 0, -33 * s, 4.6 * s, '#ffffff', '#FFF1F5', '#E9B7C6'), '#B7788C', Math.max(0.8, 1 * s));
+      ctx.restore();
     } else if (id === 'flower') {
       var fx = cx + 23 * s;
       var fy = cy - 27 * s;
@@ -3163,7 +3929,7 @@ button:focus-visible {
       leaf.quadraticCurveTo(fx - 15 * s, fy + 1 * s, fx - 15 * s, fy + 10 * s);
       leaf.quadraticCurveTo(fx - 6 * s, fy + 11 * s, fx - 3 * s, fy + 3 * s);
       shape(ctx, leaf, linGrad(ctx, 0, fy, 0, fy + 11 * s, [0, '#8FD48A', 1, '#4A9A56']), '#2F6E3C', Math.max(0.8, 1 * s));
-      for (var i = 0; i < 5; i++) {
+      for (i = 0; i < 5; i++) {
         var a = -Math.PI / 2 + (i * TAU) / 5;
         var px = fx + Math.cos(a) * 6.2 * s;
         var py = fy + Math.sin(a) * 6.2 * s;
@@ -3211,9 +3977,10 @@ button:focus-visible {
     var face = o.face || 'normal';
     var lx = (o.lookX || 0) * s;
     var outfit = o.outfit || null;
+    var look = o.look || LOOK_BASE;
     if (outfit && outfit.neck) drawNeckItem(ctx, outfit.neck, cx, cy, s);
-    drawEars(ctx, c, cx, cy, s);
-    var hp = headPath(cx, cy, s);
+    drawEars(ctx, c, cx, cy, s, look);
+    var hp = headPath(cx, cy, s, look.cheek);
     shape(ctx, hp, furGrad(ctx, c, cx, cy - 2 * s, 40 * s), c.line, 1.6, function () {
       var i;
       if (c.patchA && !c.mottled) {
@@ -3277,7 +4044,7 @@ button:focus-visible {
 
     // ほっぺ
     for (var side = -1; side <= 1; side += 2) {
-      glowDot(ctx, cx + lx + side * 23 * s, cy + 12 * s, 8 * s, '#ff8f9e', c.darkFur && !c.mask ? 0.3 : 0.42);
+      glowDot(ctx, cx + lx + side * 23 * s, cy + 12 * s, (8 + (look.blush - 1) * 3) * s, '#ff8f9e', Math.min(0.8, (c.darkFur && !c.mask ? 0.3 : 0.42) * look.blush));
     }
     var eyeLidCol = c.mask ? null : c.base;
     var cc = c;
@@ -3285,8 +4052,35 @@ button:focus-visible {
       cc = Object.create(c);
       cc.eyeLid = c.base;
     }
-    drawEye(ctx, cc, cx + lx - 14.5 * s, cy + 2 * s, s, face, o.blink, -1);
-    drawEye(ctx, cc, cx + lx + 14.5 * s, cy + 2 * s, s, face, o.blink, 1);
+    drawEye(ctx, cc, cx + lx - 14.5 * s, cy + 2 * s, s * look.eye, face, o.blink, -1);
+    drawEye(ctx, cc, cx + lx + 14.5 * s, cy + 2 * s, s * look.eye, face, o.blink, 1);
+    var featCol = c.darkFur ? '#15111a' : '#3b2a22';
+    var eyesOpen = !(o.blink || face === 'sleep');
+    for (side = -1; side <= 1; side += 2) {
+      var ex = cx + lx + side * 14.5 * s;
+      var ey = cy + 2 * s;
+      ctx.lineCap = 'round';
+      if (look.lash > 0 && eyesOpen) {
+        // まつげ(目じりに2本)
+        ctx.strokeStyle = featCol;
+        ctx.lineWidth = 1.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(ex + side * 5.6 * s * look.eye, ey - 5 * s * look.eye);
+        ctx.lineTo(ex + side * 9.6 * s * look.eye, ey - 8.6 * s * look.eye);
+        ctx.moveTo(ex + side * 6.8 * s * look.eye, ey - 2.4 * s * look.eye);
+        ctx.lineTo(ex + side * 10.8 * s * look.eye, ey - 4 * s * look.eye);
+        ctx.stroke();
+      }
+      if (look.brow > 0 && face !== 'sad' && face !== 'tired' && face !== 'sleep') {
+        // きりっとした眉(内側が下がる)
+        ctx.strokeStyle = featCol;
+        ctx.lineWidth = 2.3 * s;
+        ctx.beginPath();
+        ctx.moveTo(ex - side * 6 * s, ey - 10.6 * s);
+        ctx.lineTo(ex + side * 5.5 * s, ey - 14.2 * s);
+        ctx.stroke();
+      }
+    }
 
     // 鼻
     var ny = cy + 11.5 * s;
@@ -3321,11 +4115,22 @@ button:focus-visible {
     if (face === 'sad') {
       ctx.arc(cx + lx, my + 6 * s, 4.5 * s, 1.2 * Math.PI, 1.8 * Math.PI);
     } else {
-      ctx.arc(cx + lx - 4.2 * s, my, 4.2 * s, 0.05 * Math.PI, 0.9 * Math.PI);
-      ctx.moveTo(cx + lx + 8.4 * s - 0.1, my + 0.6 * s);
-      ctx.arc(cx + lx + 4.2 * s, my, 4.2 * s, 0.05 * Math.PI, 0.9 * Math.PI);
+      // にっこり口は、口角が広く上がる
+      var mr = (look.smile > 0 ? 5.4 : 4.2) * s;
+      ctx.arc(cx + lx - mr, my, mr, 0.05 * Math.PI, (look.smile > 0 ? 1.02 : 0.9) * Math.PI);
+      ctx.moveTo(cx + lx + mr * 2 - 0.1, my + 0.6 * s);
+      ctx.arc(cx + lx + mr, my, mr, (look.smile > 0 ? -0.02 : 0.05) * Math.PI, 0.9 * Math.PI);
     }
     ctx.stroke();
+    if (look.fang > 0 && face !== 'sad' && face !== 'sleep') {
+      // 小さな きば
+      var fg = new Path2D();
+      fg.moveTo(cx + lx + 2.2 * s, my + 2.6 * s);
+      fg.lineTo(cx + lx + 5.4 * s, my + 2.9 * s);
+      fg.lineTo(cx + lx + 3.9 * s, my + 7.2 * s);
+      fg.closePath();
+      shape(ctx, fg, '#ffffff', mouthCol, 0.8 * s);
+    }
     // ひげ
     ctx.strokeStyle = c.darkFur && !c.mask ? 'rgba(255,255,255,0.75)' : 'rgba(110,90,80,0.5)';
     ctx.lineWidth = 0.9 * s;
@@ -3337,10 +4142,12 @@ button:focus-visible {
         ctx.stroke();
       }
     }
+    if (outfit && outfit.face && face !== 'sleep') drawFaceItem(ctx, outfit.face, cx, cy, s, lx, look.eye);
     if (outfit && outfit.head) drawHeadItem(ctx, outfit.head, cx, cy, s);
   }
 
-  function drawTail(ctx, c, pts, width) {
+  function drawTail(ctx, c, pts, width, look) {
+    if (look) width *= look.tailW;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     var p = new Path2D();
@@ -3377,12 +4184,67 @@ button:focus-visible {
         ctx.stroke();
       }
     }
-    if (c.socks || c.patchB) {
+    if (look && look.tailPlume > 0) {
+      // しっぽの先の ふさ(ポンポンのような、まるい毛のかたまり)
+      var ang = Math.atan2(pts[7] - pts[5], pts[6] - pts[4]);
+      var tipCol = c.socks || c.patchB || null;
+      ctx.save();
+      ctx.translate(pts[6], pts[7]);
+      ctx.rotate(ang);
+      var r = width * 0.92;
+      var pl = new Path2D();
+      // 付け根はすぼまり、先は3つの まるい毛先に分かれる
+      pl.moveTo(-r * 1.2, 0);
+      pl.bezierCurveTo(-r * 1.0, -r * 1.15, r * 0.3, -r * 1.35, r * 0.95, -r * 0.95);
+      pl.quadraticCurveTo(r * 1.5, -r * 0.75, r * 1.1, -r * 0.35);
+      pl.quadraticCurveTo(r * 1.75, 0, r * 1.1, r * 0.35);
+      pl.quadraticCurveTo(r * 1.5, r * 0.75, r * 0.95, r * 0.95);
+      pl.bezierCurveTo(r * 0.3, r * 1.35, -r * 1.0, r * 1.15, -r * 1.2, 0);
+      pl.closePath();
+      ctx.lineJoin = 'round';
+      shape(ctx, pl, radGrad(ctx, -r * 0.2, -r * 0.5, r * 0.1, 0, 0, r * 1.7, [0, tipCol ? tint(tipCol, 0.15) : c.light, 0.5, tipCol || c.base, 1, tipCol ? tint(tipCol, -0.22) : c.dark]), c.line, 1.5);
+      ctx.restore();
+    } else if (c.socks || c.patchB) {
       ctx.fillStyle = c.socks || c.patchB;
       ctx.beginPath();
       ctx.arc(pts[6], pts[7], width * 0.5, 0, TAU);
       ctx.fill();
     }
+  }
+
+  /*
+   * むなげ(胸の ふさふさの毛)。points は [x, y, …] で、毛先(とがった所)と谷(へこんだ所)を交互に並べる。
+   * 谷を曲線の通り道にして、毛先だけが やわらかく とがるように描く。
+   */
+  function drawRuff(ctx, c, points, amount) {
+    var n = points.length / 2;
+    var p = new Path2D();
+    p.moveTo(points[0], points[1]);
+    for (var i = 1; i < n - 1; i += 2) {
+      // 谷(i)を経由して、次の毛先(i+1)へ
+      p.quadraticCurveTo(points[i * 2], points[i * 2 + 1], points[i * 2 + 2], points[i * 2 + 3]);
+    }
+    p.closePath();
+    var ys = points.filter(function (v, k) {
+      return k % 2 === 1;
+    });
+    var top = Math.min.apply(null, ys);
+    var bottom = Math.max.apply(null, ys);
+    ctx.save();
+    ctx.lineJoin = 'round';
+    shape(ctx, p, linGrad(ctx, 0, top, 0, bottom, [0, tint(c.belly, c.darkFur ? 0.1 : 0), 1, mix(c.belly, c.base, 0.3)]), alpha(c.line, 0.55 + amount * 0.25), 1.2);
+    ctx.restore();
+  }
+
+  // 胸の ハートの もよう
+  function drawChestHeart(ctx, c, x, y, r) {
+    var h = new Path2D();
+    h.moveTo(x, y + r * 0.9);
+    h.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.75, y - r * 1.15, x, y - r * 0.35);
+    h.bezierCurveTo(x + r * 0.75, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.9);
+    h.closePath();
+    var pink = c.darkFur ? '#F29BB0' : '#F7A8B8';
+    shape(ctx, h, radGrad(ctx, x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r * 1.2, [0, tint(pink, 0.45), 0.6, pink, 1, tint(pink, -0.18)]), alpha(tint(pink, -0.45), 0.7), 1);
   }
 
   function bodyPatterns(ctx, c, cx, cy, rx, ry, seed) {
@@ -3428,7 +4290,11 @@ button:focus-visible {
     var sw = Math.sin(t * 2.1);
     var br = Math.sin(t * 2.4) * 0.9;
     var hs = o.headScale || 1;
-    drawTail(ctx, c, [14, -12, 50 + sw * 4, -4, 62 + sw * 7, -34, 44 + sw * 10, -52 + Math.abs(sw) * 3], 11);
+    var look = o.look || LOOK_BASE;
+    var bw = look.bodyW;
+    drawTail(ctx, c, [14 * bw, -12, 50 * bw + sw * 4, -4, 62 * bw + sw * 7, -34, 44 * bw + sw * 10, -52 + Math.abs(sw) * 3], 11, look);
+    ctx.save();
+    ctx.scale(bw, 1); // 体つき(太さ)は、頭としっぽ以外を横に伸び縮みさせて表す
     // うしろ足
     for (var side = -1; side <= 1; side += 2) {
       shape(ctx, ellPath(side * 22, -4, 12, 7.5), furGrad(ctx, c, side * 22, -5, 12), c.line, 1.5);
@@ -3470,6 +4336,18 @@ button:focus-visible {
       ctx.lineTo(lx + 2.6, 2);
       ctx.stroke();
     }
+    ctx.restore();
+    if (look.ruff > 0) {
+      var rf = 0.8 + look.ruff * 0.25;
+      // 毛先: 左肩 → 左 → 左下 → まんなか下 → 右下 → 右 → 右肩(あいだの点は谷)
+      drawRuff(
+        ctx,
+        c,
+        [-15 * rf, -53 - br, -13 * rf, -46, -20 * rf, -41, -11 * rf, -41, -14 * rf, -32, -6 * rf, -35, 0, -25, 6 * rf, -35, 14 * rf, -32, 11 * rf, -41, 20 * rf, -41, 13 * rf, -46, 15 * rf, -53 - br],
+        look.ruff
+      );
+    }
+    if (look.chestHeart > 0) drawChestHeart(ctx, c, 0, -39 - br * 0.5, 6.2);
     var headTilt = (o.tilt || 0) + Math.sin(t * 0.9) * 0.025;
     ctx.save();
     ctx.translate(0, -58 - br * 0.6);
@@ -3502,11 +4380,17 @@ button:focus-visible {
     var sw = Math.sin(t * 2.6);
     var hs = o.headScale || 1;
     var dip = o.headDip || 0;
+    var look = o.look || LOOK_BASE;
+    var thick = 1 + (look.bodyW - 1) * 1.1; // 横から見たときの体の厚み
     ctx.save();
     ctx.translate(0, -bob);
     drawLeg(ctx, c, -19, -21, Math.sin(ph + Math.PI) * amp, 21 + bob, true);
     drawLeg(ctx, c, 17, -21, Math.sin(ph) * amp, 21 + bob, true);
-    drawTail(ctx, c, [-27, -34, -44, -40, -52 - sw * 3, -60, -40 + sw * 5, -76 + Math.abs(sw) * 2], 9);
+    drawTail(ctx, c, [-27, -34, -44, -40, -52 - sw * 3, -60, -40 + sw * 5, -76 + Math.abs(sw) * 2], 9, look);
+    ctx.save();
+    ctx.translate(0, -30);
+    ctx.scale(1, thick);
+    ctx.translate(0, 30);
     var body = new Path2D();
     body.moveTo(-31, -24);
     body.bezierCurveTo(-35, -44, -12, -48, 6, -47);
@@ -3519,12 +4403,14 @@ button:focus-visible {
       ctx.ellipse(4, -14, 26, 8, 0, 0, TAU);
       ctx.fill();
     });
+    ctx.restore();
     drawLeg(ctx, c, -23, -20, Math.sin(ph) * amp, 20 + bob, false);
     drawLeg(ctx, c, 21, -20, Math.sin(ph + Math.PI) * amp, 20 + bob, false);
+    if (look.ruff > 0) drawRuff(ctx, c, [19, -42, 26, -38, 35, -38, 29, -33, 36, -29, 29, -26, 31, -19, 23, -24, 19, -42], look.ruff);
     ctx.save();
     ctx.translate(30 + dip * 6, -44 + dip * 22);
     ctx.rotate(dip * 0.5 + (o.moving ? Math.sin(ph * 2) * 0.03 : 0));
-    drawHead(ctx, c, 0, -8 * hs, 0.66 * hs, { face: o.face, blink: o.blink, lookX: 4, open: o.open, outfit: o.outfit });
+    drawHead(ctx, c, 0, -8 * hs, 0.66 * hs, { face: o.face, blink: o.blink, lookX: 4, open: o.open, outfit: o.outfit, look: look });
     ctx.restore();
     ctx.restore();
   }
@@ -3533,18 +4419,20 @@ button:focus-visible {
   function catSleep(ctx, c, o) {
     var t = o.t;
     var br = 1 + Math.sin(t * 1.5) * 0.035;
+    var look = o.look || LOOK_BASE;
+    var round = 1 + (look.bodyW - 1) * 0.7;
     ctx.save();
     ctx.scale(1, br);
-    var body = ellPath(6, -17, 38, 18);
+    var body = ellPath(6, -17 * round, 38 * (1 + (look.bodyW - 1) * 0.4), 18 * round);
     shape(ctx, body, furGrad(ctx, c, 6, -20, 40), c.line, 1.6, function () {
       bodyPatterns(ctx, c, 6, -18, 36, 17, 5);
     });
     ctx.restore();
-    drawTail(ctx, c, [40, -12, 44, 2, 10, 4, -6, -3], 9);
+    drawTail(ctx, c, [40, -12, 44, 2, 10, 4, -6, -3], 9, look);
     ctx.save();
     ctx.translate(-22, -12 - (br - 1) * 30);
     ctx.rotate(-0.12);
-    drawHead(ctx, c, 0, -8, 0.78 * (o.headScale || 1), { face: 'sleep', outfit: o.outfit ? { head: o.outfit.head } : null });
+    drawHead(ctx, c, 0, -8, 0.78 * (o.headScale || 1), { face: 'sleep', outfit: o.outfit ? { head: o.outfit.head } : null, look: look });
     ctx.restore();
     // まえ足をあごの下に
     shape(ctx, ellPath(-22, -3, 9, 5), c.socks || c.light, c.line, 1.3);
@@ -3556,15 +4444,21 @@ button:focus-visible {
    */
   function drawCat(ctx, x, y, o) {
     var c = COATS[o.coat] || COATS.tora;
+    if (o.eye && EYE_COLORS[o.eye]) {
+      c = Object.create(c);
+      c.iris = EYE_COLORS[o.eye];
+    }
     var st = STAGE_SHAPE[o.stage] || STAGE_SHAPE.adult;
-    var s = st.scale * (o.scale || 1);
+    var look = lookFor(o.growth);
+    var s = st.scale * (o.scale || 1) * look.tall;
     var opts = Object.create(o);
     opts.headScale = st.head;
+    opts.look = look;
     if (opts.blink === undefined) {
       var bt = (o.t + (o.seed || 0) * 2.3) % 4.2;
       opts.blink = bt > 4.05;
     }
-    if (o.shadow !== false) softShadow(ctx, x, y + 1, (o.pose === 'sit' ? 38 : 44) * s, 8 * s, 0.26);
+    if (o.shadow !== false) softShadow(ctx, x, y + 1, (o.pose === 'sit' ? 38 * look.bodyW : 44) * s, 8 * s, 0.26);
     ctx.save();
     ctx.translate(x, y - (o.lift || 0));
     ctx.scale(s * (o.facing === -1 ? -1 : 1), s);
@@ -3980,7 +4874,7 @@ button:focus-visible {
 
     if (st) {
       var face = faceFor(L.moodFace(st));
-      var base = { coat: st.coat, stage: st.stage, t: t, outfit: st.outfit };
+      var base = { coat: st.coat, stage: st.stage, t: t, outfit: st.outfit, growth: L.lookOf(st), eye: st.salon.eye };
       var catX = 196;
       var catY = FLOOR_Y + 86;
       if (st.sleeping) {
@@ -5063,7 +5957,7 @@ button:focus-visible {
       }
       // じぶんのねこ
       var face = st.stats.energy < 15 ? 'tired' : view.happyUntil > t ? 'happy' : 'normal';
-      drawCat(ctx, w.x, CAT_Y, { coat: st.coat, stage: st.stage, pose: 'walk', facing: view.facing, t: t, phase: view.phase, moving: view.moving, face: face, outfit: st.outfit });
+      drawCat(ctx, w.x, CAT_Y, { coat: st.coat, stage: st.stage, pose: 'walk', facing: view.facing, t: t, phase: view.phase, moving: view.moving, face: face, outfit: st.outfit, growth: L.lookOf(st), eye: st.salon.eye });
       // うかぶ文字(+2 など)
       var fl = view.floaters || [];
       for (i = 0; i < fl.length; i++) {
@@ -5160,9 +6054,9 @@ button:focus-visible {
   }
 
   // 毛色えらびなどに使う、ねこだけの小さな絵
-  function drawCatIcon(ctx, w, h, coat, stage, t, outfit) {
+  function drawCatIcon(ctx, w, h, coat, stage, t, outfit, growth, eye) {
     ctx.clearRect(0, 0, w, h);
-    drawCat(ctx, w / 2 - 6, h - 8, { coat: coat, stage: stage || 'kitten', pose: 'sit', t: t || 0, face: 'normal', blink: false, scale: (h / 120), outfit: outfit || null });
+    drawCat(ctx, w / 2 - 6, h - 8, { coat: coat, stage: stage || 'kitten', pose: 'sit', t: t || 0, face: 'normal', blink: false, scale: (h / 120), outfit: outfit || null, growth: growth || null, eye: eye || null });
   }
 
   root.NekoDraw = {
@@ -5235,6 +6129,8 @@ button:focus-visible {
   var pendingSay = null; // 重ねた画面を開いている間に届いた ひとこと(閉じたら出す)
   var toastQueue = [];
   var toastBusy = false;
+  var growthQueue = []; // 知らせるのを待っている 成長の分かれ道
+  var outfitTab = 'neck'; // きせかえ の画面で、いま開いている種類
 
   function log(level, message) {
     S.appendLog(storage, level, message, Date.now());
@@ -5388,7 +6284,7 @@ button:focus-visible {
     if (!state) return;
     $('catName').textContent = state.name;
     $('catName').classList.toggle('long', Array.from(state.name).length > 6);
-    $('catStage').textContent = L.stageOf(state.careScore).name;
+    $('catStage').textContent = L.titleOf(state);
     $('coins').textContent = String(state.coins);
     L.STAT_KEYS.forEach(function (k) {
       var box = $('stat-' + k);
@@ -5452,6 +6348,7 @@ button:focus-visible {
     pendingSay = null;
     if (cb) cb();
     if (waiting && !sheet.open) say(waiting.message, waiting.ms);
+    if (!sheet.open && growthQueue.length) window.setTimeout(pumpGrowth, 350);
   }
 
   /* ---------- おうちでのお世話 ---------- */
@@ -5465,6 +6362,7 @@ button:focus-visible {
     refreshHud();
     save();
     showBonus(result.bonus);
+    queueGrowth(result.branches);
   }
 
   function openFood() {
@@ -5551,6 +6449,7 @@ button:focus-visible {
     if (summary) {
       showWalkResult(summary);
       showBonus(summary.bonus);
+      queueGrowth(summary.branches);
     }
   }
 
@@ -5661,6 +6560,7 @@ button:focus-visible {
     refreshHud();
     save();
     showBonus(r.bonus);
+    queueGrowth(r.branches);
   }
 
   function carryHome() {
@@ -5700,6 +6600,7 @@ button:focus-visible {
     }
     refreshHud();
     showBonus(r.bonus);
+    queueGrowth(r.branches);
     return r.ok;
   }
 
@@ -5815,7 +6716,7 @@ button:focus-visible {
         el('li', { class: 'task' + (m.done ? ' done' : '') }, [
           el('span', { class: 'mark', text: m.done ? '✓' : '' }),
           el('b', { text: m.text }),
-          el('span', { class: 'num', text: m.done ? 'コイン +' + L.MISSION_COINS : L.formatNum(m.progress) + ' / ' + L.formatNum(m.target) }),
+          el('span', { class: 'num', text: m.done ? 'コイン +' + dm.missionCoins : L.formatNum(m.progress) + ' / ' + L.formatNum(m.target) }),
           el('div', { class: 'meter' }, [bar])
         ])
       );
@@ -5833,7 +6734,7 @@ button:focus-visible {
         class: 'note',
         text: dm.allDone
           ? 'きょうの おねがいは ぜんぶ たっせい! あしたは あたらしい おねがいが とどくよ。'
-          : '1つ たっせいで コイン +' + L.MISSION_COINS + '。3つ ぜんぶで さらに コイン +' + L.MISSION_ALL_COINS + '。おねがいは まいにち かわるよ。'
+          : '1つ たっせいで コイン +' + dm.missionCoins + '。3つ ぜんぶで さらに コイン +' + L.MISSION_ALL_COINS + '。おねがいは まいにち かわるよ。'
       })
     );
     body.appendChild(
@@ -5894,61 +6795,235 @@ button:focus-visible {
     return true;
   }
 
-  /* ---------- きせかえ ---------- */
+  /* ---------- 成長の分かれ道 ---------- */
 
-  function outfitCanvas(outfit, size) {
+  function myCatCanvas(size, outfit, coat, eye) {
     var c = el('canvas', { width: String(size * 2), height: String(size * 2) });
     var cx = c.getContext('2d');
     cx.setTransform(2, 0, 0, 2, 0, 0);
-    D.drawCatIcon(cx, size, size, state.coat, state.stage, 0.4, outfit);
+    D.drawCatIcon(cx, size, size, coat || state.coat, state.stage, 0.4, outfit === undefined ? state.outfit : outfit, L.lookOf(state), eye === undefined ? state.salon.eye : eye);
     return c;
+  }
+
+  function queueGrowth(list) {
+    if (!list || !list.length) return;
+    growthQueue = growthQueue.concat(list);
+    // お世話の動きを少し見せてから知らせる
+    window.setTimeout(pumpGrowth, 1100);
+  }
+
+  function pumpGrowth() {
+    if (!state || sheet.open || !growthQueue.length) return;
+    var list = growthQueue;
+    growthQueue = [];
+    var body = el('div');
+    body.appendChild(el('div', { class: 'grow-top' }, [myCatCanvas(132), el('p', { text: state.name + 'が せいちょうした!' })]));
+    var ul = el('ul', { class: 'tasks' });
+    list.forEach(function (b) {
+      ul.appendChild(
+        el('li', { class: 'task done' }, [
+          el('span', { class: 'mark', text: '✨' }),
+          el('b', null, [b.label + ': ' + b.name, el('small', { text: b.note }), el('small', { text: '「' + b.reason + '」の おせわが いちばん おおかったからだよ' })])
+        ])
+      );
+    });
+    body.appendChild(ul);
+    var next = L.growthSummary(state).next;
+    body.appendChild(
+      el('p', {
+        class: 'note',
+        text: next
+          ? 'つぎの わかれみちは「' + next.label + '」。ここからの そだてかたで きまるよ。いまの ようすは ずかんで みられます。'
+          : 'ぜんぶの わかれみちを とおったよ。りっぱに そだったね!'
+      })
+    );
+    body.appendChild(el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet }));
+    view.nextAnim = { type: 'grow', dur: 2.6 };
+    refreshHud();
+    save();
+    openSheet('✨ せいちょう', body);
+  }
+
+  // ずかん に出す「そだちかた」
+  function growthSection() {
+    var g = L.growthSummary(state);
+    var box = el('div');
+    box.appendChild(el('div', { class: 'grow-top' }, [myCatCanvas(104), el('p', null, [g.stage.name, el('br'), el('b', { text: g.title })])]));
+    var rows = [
+      ['せいかく', g.personality],
+      ['とくぎ', g.skill],
+      ['おとなの すがた', g.form],
+      ['いきかた', g.way]
+    ];
+    var ul = el('ul', { class: 'tasks' });
+    rows.forEach(function (row) {
+      var got = row[1];
+      ul.appendChild(
+        el('li', { class: 'task' + (got ? ' done' : ' locked') }, [
+          el('span', { class: 'mark', text: got ? '✓' : '' }),
+          el('b', null, [row[0] + ': ' + (got ? got.name : 'まだ きまっていない'), el('small', { text: got ? got.note : '' })])
+        ])
+      );
+    });
+    box.appendChild(ul);
+    if (g.next) {
+      box.appendChild(
+        el('p', {
+          class: 'note',
+          text:
+            'つぎの わかれみち「' + g.next.label + '」まで おせわポイント あと ' + g.next.remaining + '。' +
+            (g.next.guess ? 'このままだと「' + g.next.guess + '」に なりそう。' : 'どう そだてるかで、なにに なるかが かわるよ。')
+        })
+      );
+      box.appendChild(el('h3', { text: 'いまの そだてかた' }));
+      var bars = el('ul', { class: 'axes' });
+      var top = 0;
+      g.axes.forEach(function (a) {
+        if (a.value > top) top = a.value;
+      });
+      g.axes.forEach(function (a) {
+        var bar = el('i');
+        bar.style.width = (top > 0 ? Math.round((a.value / top) * 100) : 0) + '%';
+        bars.appendChild(el('li', { class: top > 0 && a.value === top ? 'top' : '' }, [el('span', { text: a.icon + ' ' + a.name }), el('div', { class: 'meter' }, [bar]), el('span', { class: 'num', text: String(a.value) })]));
+      });
+      box.appendChild(bars);
+    } else {
+      box.appendChild(el('p', { class: 'note', text: 'ぜんぶの わかれみちを とおったよ。' }));
+    }
+    return box;
+  }
+
+  /* ---------- きせかえ・びようしつ ---------- */
+
+  function outfitRow(canvas, name, sub, btn, on) {
+    return el('div', { class: 'fit-row' + (on ? ' on' : '') }, [canvas, el('span', { class: 'row-main' }, [el('b', { text: name }), sub]), btn]);
+  }
+
+  function priceTag(price) {
+    return el('small', null, [el('span', { class: 'coin-icon', 'aria-hidden': 'true' }), String(price) + ' コイン']);
   }
 
   function openOutfit(message) {
     if (!state) return;
     var keepScroll = sheet.open ? $('sheetBody').scrollTop : 0;
     var body = el('div');
+    function done(r) {
+      refreshHud();
+      save();
+      openOutfit(r.message);
+      showBonus(r.bonus);
+    }
     var wearing = L.OUTFIT_SLOTS.map(function (slot) {
       var item = L.findById(L.OUTFITS, state.outfit[slot.id]);
       return item ? item.name : null;
     }).filter(Boolean);
     body.appendChild(
       el('div', { class: 'fit-top' }, [
-        outfitCanvas(state.outfit, 104),
+        myCatCanvas(104),
         el('p', { text: message || (wearing.length ? 'いま つけているもの: ' + wearing.join('、') : 'まだ なにも つけていないよ。コインで かえるよ。') })
       ])
     );
-    L.OUTFIT_SLOTS.forEach(function (slot) {
-      body.appendChild(el('h3', { text: slot.name + 'に つける' }));
-      var rows = el('div', { class: 'rows' });
+
+    // 種類を切りかえる ボタン
+    var tabs = L.OUTFIT_SLOTS.map(function (slot) {
+      return { id: slot.id, name: slot.name };
+    }).concat([
+      { id: 'coat', name: 'けの いろ' },
+      { id: 'eye', name: 'めの いろ' }
+    ]);
+    var tabBar = el('div', { class: 'tabs', role: 'tablist' });
+    tabs.forEach(function (tab) {
+      tabBar.appendChild(
+        el('button', {
+          class: 'tab',
+          type: 'button',
+          role: 'tab',
+          'aria-selected': tab.id === outfitTab ? 'true' : 'false',
+          text: tab.name,
+          onclick: function () {
+            outfitTab = tab.id;
+            $('sheetBody').scrollTop = 0;
+            openOutfit();
+          }
+        })
+      );
+    });
+    body.appendChild(tabBar);
+
+    var rows = el('div', { class: 'rows' });
+    if (outfitTab === 'coat') {
+      L.COATS.forEach(function (coat) {
+        var on = state.coat === coat.id;
+        var owned = !!state.salon.coats[coat.id];
+        var btn = el('button', {
+          class: 'ghost' + (owned ? '' : ' buy'),
+          type: 'button',
+          text: on ? 'いまの いろ' : owned ? 'もどす' : 'そめる',
+          onclick: function () {
+            done(L.changeCoat(state, coat.id));
+          }
+        });
+        if (on || (!owned && state.coins < coat.price)) btn.disabled = true;
+        rows.appendChild(outfitRow(myCatCanvas(56, undefined, coat.id), coat.name, owned ? el('small', { text: on ? 'いまの いろ' : 'そめたことが あるよ' }) : priceTag(coat.price), btn, on));
+      });
+    } else if (outfitTab === 'eye') {
+      var baseOn = state.salon.eye === null;
+      var baseBtn = el('button', {
+        class: 'ghost',
+        type: 'button',
+        text: baseOn ? 'いまの いろ' : 'もどす',
+        onclick: function () {
+          done(L.changeEye(state, null));
+        }
+      });
+      baseBtn.disabled = baseOn;
+      rows.appendChild(outfitRow(myCatCanvas(56, undefined, undefined, null), 'もとの いろ', el('small', { text: 'けの いろに あわせた めの いろ' }), baseBtn, baseOn));
+      L.EYES.forEach(function (eye) {
+        var on = state.salon.eye === eye.id;
+        var owned = !!state.salon.eyes[eye.id];
+        var btn = el('button', {
+          class: 'ghost' + (owned ? '' : ' buy'),
+          type: 'button',
+          text: on ? 'いまの いろ' : owned ? 'かえる' : 'かう',
+          onclick: function () {
+            done(L.changeEye(state, eye.id));
+          }
+        });
+        if (on || (!owned && state.coins < L.EYE_PRICE)) btn.disabled = true;
+        rows.appendChild(outfitRow(myCatCanvas(56, undefined, undefined, eye.id), eye.name, owned ? el('small', { text: on ? 'いまの いろ' : 'もっているよ' }) : priceTag(L.EYE_PRICE), btn, on));
+      });
+    } else {
       L.OUTFITS.filter(function (item) {
-        return item.slot === slot.id;
+        return item.slot === outfitTab;
       }).forEach(function (item) {
         var owned = !!state.outfit.owned[item.id];
-        var on = state.outfit[slot.id] === item.id;
+        var on = state.outfit[item.slot] === item.id;
         var only = {};
-        only[slot.id] = item.id;
-        var sub = owned
-          ? el('small', { text: on ? 'つけているよ' : 'もっているよ' })
-          : el('small', null, [el('span', { class: 'coin-icon', 'aria-hidden': 'true' }), String(item.price) + ' コイン']);
+        only[item.slot] = item.id;
         var btn = el('button', {
           class: 'ghost' + (owned ? '' : ' buy'),
           type: 'button',
           text: owned ? (on ? 'はずす' : 'つける') : 'かう',
           onclick: function () {
-            var r = owned ? L.wearOutfit(state, item.id) : L.buyOutfit(state, item.id);
-            refreshHud();
-            save();
-            openOutfit(r.message);
-            showBonus(r.bonus);
+            done(owned ? L.wearOutfit(state, item.id) : L.buyOutfit(state, item.id));
           }
         });
         if (!owned && state.coins < item.price) btn.disabled = true;
-        rows.appendChild(el('div', { class: 'fit-row' + (on ? ' on' : '') }, [outfitCanvas(only, 56), el('span', { class: 'row-main' }, [el('b', { text: item.name }), sub]), btn]));
+        rows.appendChild(outfitRow(myCatCanvas(56, only), item.name, owned ? el('small', { text: on ? 'つけているよ' : 'もっているよ' }) : priceTag(item.price), btn, on));
       });
-      body.appendChild(rows);
-    });
-    body.appendChild(el('p', { class: 'note', text: 'コインは、おさんぽ・おねがい・じっさいに あるいた ほすう で たまるよ。くびと あたまに 1つずつ つけられるよ。' }));
+    }
+    body.appendChild(rows);
+    body.appendChild(
+      el('p', {
+        class: 'note',
+        text:
+          outfitTab === 'coat'
+            ? 'けの いろは びようしつで そめられるよ。いちど そめた いろには、いつでも ただで もどせるよ。'
+            : outfitTab === 'eye'
+              ? 'めの いろも かえられるよ。かった いろには、いつでも ただで かえられるよ。'
+              : 'コインは、おさんぽ・おねがい・じっさいに あるいた ほすう で たまるよ。くび・あたま・かお に 1つずつ つけられるよ。'
+      })
+    );
     openSheet('きせかえ', body);
     $('sheetBody').scrollTop = keepScroll;
   }
@@ -6015,6 +7090,8 @@ button:focus-visible {
     view.nextAnim = null;
     setAnim('idle', 0);
     L.tick(state, Date.now());
+    growthQueue = [];
+    queueGrowth(L.checkGrowth(state));
     log('info', 'ひきつぎコードから読み込んだ(' + source + ')');
     sheet.onClose = null;
     closeSheet();
@@ -6037,15 +7114,8 @@ button:focus-visible {
   function openBook() {
     if (!state) return;
     var body = el('div');
-    var next = L.nextStage(state.careScore);
-    body.appendChild(
-      el('p', {
-        class: 'note',
-        text: next
-          ? 'いまは「' + L.stageOf(state.careScore).name + '」。おせわポイント あと ' + Math.ceil(next.min - state.careScore) + ' で「' + next.name + '」に なるよ。'
-          : 'りっぱな「おとなねこ」に そだったよ!'
-      })
-    );
+    body.appendChild(el('h3', { text: 'そだちかた' }));
+    body.appendChild(growthSection());
 
     var gotF = Object.keys(state.friends).length;
     body.appendChild(el('h3', { text: 'ともだち(' + gotF + ' / ' + L.FRIENDS.length + ')' }));
@@ -6133,6 +7203,7 @@ button:focus-visible {
     body.appendChild(el('h3', { text: 'あそびかた' }));
     body.appendChild(el('p', { text: 'ごはん・あそぶ・ブラシ・ねる で おせわを すると、ねこが すこしずつ せいちょうします。ねこを タップすると なでられます。' }));
     body.appendChild(el('p', { text: 'おさんぽでは ◀ ▶ で あるき、まんなかの ボタンで おみせや ねこに はなしかけます。げんきが なくなる まえに おうちへ かえりましょう。' }));
+    body.appendChild(el('p', { text: 'どんな おせわを おおく するかで、せいかく・とくぎ・おとなの すがた・いきかた が かわります。いまの ようすは ずかんの「そだちかた」で みられます。' }));
     body.appendChild(el('p', { text: 'とじている あいだも じかんは すすみます(さいだい 8じかんぶん)。' }));
 
     body.appendChild(el('h3', { text: 'こまったとき' }));
@@ -6264,7 +7335,9 @@ button:focus-visible {
     var chosen = L.COATS[0].id;
     var coatBox = el('div', { class: 'coats' });
     var buttons = [];
-    L.COATS.forEach(function (c) {
+    L.COATS.filter(function (c) {
+      return c.starter;
+    }).forEach(function (c) {
       var b = el('button', { class: 'coat', type: 'button', 'aria-pressed': c.id === chosen ? 'true' : 'false' }, [catCanvas(c.id, 'kitten', 68), el('span', { text: c.name })]);
       b.addEventListener('click', function () {
         chosen = c.id;
@@ -6649,6 +7722,7 @@ button:focus-visible {
         if (r.elapsedMin >= 60) say('おかえり! ' + state.name + 'が まってたにゃ〜', 3600);
         else say(L.FACE_LINES[L.moodFace(state)]);
       }
+      queueGrowth(L.checkGrowth(state)); // 前から育っている ねこが、もう通っているはずの分かれ道
       showBonus(L.checkAchievements(state)); // 前から遊んでいる ねこが、もう満たしている じっせき
       save();
     } else {
