@@ -658,6 +658,28 @@ button {
   background: var(--accent);
 }
 
+/* 街のねこ の いばしょ(こいびとは こい色) */
+.mm-friend {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #f4a9bd;
+  transform: translate(-50%, -50%);
+}
+
+.mm-friend.love {
+  width: 11px;
+  height: 11px;
+  background: #e8527a;
+}
+
+.mm-friend.done {
+  opacity: 0.35;
+}
+
 .mm-cat {
   position: absolute;
   top: 50%;
@@ -1697,6 +1719,36 @@ button:focus-visible {
   };
   TOWN.maxX = TOWN.width - 60;
 
+  // 歩く はやさ(1秒に進む距離)。同じ向きに runAfter 秒 歩きつづけると、はしりだす。
+  var WALK_SPEED = { walk: 185, run: 270, runAfter: 0.8 };
+  // おさんぽの とちゅうで おきる できごと(「?」の ところを 通ると おきる)
+  var WALK_HAPPENINGS = [
+    { id: 'butterfly', icon: '🦋', text: 'ちょうちょを おいかけた! たのしい', mood: 8, tally: ['play', 2] },
+    { id: 'granny', icon: '👵', text: 'おばあさんに なでてもらった。コインも もらった', mood: 6, coins: 3, tally: ['love', 2] },
+    { id: 'puddle', icon: '💦', text: 'みずたまりに はまって びしょびしょ…', clean: -10, mood: -3 },
+    { id: 'dog', icon: '🐕', text: 'いぬに ほえられて びっくり!', mood: -6, energy: -4 },
+    { id: 'sun', icon: '☀️', text: 'ひなたで ひとやすみ。ぽかぽか', energy: 6, mood: 4 },
+    { id: 'smell', icon: '🐟', text: 'やきざかなの いい におい… おなかが すいた', hunger: -6 },
+    { id: 'toy', icon: '🌾', text: 'ねこじゃらしを みつけて あそんだ!', mood: 10, energy: -3, tally: ['play', 3] },
+    { id: 'lucky', icon: '✨', text: 'きらきら ひかる コインを みつけた!', coins: 8 },
+    { id: 'kids', icon: '🧒', text: 'こどもたちに かわいいと いわれた。てれるにゃ', mood: 7, tally: ['social', 2] }
+  ];
+  var WALK_HAPPENING_COUNT = 3;
+  /*
+   * じっさいに たくさん 歩いた日ほど、街に いいものが ふえる。
+   * at=きょうの歩数 / coinBonus=コイン1まいの ねうちに足す / extraCoins・extraTreasure・extraFriend=ふえる数 / gold=きんの コインの数
+   */
+  var STEP_TIERS = [
+    { level: 0, at: 0, name: 'いつもの まち', coinBonus: 0, extraCoins: 0, extraTreasure: 0, extraFriend: 0, gold: 0 },
+    { level: 1, at: 3000, name: 'にぎやかな まち', coinBonus: 1, extraCoins: 2, extraTreasure: 0, extraFriend: 0, gold: 0 },
+    { level: 2, at: 6000, name: 'たのしい まち', coinBonus: 1, extraCoins: 3, extraTreasure: 1, extraFriend: 1, gold: 0 },
+    { level: 3, at: 10000, name: 'きらきらの まち', coinBonus: 1, extraCoins: 4, extraTreasure: 2, extraFriend: 1, gold: 2 }
+  ];
+  var GOLD_COIN_VALUE = 10;
+  // じっさいの歩数が ふえると、その あいだ ねこも いっしょに 歩いた ことに なる。この歩数ごとに 1つ できごとが おきる。
+  var ALONG_PER = 1500;
+  var ALONG_MAX = 8; // いちどに 知らせる できごとの上限
+
   var WALK_MIN_ENERGY = 20;
   var WALK_COST = { energyPer: 120, hungerPer: 300, cleanPer: 400, moodPer: 200 };
   var PICKUP_RANGE = 28;
@@ -1999,7 +2051,8 @@ button:focus-visible {
 
   function newSteps(day) {
     // count=きょうの歩数 / units=きょう もう ごほうびを渡した回数 / total=これまでの合計
-    return { day: day, count: 0, units: 0, goalDone: false, total: 0, best: 0, history: [] };
+    // along=「いっしょに おさんぽ」の できごとに まだ なっていない はんぱの歩数
+    return { day: day, count: 0, units: 0, goalDone: false, total: 0, best: 0, history: [], along: 0 };
   }
 
   function addStat(state, key, delta) {
@@ -2329,16 +2382,33 @@ button:focus-visible {
     return { ok: true, message: 'おさんぽに しゅっぱつ!' };
   }
 
+  // きょうの歩数に合った「街の にぎわい」
+  function stepTier(state) {
+    var count = state ? state.steps.count : 0;
+    var tier = STEP_TIERS[0];
+    for (var i = 0; i < STEP_TIERS.length; i++) if (count >= STEP_TIERS[i].at) tier = STEP_TIERS[i];
+    return tier;
+  }
+
   function generatePickups(rng, state) {
     var list = [];
     var span = TOWN.maxX - 420;
+    var tier = stepTier(state);
     var i;
-    for (i = 0; i < 9; i++) {
-      list.push({ kind: 'coin', x: Math.round(360 + rng() * span), value: 1 + Math.floor(rng() * 3), taken: false });
+    for (i = 0; i < 9 + tier.extraCoins; i++) {
+      list.push({ kind: 'coin', x: Math.round(360 + rng() * span), value: 1 + Math.floor(rng() * 3) + tier.coinBonus, taken: false });
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < tier.gold; i++) {
+      list.push({ kind: 'coin', gold: true, x: Math.round(900 + rng() * (span - 600)), value: GOLD_COIN_VALUE, taken: false });
+    }
+    for (i = 0; i < 3 + tier.extraTreasure; i++) {
       var t = TREASURES[Math.floor(rng() * TREASURES.length) % TREASURES.length];
       list.push({ kind: 'treasure', id: t.id, x: Math.round(360 + rng() * span), taken: false });
+    }
+    for (i = 0; i < WALK_HAPPENING_COUNT; i++) {
+      var hp = WALK_HAPPENINGS[Math.floor(rng() * WALK_HAPPENINGS.length) % WALK_HAPPENINGS.length];
+      // 街を 3つに分けて、それぞれに 1つずつ置く
+      list.push({ kind: 'event', id: hp.id, x: Math.round(520 + i * (span / WALK_HAPPENING_COUNT) + rng() * (span / WALK_HAPPENING_COUNT - 160)), taken: false });
     }
     var pool = FRIENDS.slice();
     var first = null;
@@ -2361,15 +2431,16 @@ button:focus-visible {
         if (bestId && rng() < 0.7) first = bestId;
       }
     }
-    for (i = 0; i < 2; i++) {
+    var friendCount = 2 + tier.extraFriend;
+    for (i = 0; i < friendCount; i++) {
       var idx = Math.floor(rng() * pool.length) % pool.length;
       if (i === 0 && first) {
         for (var k = 0; k < pool.length; k++) if (pool[k].id === first) idx = k;
       }
       var f = pool.splice(idx, 1)[0];
-      // 前半と後半に1匹ずつ。どこまで歩いても誰かに会えるようにする。
-      var from = 460 + i * (span / 2);
-      list.push({ kind: 'friend', id: f.id, x: Math.round(from + rng() * (span / 2 - 120)), taken: false });
+      // 街を 等分して 1匹ずつ。どこまで歩いても誰かに会えるようにする。
+      var from = 460 + i * (span / friendCount);
+      list.push({ kind: 'friend', id: f.id, x: Math.round(from + rng() * (span / friendCount - 120)), taken: false });
     }
     list.sort(function (a, b) {
       return a.x - b.x;
@@ -2400,8 +2471,21 @@ button:focus-visible {
       if (p.kind === 'coin') {
         state.coins += p.value;
         w.coins += p.value;
-        events.push({ type: 'coin', value: p.value, x: p.x });
+        events.push({ type: 'coin', value: p.value, x: p.x, gold: !!p.gold });
         bonus = bonus.concat(progressMission(state, 'coin', p.value));
+      } else if (p.kind === 'event') {
+        var hp = findById(WALK_HAPPENINGS, p.id);
+        if (hp) {
+          ['mood', 'energy', 'clean', 'hunger'].forEach(function (k) {
+            if (hp[k]) addStat(state, k, hp[k]);
+          });
+          if (hp.coins) {
+            state.coins += hp.coins;
+            w.coins += hp.coins;
+          }
+          if (hp.tally) addTally(state, hp.tally[0], hp.tally[1]);
+          events.push({ type: 'happening', id: hp.id, icon: hp.icon, text: hp.text, coins: hp.coins || 0, x: p.x });
+        }
       } else if (p.kind === 'treasure') {
         var isNew = !state.treasures[p.id];
         state.treasures[p.id] = (state.treasures[p.id] || 0) + 1;
@@ -2600,7 +2684,55 @@ button:focus-visible {
    * きょうの歩数を受け取る。count は「きょう1日の合計」(スマホの歩数は1日の合計で届くため)。
    * 同じ数や少ない数をもう一度受け取っても、ごほうびは二重に出ない。
    */
-  function applySteps(state, count, nowMs) {
+  /*
+   * じっさいに 歩いた ぶん(delta 歩)だけ、ねこも いっしょに 歩いた ことに する。
+   * ALONG_PER 歩ごとに 1つ、道ばたの できごとが おきる(はんぱは 次回に くりこす)。
+   */
+  function walkAlong(state, delta, nowMs, rng) {
+    var st = state.steps;
+    var fam = state.family;
+    rng = rng || Math.random;
+    st.along += delta;
+    var n = Math.floor(st.along / ALONG_PER);
+    st.along -= n * ALONG_PER;
+    var items = [];
+    var coins = 0;
+    for (var i = 0; i < Math.min(n, ALONG_MAX); i++) {
+      var r = rng();
+      if (r < 0.4) {
+        var c = 2 + Math.floor(rng() * 5);
+        state.coins += c;
+        coins += c;
+        items.push({ icon: '🪙', text: 'みちばたで コインを ' + c + 'まい ひろった' });
+      } else if (r < 0.6) {
+        var t = TREASURES[Math.floor(rng() * TREASURES.length) % TREASURES.length];
+        var isNew = !state.treasures[t.id];
+        state.treasures[t.id] = (state.treasures[t.id] || 0) + 1;
+        items.push({ icon: t.icon, text: t.name + 'を みつけた' + (isNew ? '(はじめて!)' : '') });
+      } else if (r < 0.85) {
+        var pool = FRIENDS.filter(function (f) {
+          return !(fam.partner && fam.partner.status === 'spouse' && fam.partner.id === f.id);
+        });
+        var f = pool[Math.floor(rng() * pool.length) % pool.length];
+        var first = !state.friends[f.id];
+        state.friends[f.id] = (state.friends[f.id] || 0) + 1;
+        addHearts(state, f.id, 3);
+        addTally(state, 'social', 2);
+        if (fam.partner && fam.partner.id === f.id) {
+          addBond(state, f.id, 3);
+          items.push({ icon: '💞', text: 'こいびとの ' + f.name + 'と ならんで あるいた' });
+        } else {
+          items.push({ icon: '😺', text: first ? f.name + 'と はじめて あって、ともだちに なった' : f.name + 'に あって、あいさつした' });
+        }
+      } else {
+        addStat(state, 'mood', 8);
+        items.push({ icon: '☀️', text: 'ひなたぼっこを して ごきげん' });
+      }
+    }
+    return items.length ? { steps: delta, items: items, coins: coins } : null;
+  }
+
+  function applySteps(state, count, nowMs, rng) {
     if (!isNum(count) || count < 0) return { ok: false, message: 'ほすうが よみとれなかったよ' };
     count = Math.floor(count);
     if (count > STEP_MAX) return { ok: false, message: 'ほすうが おおすぎるみたい。もういちど たしかめてね' };
@@ -2614,6 +2746,7 @@ button:focus-visible {
     st.count = count;
     st.total += delta;
     addTally(state, 'walk', delta / AXIS_POINTS.realStepsPer);
+    var along = walkAlong(state, delta, nowMs, rng);
     if (count > st.best) st.best = count;
 
     var unitsNow = Math.min(STEP_UNITS_MAX, Math.floor(count / STEP_UNIT));
@@ -2639,7 +2772,7 @@ button:focus-visible {
     else if (unitsNow < STEP_UNITS_MAX) message += ' あと ' + formatNum((unitsNow + 1) * STEP_UNIT - count) + 'ほで ごほうび';
     var result = finish(
       state,
-      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, message: message }, up),
+      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, tier: stepTier(state), message: message }, up),
       'steps',
       count,
       true
@@ -3607,6 +3740,7 @@ button:focus-visible {
     st.goalDone = raw.goalDone === true || (raw.goalDone === undefined && st.count >= STEP_GOAL);
     st.total = isNum(raw.total) ? Math.max(st.count, Math.floor(raw.total)) : st.count;
     st.best = isNum(raw.best) ? clamp(Math.floor(raw.best), st.count, STEP_MAX) : st.count;
+    st.along = isNum(raw.along) ? clamp(Math.floor(raw.along), 0, ALONG_PER - 1) : 0;
     if (Array.isArray(raw.history)) {
       st.history = raw.history
         .filter(function (h) {
@@ -3666,6 +3800,13 @@ button:focus-visible {
     TOWN: TOWN,
     FACE_LINES: FACE_LINES,
     WALK_MIN_ENERGY: WALK_MIN_ENERGY,
+    WALK_SPEED: WALK_SPEED,
+    WALK_HAPPENINGS: WALK_HAPPENINGS,
+    STEP_TIERS: STEP_TIERS,
+    GOLD_COIN_VALUE: GOLD_COIN_VALUE,
+    ALONG_PER: ALONG_PER,
+    ALONG_MAX: ALONG_MAX,
+    stepTier: stepTier,
     MAX_ELAPSED_MIN: MAX_ELAPSED_MIN,
     DECAY_FLOOR: DECAY_FLOOR,
     NAME_MAX: NAME_MAX,
@@ -6512,13 +6653,19 @@ button:focus-visible {
     }
   }
 
-  function drawCoin(ctx, x, y, t, i) {
+  function drawCoin(ctx, x, y, t, i, gold) {
     var bobY = y + Math.sin(t * 3 + i) * 3;
     var sx = Math.cos(t * 2.4 + i * 1.3);
-    softShadow(ctx, x, CAT_Y + 2, 8, 2.5, 0.2);
+    softShadow(ctx, x, CAT_Y + 2, gold ? 11 : 8, gold ? 3.2 : 2.5, 0.2);
     ctx.save();
-    ctx.translate(x, bobY);
-    glowDot(ctx, 0, 0, 16, '#ffe27a', 0.35);
+    ctx.translate(x, bobY - (gold ? 4 : 0));
+    glowDot(ctx, 0, 0, gold ? 30 : 16, gold ? '#fff2a8' : '#ffe27a', gold ? 0.6 : 0.35);
+    if (gold) {
+      // きんの コインは 大きく、まわりが きらきら する
+      drawSparkle(ctx, 14, -12, 4 + Math.sin(t * 5 + i) * 1.5, 0.95, '#ffffff');
+      drawSparkle(ctx, -15, 8, 3 + Math.cos(t * 4 + i) * 1.2, 0.85, '#fff6c2');
+      ctx.scale(1.4, 1.4);
+    }
     ctx.scale(Math.max(0.18, Math.abs(sx)), 1);
     shape(ctx, ellPath(0, 0, 8.5, 8.5), radGrad(ctx, -3, -3, 1, 0, 0, 9, [0, '#fff6c2', 0.5, '#ffd24d', 1, '#d99a1e']), 'rgba(150,95,10,0.75)', 1.2);
     ctx.strokeStyle = 'rgba(170,110,15,0.6)';
@@ -6532,6 +6679,19 @@ button:focus-visible {
     ctx.arc(0, -2.6, 1.1, 0, TAU);
     ctx.arc(2.6, -1.4, 1.1, 0, TAU);
     ctx.fill();
+    ctx.restore();
+  }
+
+  // 「?」の しるし(通ると できごとが おきる)
+  function drawHappening(ctx, x, y, t, i) {
+    var bob = Math.sin(t * 2.6 + i * 1.7) * 3;
+    softShadow(ctx, x, CAT_Y + 2, 9, 2.6, 0.18);
+    ctx.save();
+    ctx.translate(x, y + bob);
+    glowDot(ctx, 0, 0, 22, '#ffd9a0', 0.42);
+    shape(ctx, ellPath(0, 0, 11, 11), radGrad(ctx, -4, -5, 1, 0, 0, 12, [0, '#ffffff', 0.55, '#fff1d6', 1, '#ffd59a']), 'rgba(214,120,60,0.85)', 1.5);
+    text(ctx, '?', 0, 0.5, 14, '#e8603c');
+    drawSparkle(ctx, 11, -11, 3.2 + Math.sin(t * 4 + i) * 1.2, 0.9, '#ffffff');
     ctx.restore();
   }
 
@@ -6743,7 +6903,8 @@ button:focus-visible {
       for (i = 0; i < w.pickups.length; i++) {
         var p = w.pickups[i];
         if (p.x < viewL || p.x > viewR) continue;
-        if (p.kind === 'coin' && !p.taken) drawCoin(ctx, p.x, CAT_Y - 18, t, i);
+        if (p.kind === 'coin' && !p.taken) drawCoin(ctx, p.x, CAT_Y - 18, t, i, p.gold);
+        else if (p.kind === 'event' && !p.taken) drawHappening(ctx, p.x, CAT_Y - 34, t, i);
         else if (p.kind === 'treasure' && !p.taken) drawTreasure(ctx, p.x, CAT_Y - 16, t, i);
         else if (p.kind === 'friend') {
           var fr = L.findById(L.FRIENDS, p.id);
@@ -6902,7 +7063,9 @@ button:focus-visible {
     storage = null;
   }
 
-  var WALK_SPEED = 150; // 1秒に進む距離
+  var holdTime = 0; // 同じ向きに 歩きつづけている 秒数(長くなると はしる)
+  var holdDir = 0;
+  var mmFriends = []; // 小さな地図に出している、街のねこ の しるし
   var state = null;
   var saveBroken = false;
   var drawErrors = 0;
@@ -7221,11 +7384,31 @@ button:focus-visible {
 
   /* ---------- 街さんぽ ---------- */
 
+  function buildFriendDots() {
+    var map = $('minimap');
+    mmFriends.forEach(function (m) {
+      if (m.node.parentNode) m.node.parentNode.removeChild(m.node);
+    });
+    mmFriends = [];
+    if (!state || !state.walk) return;
+    var partner = state.family.partner;
+    state.walk.pickups.forEach(function (pk) {
+      if (pk.kind !== 'friend') return;
+      var node = el('span', { class: 'mm-friend' + (partner && partner.id === pk.id ? ' love' : '') });
+      node.style.left = ((pk.x / L.TOWN.width) * 100).toFixed(1) + '%';
+      map.insertBefore(node, $('mmCat'));
+      mmFriends.push({ pickup: pk, node: node });
+    });
+  }
+
   function startWalk() {
     if (!state) return;
     var r = L.startWalk(state);
-    say(r.message);
+    var tier = L.stepTier(state);
+    say(r.ok && tier.level > 0 ? '👟 きょうは ' + L.formatNum(state.steps.count) + 'ほ! ' + tier.name + 'に なっているよ' : r.message, 3600);
     if (!r.ok) return;
+    holdTime = 0;
+    buildFriendDots();
     view.mode = 'walk';
     view.facing = 1;
     view.floaters = [];
@@ -7332,6 +7515,7 @@ button:focus-visible {
     var place = '📍 ' + nearestPlace(state.walk.x);
     if ($('place').textContent !== place) $('place').textContent = place;
     $('mmCat').style.left = ((state.walk.x / L.TOWN.width) * 100).toFixed(1) + '%';
+    for (var i = 0; i < mmFriends.length; i++) mmFriends[i].node.classList.toggle('done', mmFriends[i].pickup.taken);
   }
 
   function handleWalkEvents(events) {
@@ -7339,7 +7523,11 @@ button:focus-visible {
       var ev = events[i];
       if (ev.type === 'coin') {
         view.floaters.push({ x: ev.x, text: '+' + ev.value, age: 0, color: '#c7861a' });
-        view.happyUntil = view.t + 0.8;
+        view.happyUntil = view.t + (ev.gold ? 1.6 : 0.8);
+        if (ev.gold) say('✨ きんの コインを みつけた! コイン +' + ev.value);
+      } else if (ev.type === 'happening') {
+        view.floaters.push({ x: ev.x, text: ev.icon, age: 0, color: '#e8603c' });
+        say(ev.icon + ' ' + ev.text + (ev.coins ? '(コイン +' + ev.coins + ')' : ''), 3400);
       } else if (ev.type === 'treasure') {
         view.floaters.push({ x: ev.x, text: ev.item.icon, age: 0, color: '#3a8fb0' });
         view.happyUntil = view.t + 1.4;
@@ -7411,7 +7599,49 @@ button:focus-visible {
     refreshHud();
     showBonus(r.bonus);
     queueGrowth(r.branches);
+    if (r.along) {
+      whenFree(function () {
+        openAlong(r);
+      });
+    }
     return r.ok;
+  }
+
+  // 重ねた画面が 開いていなければ すぐ、開いていれば 閉じてから 行う
+  function whenFree(fn) {
+    if (!sheet.open) {
+      fn();
+      return;
+    }
+    window.setTimeout(function () {
+      whenFree(fn);
+    }, 500);
+  }
+
+  // じっさいに 歩いた あいだの、ねこの おさんぽの ようす
+  function openAlong(r) {
+    if (!state) return;
+    var body = el('div');
+    body.appendChild(el('div', { class: 'grow-top' }, [myCatCanvas(104), el('p', null, ['あなたが ' + L.formatNum(r.along.steps) + 'ほ あるいた あいだ、', el('br'), el('b', { text: state.name + 'も いっしょに おさんぽ' })])]));
+    var ul = el('ul', { class: 'famlog' });
+    r.along.items.forEach(function (it) {
+      ul.appendChild(el('li', { text: it.icon + ' ' + it.text }));
+    });
+    body.appendChild(ul);
+    var next = null;
+    L.STEP_TIERS.forEach(function (t) {
+      if (next === null && t.at > r.count) next = t;
+    });
+    body.appendChild(
+      el('p', {
+        class: 'note',
+        text:
+          'きょうは ' + L.formatNum(r.count) + 'ほ。まちは いま「' + r.tier.name + '」。' +
+          (next ? 'あと ' + L.formatNum(next.at - r.count) + 'ほ あるくと「' + next.name + '」に なって、コインや たからものが ふえるよ。' : 'コインも たからものも いちばん おおい ひだよ。おさんぽに でかけよう!')
+      })
+    );
+    body.appendChild(el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet }));
+    openSheet('👟 いっしょに おさんぽ', body);
   }
 
   /*
@@ -8372,7 +8602,9 @@ button:focus-visible {
 
     body.appendChild(el('h3', { text: 'あそびかた' }));
     body.appendChild(el('p', { text: 'ごはん・あそぶ・ブラシ・ねる で おせわを すると、ねこが すこしずつ せいちょうします。ねこを タップすると なでられます。' }));
-    body.appendChild(el('p', { text: 'おさんぽでは ◀ ▶ で あるき、まんなかの ボタンで おみせや ねこに はなしかけます。げんきが なくなる まえに おうちへ かえりましょう。' }));
+    body.appendChild(el('p', { text: 'おさんぽでは ◀ ▶ で あるき、おしつづけると はしります。まんなかの ボタンで おみせや ねこに はなしかけます。「?」の ところでは なにかが おきます。げんきが なくなる まえに おうちへ かえりましょう。' }));
+    body.appendChild(el('p', { text: 'じっさいに あるくと、その あいだ ねこも いっしょに おさんぽして、コインや たからものを みつけてきます。たくさん あるいた ひほど、まちの コインや であいが ふえます。' }));
+    body.appendChild(el('p', { text: 'おとなに なると、まちの ねこと こいを して、けっこんしたり こどもを そだてたり できます(💞 かぞく)。' }));
     body.appendChild(el('p', { text: 'どんな おせわを おおく するかで、せいかく・とくぎ・おとなの すがた・いきかた が かわります。いまの ようすは ずかんの「そだちかた」で みられます。' }));
     body.appendChild(el('p', { text: 'とじている あいだも じかんは すすみます(さいだい 8じかんぶん)。' }));
 
@@ -8611,12 +8843,16 @@ button:focus-visible {
     if (view.mode === 'walk' && state && state.walk) {
       var dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       view.moving = false;
+      if (dir === 0 || sheet.open || dir !== holdDir) holdTime = 0;
+      holdDir = dir;
       if (dir !== 0 && !sheet.open) {
         view.facing = dir;
-        var r = L.walkMove(state, dir * WALK_SPEED * dt);
+        holdTime += dt;
+        var running = holdTime >= L.WALK_SPEED.runAfter;
+        var r = L.walkMove(state, dir * (running ? L.WALK_SPEED.run : L.WALK_SPEED.walk) * dt);
         if (r.moved > 0) {
           view.moving = true;
-          view.phase += dt * 11;
+          view.phase += dt * (running ? 16 : 11);
         }
         showBonus(r.bonus);
         handleWalkEvents(r.events);
