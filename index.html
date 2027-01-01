@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FFF4E4">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,9 +31,15 @@ html,
 body {
   height: 100%;
   margin: 0;
+  /* ページ自体は動かさない(指で引っぱっても、横にも縦にもずれないようにする) */
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
   display: flex;
   justify-content: center;
   background: #f3dfc6 radial-gradient(circle at 50% 0%, #fbeeda 0%, #f0d8bb 70%);
@@ -45,8 +51,9 @@ body {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  touch-action: manipulation;
-  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 button,
@@ -69,9 +76,14 @@ button {
   gap: 10px;
   width: 100%;
   max-width: 460px;
-  min-height: 100dvh;
+  height: 100%;
   padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
   background: var(--bg);
+  /* 画面が小さくて入りきらないときだけ、この中を縦に動かせる。横には動かない */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
 }
 
 /* パソコンなど横に広い画面では、カードのように中央に置く */
@@ -81,7 +93,8 @@ button {
     padding: 20px 0;
   }
   .app {
-    min-height: 0;
+    height: auto;
+    max-height: 100%;
     padding: 18px;
     border-radius: 30px;
     box-shadow: 0 24px 60px rgba(140, 90, 50, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
@@ -243,8 +256,15 @@ button {
 }
 
 /* ---------- ねこが見える画面 ---------- */
+/* 並んでいる部品は つぶさない(入りきらないときは、絵の大きさを main.js の fitStage が合わせる) */
+.app > * {
+  flex-shrink: 0;
+}
+
 .stage {
   position: relative;
+  align-self: center;
+  width: 100%;
   overflow: hidden;
   border-radius: 24px;
   /* 縦に長い画面では、上下のあまりを均等に分けて絵をまんなかに置く */
@@ -722,6 +742,8 @@ button {
   overflow-y: auto;
   -webkit-user-select: text;
   user-select: text;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .sheet-body h3 {
@@ -985,6 +1007,8 @@ button {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 11px;
   line-height: 1.5;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -1159,9 +1183,10 @@ button {
   box-shadow: 0 0 0 1.5px var(--line) inset;
   color: var(--ink);
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 16px;
+  line-height: 1.3;
   resize: none;
+  touch-action: pan-y;
   word-break: break-all;
   -webkit-user-select: text;
   user-select: text;
@@ -5236,7 +5261,34 @@ button:focus-visible {
 
   /* ---------- 画面サイズ ---------- */
 
+  /*
+   * 画面の高さが足りないときは、絵(ねこのいる場面)を全体が見える大きさに縮める。
+   * ページを動かさずに、いつも全部の部品が画面の中に収まるようにするため。
+   */
+  function fitStage() {
+    var app = $('app');
+    var stage = canvas.parentNode;
+    var cs = window.getComputedStyle(app);
+    var innerW = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var gap = parseFloat(cs.rowGap) || 0;
+    var others = 0;
+    var count = 0;
+    for (var i = 0; i < app.children.length; i++) {
+      var child = app.children[i];
+      if (child.hidden) continue;
+      count += 1;
+      if (child !== stage) others += child.offsetHeight;
+    }
+    var boxH = window.innerHeight;
+    // パソコンのカード表示では、外側に上下20pxずつの余白がある
+    if (window.getComputedStyle(document.body).alignItems === 'center') boxH -= 40;
+    var avail = boxH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others - gap * Math.max(0, count - 1);
+    var w = Math.max(150, Math.floor((avail * D.W) / D.H));
+    stage.style.width = w < innerW ? w + 'px' : '';
+  }
+
   function fitCanvas() {
+    fitStage();
     var dpr = Math.min(3, window.devicePixelRatio || 1);
     var cssW = canvas.clientWidth || D.W;
     var scale = (cssW / D.W) * dpr;
@@ -5480,6 +5532,7 @@ button:focus-visible {
     $('place').hidden = false;
     refreshHud();
     updateWalkUi();
+    fitCanvas();
   }
 
   function leaveWalk(summary) {
@@ -5493,6 +5546,7 @@ button:focus-visible {
     setAnim('idle', 0);
     if (summary && summary.stageUp) view.nextAnim = { type: 'grow', dur: 2.6 };
     refreshHud();
+    fitCanvas();
     save();
     if (summary) {
       showWalkResult(summary);
@@ -6387,7 +6441,90 @@ button:focus-visible {
     });
   }
 
+  /*
+   * ページ自体が指で動かないようにする(iPhoneのSafari向け)。
+   *  - 中身を縦に動かせる場所(重ねた画面の中など)以外では、指でなぞってもページを動かさない
+   *  - 2本指での拡大を止める
+   *  - 画面の左右の端から始まる操作は、Safariの「前のページに戻る」動きに取られて
+   *    ページが横にずれるので、こちらで受け取る(押した扱いは自分で出す)
+   */
+  function lockPage() {
+    var EDGE = 24; // 端から この幅までを「端」とみなす
+    var edgeTap = null;
+
+    function scrollBox(node) {
+      while (node && node !== document.body && node.nodeType === 1) {
+        if (node.classList && (node.classList.contains('sheet-body') || node.classList.contains('log') || node.classList.contains('code') || node.classList.contains('app'))) {
+          if (node.scrollHeight > node.clientHeight + 1) return node;
+        }
+        node = node.parentNode;
+      }
+      return null;
+    }
+
+    function isTyping(node) {
+      return node && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA');
+    }
+
+    document.addEventListener(
+      'touchstart',
+      function (e) {
+        edgeTap = null;
+        if (e.touches.length > 1) {
+          e.preventDefault();
+          return;
+        }
+        var t = e.touches[0];
+        if (isTyping(e.target)) return;
+        if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) {
+          e.preventDefault();
+          edgeTap = { x: t.clientX, y: t.clientY, target: e.target, moved: false };
+        }
+      },
+      { passive: false }
+    );
+    document.addEventListener(
+      'touchmove',
+      function (e) {
+        if (edgeTap) {
+          var t = e.touches[0];
+          if (Math.abs(t.clientX - edgeTap.x) > 10 || Math.abs(t.clientY - edgeTap.y) > 10) edgeTap.moved = true;
+        }
+        if (e.touches.length > 1 || !scrollBox(e.target)) e.preventDefault();
+      },
+      { passive: false }
+    );
+    document.addEventListener(
+      'touchend',
+      function (e) {
+        var tap = edgeTap;
+        edgeTap = null;
+        // 端で始まった操作は上で止めたので、そのままだとボタンが押せない。動かしていなければ「押した」扱いにする
+        if (tap && !tap.moved && tap.target && typeof tap.target.click === 'function') {
+          var btn = tap.target.closest ? tap.target.closest('button') : null;
+          if (btn && !btn.disabled && !btn.classList.contains('move')) btn.click();
+        }
+        if (tap) e.preventDefault();
+      },
+      { passive: false }
+    );
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+      document.addEventListener(
+        name,
+        function (e) {
+          e.preventDefault();
+        },
+        { passive: false }
+      );
+    });
+    // 押し続けたときに出る拡大鏡やメニューを止める
+    document.addEventListener('dblclick', function (e) {
+      if (!isTyping(e.target)) e.preventDefault();
+    });
+  }
+
   function bind() {
+    lockPage();
     $('btnFeed').addEventListener('click', openFood);
     $('btnPlay').addEventListener('click', function () {
       if (state) act(L.play(state), 'play', 2.6);
