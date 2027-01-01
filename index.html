@@ -361,8 +361,16 @@ button {
 /* ---------- 歩数と おねがい(横に2つ並べる) ---------- */
 .quick {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.quick .steps-row {
+  padding: 8px 9px 10px;
+}
+
+.steps-meter.love i {
+  background: linear-gradient(180deg, #ffb3c6, #ec6f95);
 }
 
 .pips {
@@ -1095,6 +1103,135 @@ button {
   color: var(--ink-soft);
 }
 
+/* ---------- かぞく ---------- */
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px 4px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffeef2, #ffdbe5);
+  box-shadow: 0 0 0 1.5px #f3c2cf inset;
+}
+
+.pair canvas {
+  width: 110px;
+  height: 110px;
+}
+
+.pair .heart {
+  font-size: 26px;
+}
+
+.pair.solo {
+  background: linear-gradient(180deg, #fff1dc, #ffe2c2);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+}
+
+.pair-text {
+  margin: 8px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pair-text small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.bond {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bond .meter i,
+.person .meter i {
+  background: linear-gradient(180deg, #ffb3c6, #ec6f95);
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 6px 12px 8px 6px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+}
+
+.person canvas {
+  grid-row: 1 / span 2;
+  width: 52px;
+  height: 52px;
+}
+
+.person b {
+  font-size: 14px;
+}
+
+.person small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.person .num {
+  color: #d4577e;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.person .meter {
+  grid-column: 2 / -1;
+}
+
+.person.on {
+  background: #ffeef2;
+  box-shadow: 0 0 0 2px #ec8aa6 inset;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.choices .row-btn small {
+  display: block;
+}
+
+.famlog {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.famlog li {
+  padding: 7px 0;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.famlog time {
+  margin-right: 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- 成長の分かれ道 ---------- */
 .grow-top {
   display: flex;
@@ -1349,13 +1486,18 @@ button:focus-visible {
   <div class="quick" id="quick">
     <button type="button" class="steps-row" id="btnSteps" aria-label="きょう あるいた ほすう">
       <span class="steps-icon" aria-hidden="true">👟</span>
-      <span class="steps-text"><b id="stepsToday">きょう 0 ほ</b></span>
+      <span class="steps-text"><b id="stepsToday">0ほ</b></span>
       <span class="steps-meter" aria-hidden="true"><i id="stepsBar"></i></span>
     </button>
     <button type="button" class="steps-row" id="btnDaily" aria-label="きょうの おねがい">
       <span class="steps-icon" aria-hidden="true">📋</span>
-      <span class="steps-text"><b id="dailyCount">おねがい 0/3</b></span>
+      <span class="steps-text"><b id="dailyCount">0/3</b></span>
       <span class="pips" id="dailyPips" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <button type="button" class="steps-row" id="btnFamily" aria-label="かぞく">
+      <span class="steps-icon" aria-hidden="true">💞</span>
+      <span class="steps-text"><b id="familyText">ひとり</b></span>
+      <span class="steps-meter love" aria-hidden="true"><i id="familyBar"></i></span>
     </button>
   </div>
 
@@ -1452,14 +1594,81 @@ button:focus-visible {
     snack: { id: 'snack', name: 'おやつ', hunger: 12, mood: 22, free: false }
   };
 
+  // 街のねこ。nature=せいかく(あいしょう に関わる) / likes=すきな おくりもの
   var FRIENDS = [
-    { id: 'mike', name: 'ミケ', coat: 'mike', note: 'さかなやさんの かんばんねこ' },
-    { id: 'kuro', name: 'クロ', coat: 'kuro', note: 'よるの おさんぽが すき' },
-    { id: 'tora', name: 'トラ', coat: 'tora', note: 'こうえんの ボス' },
-    { id: 'hachi', name: 'ハチ', coat: 'hachi', note: 'しろい くつしたが じまん' },
-    { id: 'sabi', name: 'サビ', coat: 'sabi', note: 'じんじゃに すんでいる' },
-    { id: 'yuki', name: 'ユキ', coat: 'shiro', note: 'みなとで ひなたぼっこ' }
+    { id: 'mike', name: 'ミケ', coat: 'mike', nature: 'popular', likes: 'fish', note: 'さかなやさんの かんばんねこ' },
+    { id: 'kuro', name: 'クロ', coat: 'kuro', nature: 'explorer', likes: 'snack', note: 'よるの おさんぽが すき' },
+    { id: 'tora', name: 'トラ', coat: 'tora', nature: 'rascal', likes: 'fish', note: 'こうえんの ボス' },
+    { id: 'hachi', name: 'ハチ', coat: 'hachi', nature: 'dandy', likes: 'snack', note: 'しろい くつしたが じまん' },
+    { id: 'sabi', name: 'サビ', coat: 'sabi', nature: 'cuddly', likes: 'fish', note: 'じんじゃに すんでいる' },
+    { id: 'yuki', name: 'ユキ', coat: 'shiro', nature: 'gourmand', likes: 'snack', note: 'みなとで ひなたぼっこ' },
+    { id: 'momo', name: 'モモ', coat: 'cream', nature: 'cuddly', likes: 'snack', note: 'おやつやさんの まえが おきにいり' },
+    { id: 'koge', name: 'コゲ', coat: 'choco', nature: 'gourmand', likes: 'fish', note: 'くいしんぼうで おおらか' },
+    { id: 'kiji', name: 'キジ', coat: 'kiji', nature: 'explorer', likes: 'fish', note: 'たびが すきな きまぐれや' },
+    { id: 'sora', name: 'ソラ', coat: 'hai', nature: 'dandy', likes: 'snack', note: 'しずかで きれいずき' }
   ];
+
+  /* ----- 恋愛・結婚・子ども の数値 ----- */
+  var LOVE = {
+    heartsMax: 100,
+    youngCap: 40, // おとなに なるまでは、なかよし度は ここまで
+    greet: 4, // その日 はじめての あいさつ
+    greetAgain: 1,
+    gift: 8,
+    giftLiked: 15, // すきな ものを あげたとき
+    date: 12,
+    dateMin: 40, // デートに さそえる なかよし度
+    dateEnergy: 10,
+    confessMin: 60, // こくはく できる なかよし度
+    loverBond: 55, // こいびとに なったときの きずな
+    proposeBond: 70, // プロポーズが うまくいく きずな
+    ringPrice: 200,
+    bondGreet: 3,
+    bondGift: 7,
+    bondGiftLiked: 12,
+    bondDate: 10,
+    bondHomeCare: 1, // ふうふ: おうちで お世話を するたび
+    bondHomeCareMax: 5, // 1日に ふえるのは ここまで
+    decayHearts: 2, // あわなかった日に へる なかよし度
+    decayFrom: 20, // これより下には へらない
+    bondDayLover: 3, // 1日ごとに しぜんに へる きずな
+    bondDaySpouse: 2,
+    bondDayFight: 6, // けんか中は さらに へる
+    fightRate: 0.1,
+    fightRateLow: 0.25, // きずなが 40 より ひくいとき
+    fightLoss: 12,
+    makeUp: 10,
+    surpriseRate: 0.08, // こいびとの あいだに こねこを さずかる(1日あたり)
+    surpriseBond: 60,
+    babyRate: 0.15, // ふうふの あいだに こねこが うまれる(1日あたり)
+    babyBond: 40,
+    kidsHomeMax: 4,
+    kidYoungDays: 3,
+    kidAdultDays: 7,
+    kidLeaveDays: 10,
+    kidLeaveCoins: 30,
+    custodyAutoRate: 0.3, // あいてから わかれを つげられたとき、こどもが あいてに ついていく わりあい
+    daysMax: 7, // 長く あけても、すすめるのは この日数まで
+    logMax: 30
+  };
+  // あいしょう: おたがいに ひかれあう くみあわせ と、ぶつかりやすい くみあわせ
+  var COMPAT_GOOD = { gourmand: 'cuddly', cuddly: 'gourmand', rascal: 'explorer', explorer: 'rascal', dandy: 'popular', popular: 'dandy' };
+  var COMPAT_BAD = { gourmand: 'dandy', dandy: 'rascal', rascal: 'cuddly', cuddly: 'explorer', explorer: 'popular', popular: 'gourmand' };
+  var COMPAT_VALUE = { good: 1.3, same: 1.15, normal: 1, bad: 0.8 };
+  var KID_NAMES = ['ちび', 'まる', 'ふく', 'はな', 'りん', 'こてつ', 'むぎ', 'あずき', 'きなこ', 'ゆず', 'もなか', 'だいず', 'ぽん', 'みかん', 'くるみ', 'つくし', 'こはる', 'ごま', 'らむね', 'おもち'];
+  // 親の毛の色の くみあわせで 生まれることがある色(なまえ順に + でつなぐ)
+  var COAT_MIX = {
+    'kuro+shiro': 'hachi',
+    'shiro+tora': 'cream',
+    'kuro+tora': 'sabi',
+    'hai+tora': 'kiji',
+    'choco+shiro': 'cream',
+    'cream+kuro': 'choco',
+    'mike+tora': 'mike',
+    'hai+shiro': 'hai',
+    'kuro+mike': 'sabi',
+    'choco+tora': 'kiji'
+  };
 
   var TREASURES = [
     { id: 'acorn', name: 'どんぐり', icon: '🌰' },
@@ -1577,7 +1786,13 @@ button:focus-visible {
     { id: 'salon', name: 'イメージチェンジ', desc: 'びようしつで けの いろか めの いろを かえる', coins: 20, test: function (s) { return Object.keys(s.salon.coats).length >= 2 || Object.keys(s.salon.eyes).length >= 1; } },
     { id: 'personality', name: 'せいかくが きまった', desc: 'わかねこに そだてて せいかくを きめる', coins: 15, test: function (s) { return !!s.growth.personality; } },
     { id: 'skill', name: 'とくぎを おぼえた', desc: 'とくぎを 1つ おぼえる', coins: 20, test: function (s) { return !!s.growth.skill; } },
-    { id: 'way', name: 'じぶんの いきかた', desc: 'いきかたが きまるまで そだてる', coins: 60, test: function (s) { return !!s.growth.way; } }
+    { id: 'way', name: 'じぶんの いきかた', desc: 'いきかたが きまるまで そだてる', coins: 60, test: function (s) { return !!s.growth.way; } },
+    { id: 'lover', name: 'はじめての こいびと', desc: 'こくはくして こいびとに なる', coins: 30, test: function (s) { return !!s.family.partner || s.family.marriages > 0 || Object.keys(s.family.exes).length > 0; } },
+    { id: 'married', name: 'けっこん おめでとう', desc: 'けっこん する', coins: 60, test: function (s) { return s.family.marriages >= 1; } },
+    { id: 'parent', name: 'おやに なった', desc: 'こねこが うまれる', coins: 40, test: function (s) { return s.family.kids.length >= 1; } },
+    { id: 'bigfamily', name: 'おおかぞく', desc: 'こねこが あわせて 4ひき うまれる', coins: 80, test: function (s) { return s.family.kids.length >= 4; } },
+    { id: 'grownkid', name: 'ひとりだち', desc: 'こどもが おとなに なって いえを でる', coins: 40, test: function (s) { return s.family.kids.some(function (k) { return k.with === 'out'; }); } },
+    { id: 'restart', name: 'また あるきだす', desc: 'わかれを けいけんする', coins: 10, test: function (s) { return Object.keys(s.family.exes).length >= 1; } }
   ];
 
   var CODE_HEAD = 'NEKO1'; // ひきつぎコードの先頭の目印
@@ -1729,7 +1944,31 @@ button:focus-visible {
       outfit: { owned: {}, neck: null, head: null, face: null },
       achievements: {},
       growth: newGrowth(),
-      salon: newSalon(findById(COATS, opts.coat) ? opts.coat : COATS[0].id)
+      salon: newSalon(findById(COATS, opts.coat) ? opts.coat : COATS[0].id),
+      family: newFamily(nowMs)
+    };
+  }
+
+  // 日付を 1日ごとに 1ずつ ふえる数にする(端末の現地時間で区切る)
+  function dayIndex(nowMs) {
+    return Math.floor((nowMs - new Date(nowMs).getTimezoneOffset() * 60000) / DAY_MS);
+  }
+
+  function newFamily(nowMs) {
+    return {
+      hearts: {}, // 街のねこ ごとの なかよし度(0〜100)
+      stamps: {}, // その日に もう した こと(あいさつ・おくりもの・デート・こくはく)
+      partner: null, // { id, status: 'lover'|'spouse', bond, since, shotgun, fight }
+      ring: false,
+      pending: null, // こねこを さずかって、どうするか 決めるのを まっている
+      kids: [],
+      kidSeq: 0,
+      exes: {},
+      marriages: 0,
+      divorces: 0,
+      homeCare: 0,
+      log: [],
+      dayIdx: dayIndex(nowMs)
     };
   }
 
@@ -1924,7 +2163,7 @@ button:focus-visible {
 
   /* ---------- 時間の経過 ---------- */
 
-  function tick(state, nowMs) {
+  function tick(state, nowMs, rng) {
     var result = { elapsedMin: 0, awayMin: 0, events: [] };
     if (!isNum(nowMs)) return result;
     if (nowMs <= state.lastTick) {
@@ -1940,6 +2179,9 @@ button:focus-visible {
     rollStepDay(state, nowMs);
     var login = rollDaily(state, nowMs);
     if (login) result.events.push(login);
+    familyDays(state, nowMs, rng).forEach(function (ev) {
+      result.events.push(ev);
+    });
 
     var s = state.stats;
     var hungerRate = DECAY_PER_MIN.hunger * (state.sleeping ? 0.5 : 1);
@@ -1987,6 +2229,7 @@ button:focus-visible {
     addStat(state, 'mood', food.mood);
     state.counters.feeds += 1;
     addTally(state, 'food', food.free ? AXIS_POINTS.feed : AXIS_POINTS.treat);
+    homeCare(state);
     var up = addCare(state, food.free ? 2 : 3);
     return finish(state, withStageUp({ ok: true, food: food, message: food.name + 'を たべた! おいしいにゃ〜' }, up), 'feed', 1);
   }
@@ -2000,6 +2243,7 @@ button:focus-visible {
     addStat(state, 'hunger', -5);
     state.counters.plays += 1;
     addTally(state, 'play', AXIS_POINTS.play);
+    homeCare(state);
     var up = addCare(state, 2);
     return finish(state, withStageUp({ ok: true, message: 'ボールで あそんだ! たのしいにゃ!' }, up), 'play', 1);
   }
@@ -2012,6 +2256,7 @@ button:focus-visible {
     addStat(state, 'mood', 5);
     state.counters.brushes += 1;
     addTally(state, 'groom', AXIS_POINTS.brush);
+    homeCare(state);
     var up = addCare(state, 2);
     return finish(state, withStageUp({ ok: true, message: 'ブラッシングで つやつやに なった!' }, up), 'brush', 1);
   }
@@ -2079,12 +2324,12 @@ button:focus-visible {
       friends: [],
       used: {},
       exhausted: false,
-      pickups: generatePickups(rng)
+      pickups: generatePickups(rng, state)
     };
     return { ok: true, message: 'おさんぽに しゅっぱつ!' };
   }
 
-  function generatePickups(rng) {
+  function generatePickups(rng, state) {
     var list = [];
     var span = TOWN.maxX - 420;
     var i;
@@ -2096,8 +2341,31 @@ button:focus-visible {
       list.push({ kind: 'treasure', id: t.id, x: Math.round(360 + rng() * span), taken: false });
     }
     var pool = FRIENDS.slice();
+    var first = null;
+    if (state) {
+      var fam = state.family;
+      // けっこん あいては おうちに いるので、街には いない
+      if (fam.partner && fam.partner.status === 'spouse') {
+        pool = pool.filter(function (x) {
+          return x.id !== fam.partner.id;
+        });
+      }
+      // こいびと には かならず あえる。いなければ、いちばん なかよしの ねこ に あいやすい
+      if (fam.partner && fam.partner.status === 'lover') {
+        first = fam.partner.id;
+      } else {
+        var bestId = null;
+        pool.forEach(function (x) {
+          if ((fam.hearts[x.id] || 0) >= 20 && (bestId === null || fam.hearts[x.id] > fam.hearts[bestId])) bestId = x.id;
+        });
+        if (bestId && rng() < 0.7) first = bestId;
+      }
+    }
     for (i = 0; i < 2; i++) {
       var idx = Math.floor(rng() * pool.length) % pool.length;
+      if (i === 0 && first) {
+        for (var k = 0; k < pool.length; k++) if (pool[k].id === first) idx = k;
+      }
       var f = pool.splice(idx, 1)[0];
       // 前半と後半に1匹ずつ。どこまで歩いても誰かに会えるようにする。
       var from = 460 + i * (span / 2);
@@ -2202,6 +2470,10 @@ button:focus-visible {
       w.friends.push(f.id);
       addStat(state, 'mood', first ? 12 : 5);
       addTally(state, 'social', AXIS_POINTS.greet);
+      var againToday = stampedToday(state, f.id, 'met', nowMs);
+      addHearts(state, f.id, againToday ? LOVE.greetAgain : LOVE.greet);
+      if (!againToday) addBond(state, f.id, LOVE.bondGreet);
+      stamp(state, f.id, 'met', nowMs);
       var up = addCare(state, first ? 5 : 1);
       return finish(
         state,
@@ -2574,6 +2846,428 @@ button:focus-visible {
     return { ok: true, item: item, wearing: true, message: item.name + 'を つけた!' };
   }
 
+  /* ---------- 恋愛・結婚・子ども ---------- */
+
+  function heartsOf(state, id) {
+    return state.family.hearts[id] || 0;
+  }
+
+  // あいしょう(じぶんの せいかく と あいての せいかく の くみあわせ)
+  function compatOf(state, friend) {
+    var mine = state.growth.personality;
+    if (!mine || !friend) return 'normal';
+    if (COMPAT_GOOD[mine] === friend.nature) return 'good';
+    if (mine === friend.nature) return 'same';
+    if (COMPAT_BAD[mine] === friend.nature || COMPAT_BAD[friend.nature] === mine) return 'bad';
+    return 'normal';
+  }
+
+  // なかよし度を ふやす。おとなに なるまでは 上限が ひくい。ふえた量を返す。
+  function addHearts(state, id, amount) {
+    var friend = findById(FRIENDS, id);
+    if (!friend) return 0;
+    var before = heartsOf(state, id);
+    var cap = state.stage === 'adult' ? LOVE.heartsMax : LOVE.youngCap;
+    var gain = amount > 0 ? amount * COMPAT_VALUE[compatOf(state, friend)] : amount;
+    var after = clamp(Math.round(before + gain), 0, Math.max(cap, before));
+    state.family.hearts[id] = after;
+    return after - before;
+  }
+
+  // パートナーとの きずな を ふやす(あいてが パートナーで ないときは 何もしない)
+  function addBond(state, id, amount) {
+    var p = state.family.partner;
+    if (!p || p.id !== id) return 0;
+    var before = p.bond;
+    p.bond = clamp(p.bond + amount, 0, 100);
+    return p.bond - before;
+  }
+
+  function stampedToday(state, id, what, nowMs) {
+    var st = state.family.stamps[id];
+    return !!st && st[what] === dayKey(nowMs);
+  }
+
+  function stamp(state, id, what, nowMs) {
+    var all = state.family.stamps;
+    if (!all[id]) all[id] = {};
+    all[id][what] = dayKey(nowMs);
+  }
+
+  function famLog(state, nowMs, text) {
+    var log = state.family.log;
+    log.unshift({ at: nowMs, text: text });
+    if (log.length > LOVE.logMax) log.length = LOVE.logMax;
+  }
+
+  function kidsAtHome(state) {
+    return state.family.kids.filter(function (k) {
+      return k.home;
+    });
+  }
+
+  // ふうふ: おうちで お世話を すると、きずなが すこし ふえる(1日の上限あり)
+  function homeCare(state) {
+    var fam = state.family;
+    if (!fam.partner || fam.partner.status !== 'spouse' || fam.homeCare >= LOVE.bondHomeCareMax) return;
+    fam.homeCare += 1;
+    fam.partner.bond = clamp(fam.partner.bond + LOVE.bondHomeCare, 0, 100);
+  }
+
+  // おくりもの(おさかな・おやつ)を あげる。1日 1かい。けんか中なら なかなおり できる。
+  function giveGift(state, friendId, foodId, nowMs) {
+    var friend = findById(FRIENDS, friendId);
+    var food = FOODS[foodId];
+    if (!friend || !state.friends[friendId]) return { ok: false, message: 'まだ あったことが ないよ' };
+    if (!food || food.free) return { ok: false, message: 'それは あげられないみたい' };
+    if (stampedToday(state, friendId, 'gift', nowMs)) return { ok: false, message: 'きょうは もう あげたよ。また あした' };
+    if ((state.inventory[foodId] || 0) <= 0) return { ok: false, message: food.name + 'を もっていないよ。おみせで かってこよう' };
+    state.inventory[foodId] -= 1;
+    stamp(state, friendId, 'gift', nowMs);
+    var liked = friend.likes === foodId;
+    var gain = addHearts(state, friendId, liked ? LOVE.giftLiked : LOVE.gift);
+    addBond(state, friendId, liked ? LOVE.bondGiftLiked : LOVE.bondGift);
+    addTally(state, 'social', 2);
+    var message = friend.name + 'に ' + food.name + 'を あげた。' + (liked ? 'だいすきな ものだったみたい! とても よろこんでいる' : 'よろこんでいる');
+    var madeUp = false;
+    var p = state.family.partner;
+    if (p && p.id === friendId && p.fight) {
+      p.fight = false;
+      p.bond = clamp(p.bond + LOVE.makeUp, 0, 100);
+      madeUp = true;
+      message += '。なかなおり できた!';
+      famLog(state, nowMs, friend.name + 'と なかなおり した');
+    }
+    return finish(state, { ok: true, friend: friend, liked: liked, gain: gain, madeUp: madeUp, message: message });
+  }
+
+  // デートに さそう。おとなに なってから。1日 1かい。place は いま いる ばしょ の なまえ。
+  function goDate(state, friendId, nowMs, place) {
+    var friend = findById(FRIENDS, friendId);
+    if (!friend || !state.friends[friendId]) return { ok: false, message: 'まだ あったことが ないよ' };
+    if (state.stage !== 'adult') return { ok: false, message: 'デートは おとなに なってから' };
+    if (heartsOf(state, friendId) < LOVE.dateMin) return { ok: false, message: 'もうすこし なかよく なってから さそおう(なかよし度 ' + LOVE.dateMin + ' から)' };
+    if (stampedToday(state, friendId, 'date', nowMs)) return { ok: false, message: 'きょうは もう デートしたよ。また あした' };
+    if (state.stats.energy < LOVE.dateEnergy + 5) return { ok: false, message: 'つかれていて デートどころじゃ ないにゃ…' };
+    stamp(state, friendId, 'date', nowMs);
+    addStat(state, 'energy', -LOVE.dateEnergy);
+    addStat(state, 'mood', 10);
+    var gain = addHearts(state, friendId, LOVE.date);
+    addBond(state, friendId, LOVE.bondDate);
+    addTally(state, 'social', 3);
+    return finish(state, { ok: true, friend: friend, gain: gain, message: friend.name + 'と ' + (place || 'まち') + 'で デートした。たのしかった!' });
+  }
+
+  // こくはく が うまくいく わりあい(0〜1)
+  function confessChance(state, friendId) {
+    var friend = findById(FRIENDS, friendId);
+    var h = heartsOf(state, friendId);
+    if (!friend || h < LOVE.confessMin) return 0;
+    return clamp(0.45 + ((h - LOVE.confessMin) / (LOVE.heartsMax - LOVE.confessMin)) * 0.5 + (COMPAT_VALUE[compatOf(state, friend)] - 1) * 0.5, 0.2, 0.98);
+  }
+
+  // こくはく する。ことわられる ことも ある。1日 1かい。
+  function confess(state, friendId, nowMs, rng) {
+    var friend = findById(FRIENDS, friendId);
+    var fam = state.family;
+    if (!friend || !state.friends[friendId]) return { ok: false, message: 'まだ あったことが ないよ' };
+    if (state.stage !== 'adult') return { ok: false, message: 'こくはくは おとなに なってから' };
+    if (fam.partner) return { ok: false, message: 'いまは ' + findById(FRIENDS, fam.partner.id).name + 'が いるよ' };
+    if (heartsOf(state, friendId) < LOVE.confessMin) return { ok: false, message: 'まだ はやいかも。もっと なかよく なろう(なかよし度 ' + LOVE.confessMin + ' から)' };
+    if (stampedToday(state, friendId, 'ask', nowMs)) return { ok: false, message: 'きょうは もう きもちを つたえたよ。また あした' };
+    stamp(state, friendId, 'ask', nowMs);
+    rng = rng || Math.random;
+    if (rng() >= confessChance(state, friendId)) {
+      addHearts(state, friendId, -10);
+      addStat(state, 'mood', -15);
+      famLog(state, nowMs, friend.name + 'に こくはく したけれど、ことわられた');
+      return { ok: true, accepted: false, friend: friend, message: friend.name + '「ごめんね… いまは ともだちで いたいな」' };
+    }
+    fam.partner = { id: friendId, status: 'lover', bond: LOVE.loverBond, since: nowMs, shotgun: false, fight: false };
+    addStat(state, 'mood', 30);
+    famLog(state, nowMs, friend.name + 'に こくはくして、こいびとに なった');
+    return finish(state, { ok: true, accepted: true, friend: friend, message: friend.name + '「うれしい! わたしも すきだよ」 こいびとに なった!' });
+  }
+
+  function buyRing(state) {
+    if (state.family.ring) return { ok: false, message: 'ゆびわは もう もっているよ' };
+    if (state.coins < LOVE.ringPrice) return { ok: false, message: 'コインが あと ' + (LOVE.ringPrice - state.coins) + 'まい たりないにゃ…' };
+    state.coins -= LOVE.ringPrice;
+    state.family.ring = true;
+    return { ok: true, message: 'ゆびわを かった! プロポーズの じゅんびが できたよ' };
+  }
+
+  function marry(state, nowMs, shotgun) {
+    var p = state.family.partner;
+    p.status = 'spouse';
+    p.shotgun = !!shotgun;
+    p.fight = false;
+    p.since = nowMs;
+    p.bond = Math.max(p.bond, LOVE.proposeBond + 5);
+    state.family.marriages += 1;
+    addStat(state, 'mood', 40);
+  }
+
+  // プロポーズ する。ゆびわ が いる。きずなが たりないと ことわられる(ゆびわは のこる)。
+  function propose(state, nowMs) {
+    var fam = state.family;
+    var p = fam.partner;
+    if (!p || p.status !== 'lover') return { ok: false, message: p ? 'もう けっこん しているよ' : 'こいびとが いないよ' };
+    var friend = findById(FRIENDS, p.id);
+    if (!fam.ring) return { ok: false, message: 'ゆびわが いるよ(' + LOVE.ringPrice + 'コイン)' };
+    if (p.fight) return { ok: false, message: 'けんか中だよ。さきに なかなおり しよう' };
+    if (stampedToday(state, p.id, 'propose', nowMs)) return { ok: false, message: 'きょうは もう つたえたよ。また あした' };
+    stamp(state, p.id, 'propose', nowMs);
+    if (p.bond < LOVE.proposeBond) {
+      p.bond = clamp(p.bond - 5, 0, 100);
+      famLog(state, nowMs, friend.name + 'に プロポーズ したけれど、まだ はやかった');
+      return { ok: true, accepted: false, friend: friend, message: friend.name + '「もうすこし いっしょに すごしてから きめたいな」(きずな ' + LOVE.proposeBond + ' から)' };
+    }
+    fam.ring = false;
+    marry(state, nowMs, false);
+    famLog(state, nowMs, friend.name + 'と けっこん した');
+    return finish(state, { ok: true, accepted: true, married: true, friend: friend, message: friend.name + 'と けっこん した! おめでとう!' });
+  }
+
+  // パートナーと わかれる。custody は こどもを だれが そだてるか('me' か 'ex')。
+  function endRelationship(state, nowMs, custody, rng) {
+    var fam = state.family;
+    var p = fam.partner;
+    var friend = findById(FRIENDS, p.id);
+    var wasSpouse = p.status === 'spouse';
+    var gone = [];
+    kidsAtHome(state).forEach(function (k) {
+      var toEx = custody === 'ex' || (custody === 'auto' && (rng || Math.random)() < LOVE.custodyAutoRate);
+      if (toEx && k.stage !== 'adult') {
+        k.home = false;
+        k.with = 'ex';
+        gone.push(k);
+      }
+    });
+    if (wasSpouse) fam.divorces += 1;
+    fam.exes[p.id] = (fam.exes[p.id] || 0) + 1;
+    fam.hearts[p.id] = Math.min(heartsOf(state, p.id), 15);
+    fam.partner = null;
+    fam.pending = null;
+    addStat(state, 'mood', -25);
+    return { friend: friend, wasSpouse: wasSpouse, gone: gone };
+  }
+
+  function breakUp(state, nowMs, custody) {
+    var fam = state.family;
+    if (!fam.partner) return { ok: false, message: 'パートナーが いないよ' };
+    var r = endRelationship(state, nowMs, custody === 'ex' ? 'ex' : 'me');
+    var text = r.friend.name + 'と ' + (r.wasSpouse ? 'りこん した' : 'わかれた');
+    if (r.gone.length) text += '。' + r.gone.map(function (k) { return k.name; }).join('・') + 'は ' + r.friend.name + 'が そだてる';
+    famLog(state, nowMs, text);
+    return finish(state, { ok: true, friend: r.friend, divorced: r.wasSpouse, gone: r.gone, message: text + '…' });
+  }
+
+  function mixCoat(a, b, rng) {
+    var r = rng();
+    if (r < 0.4) return a;
+    if (r < 0.8) return b;
+    var key = [a, b].sort().join('+');
+    return COAT_MIX[key] || (rng() < 0.5 ? a : b);
+  }
+
+  // こねこが うまれる。count ひき。毛の色は おやから うけつぐ。
+  function addKids(state, count, partnerId, nowMs, rng) {
+    var fam = state.family;
+    var friend = findById(FRIENDS, partnerId);
+    var born = [];
+    for (var i = 0; i < count; i++) {
+      var used = fam.kids.map(function (k) { return k.name; });
+      var free = KID_NAMES.filter(function (n) { return used.indexOf(n) < 0; });
+      var name = free.length ? free[Math.floor(rng() * free.length) % free.length] : 'こねこ' + (fam.kidSeq + 1);
+      fam.kidSeq += 1;
+      var kid = { id: fam.kidSeq, name: name, coat: mixCoat(state.coat, friend ? friend.coat : state.coat, rng), parent: partnerId, born: nowMs, days: 0, stage: 'kitten', nature: null, home: true, with: 'me' };
+      fam.kids.push(kid);
+      born.push(kid);
+    }
+    return born;
+  }
+
+  function babyCount(rng) {
+    var r = rng();
+    return r < 0.5 ? 1 : r < 0.85 ? 2 : 3;
+  }
+
+  /*
+   * こいびとの あいだに こねこを さずかった あと、どうするかを きめる。
+   *   marry   … けっこん する(できちゃった婚)
+   *   together… けっこんは せず、こいびとの まま いっしょに そだてる
+   *   alone   … わかれて、ひとりで そだてる
+   */
+  function resolveBaby(state, choice, nowMs, rng) {
+    var fam = state.family;
+    if (!fam.pending || !fam.partner) return { ok: false, message: 'いまは きめることが ないよ' };
+    rng = rng || Math.random;
+    var friend = findById(FRIENDS, fam.partner.id);
+    var count = fam.pending.count;
+    var kids;
+    var message;
+    if (choice === 'marry') {
+      marry(state, nowMs, true);
+      kids = addKids(state, count, friend.id, nowMs, rng);
+      message = friend.name + 'と けっこん した! こねこも うまれて、にぎやかな かぞくに なった';
+      famLog(state, nowMs, 'こねこを さずかって、' + friend.name + 'と けっこん した');
+    } else if (choice === 'together') {
+      kids = addKids(state, count, friend.id, nowMs, rng);
+      fam.partner.bond = clamp(fam.partner.bond + 5, 0, 100);
+      message = 'けっこんは せずに、' + friend.name + 'と いっしょに そだてる ことに した';
+      famLog(state, nowMs, 'こねこが うまれた。' + friend.name + 'とは こいびとの まま そだてる');
+    } else if (choice === 'alone') {
+      kids = addKids(state, count, friend.id, nowMs, rng);
+      endRelationship(state, nowMs, 'me');
+      message = friend.name + 'とは わかれて、ひとりで そだてる ことに した';
+      famLog(state, nowMs, 'こねこが うまれた。' + friend.name + 'とは わかれて ひとりで そだてる');
+    } else {
+      return { ok: false, message: 'えらびかたが わからないよ' };
+    }
+    fam.pending = null;
+    return finish(state, { ok: true, choice: choice, friend: friend, kids: kids, married: choice === 'marry', message: message });
+  }
+
+  function renameKid(state, kidId, name) {
+    var kid = findById(state.family.kids, kidId);
+    if (!kid) return { ok: false, message: 'その こは いないよ' };
+    kid.name = cleanName(name);
+    return { ok: true, kid: kid, message: kid.name + ' に なったよ' };
+  }
+
+  /*
+   * 日付が かわったぶんだけ、かぞくの 出来事を すすめる。
+   * (なかよし度が へる・きずなが へる・けんか・わかれ・こねこが うまれる・こどもが そだつ)
+   * おきた 出来事の 一覧を 返す。
+   */
+  function familyDays(state, nowMs, rng) {
+    var fam = state.family;
+    var today = dayIndex(nowMs);
+    var days = clamp(today - fam.dayIdx, 0, LOVE.daysMax);
+    fam.dayIdx = today;
+    var events = [];
+    if (days <= 0) return events;
+    rng = rng || Math.random;
+    function ev(icon, text, extra) {
+      var e = { type: 'family', icon: icon, message: icon + ' ' + text };
+      if (extra) Object.keys(extra).forEach(function (k) { e[k] = extra[k]; });
+      events.push(e);
+      famLog(state, nowMs, text);
+    }
+    for (var d = 0; d < days; d++) {
+      fam.homeCare = 0;
+      // しばらく あっていない ねこ とは、すこしずつ きょりが できる
+      FRIENDS.forEach(function (f) {
+        var h = fam.hearts[f.id] || 0;
+        if (h > LOVE.decayFrom && !(fam.partner && fam.partner.id === f.id)) fam.hearts[f.id] = Math.max(LOVE.decayFrom, h - LOVE.decayHearts);
+      });
+
+      // こどもが そだつ(きょう うまれる こ を 数えないよう、うまれる 出来事より 先に すすめる)
+      fam.kids.forEach(function (k) {
+        if (!k.home) return;
+        k.days += 1;
+        if (k.stage === 'kitten' && k.days >= LOVE.kidYoungDays) {
+          k.stage = 'young';
+          k.nature = findBy(PERSONALITIES, 'axis', topAxis(state.growth.life, state.growth.life)).id; // そだての おやに にる
+          ev('🌱', k.name + 'が わかねこに そだった');
+        } else if (k.stage === 'young' && k.days >= LOVE.kidAdultDays) {
+          k.stage = 'adult';
+          ev('🌱', k.name + 'が おとなに なった');
+        } else if (k.stage === 'adult' && k.days >= LOVE.kidLeaveDays) {
+          k.home = false;
+          k.with = 'out';
+          state.coins += LOVE.kidLeaveCoins;
+          ev('🎒', k.name + 'が ひとりだち した。おれいに コイン +' + LOVE.kidLeaveCoins);
+        }
+      });
+
+      var p = fam.partner;
+      if (p) {
+        var friend = findById(FRIENDS, p.id);
+        p.bond = clamp(p.bond - (p.status === 'spouse' ? LOVE.bondDaySpouse : LOVE.bondDayLover) - (p.fight ? LOVE.bondDayFight : 0), 0, 100);
+        if (!p.fight && p.bond > 0 && rng() < (p.bond < 40 ? LOVE.fightRateLow : LOVE.fightRate)) {
+          p.fight = true;
+          p.bond = clamp(p.bond - LOVE.fightLoss, 0, 100);
+          ev('💢', friend.name + 'と けんかして しまった(おくりもので なかなおり できるよ)');
+        }
+        if (p.bond <= 0) {
+          var r = endRelationship(state, nowMs, 'auto', rng);
+          var text = r.wasSpouse ? friend.name + 'と りこんする ことに なった' : friend.name + 'に わかれを つげられた';
+          if (r.gone.length) text += '。' + r.gone.map(function (k) { return k.name; }).join('・') + 'は ' + friend.name + 'に ついていった';
+          ev('💔', text, { ended: true });
+        } else if (!fam.pending && kidsAtHome(state).length < LOVE.kidsHomeMax) {
+          if (p.status === 'spouse' && p.bond >= LOVE.babyBond && rng() < LOVE.babyRate) {
+            var born = addKids(state, Math.min(babyCount(rng), LOVE.kidsHomeMax - kidsAtHome(state).length), p.id, nowMs, rng);
+            ev('🐱', 'こねこが ' + born.length + 'ひき うまれた(' + born.map(function (k) { return k.name; }).join('・') + ')', { born: born });
+          } else if (p.status === 'lover' && p.bond >= LOVE.surpriseBond && rng() < LOVE.surpriseRate) {
+            fam.pending = { type: 'baby', count: Math.min(babyCount(rng), LOVE.kidsHomeMax - kidsAtHome(state).length) };
+            ev('🐱', friend.name + 'との あいだに こねこを さずかった', { pending: true });
+          }
+        }
+      }
+
+    }
+    var bonus = checkAchievements(state);
+    bonus.forEach(function (b) {
+      events.push(b);
+    });
+    return events;
+  }
+
+  // 画面に出すための かぞくの まとめ(state は書き換えない)
+  function familySummary(state, nowMs) {
+    var fam = state.family;
+    var p = fam.partner;
+    var partner = null;
+    if (p) {
+      var pf = findById(FRIENDS, p.id);
+      partner = {
+        id: p.id,
+        name: pf.name,
+        coat: pf.coat,
+        nature: pf.nature,
+        status: p.status,
+        statusName: p.status === 'spouse' ? 'ふうふ' : 'こいびと',
+        bond: Math.round(p.bond),
+        fight: p.fight,
+        shotgun: p.shotgun,
+        days: Math.max(0, dayIndex(nowMs) - dayIndex(p.since)),
+        canPropose: p.status === 'lover' && fam.ring && !p.fight
+      };
+    }
+    return {
+      adult: state.stage === 'adult',
+      partner: partner,
+      ring: fam.ring,
+      pending: fam.pending,
+      marriages: fam.marriages,
+      divorces: fam.divorces,
+      kids: fam.kids.map(function (k) {
+        return { id: k.id, name: k.name, coat: k.coat, stage: k.stage, nature: k.nature, home: k.home, with: k.with, days: k.days };
+      }),
+      friends: FRIENDS.filter(function (f) {
+        return !!state.friends[f.id];
+      }).map(function (f) {
+        return {
+          id: f.id,
+          name: f.name,
+          coat: f.coat,
+          nature: f.nature,
+          hearts: heartsOf(state, f.id),
+          compat: compatOf(state, f),
+          likes: f.likes,
+          ex: fam.exes[f.id] || 0,
+          isPartner: !!p && p.id === f.id,
+          confessChance: confessChance(state, f.id)
+        };
+      }).sort(function (a, b) {
+        return b.hearts - a.hearts;
+      }),
+      log: fam.log.slice()
+    };
+  }
+
   /* ---------- びようしつ(毛の色・目の色を かえる) ---------- */
 
   // 毛の色を かえる。はじめての色はコインで そめる。いちど そめた色には、いつでも ただで もどせる。
@@ -2749,6 +3443,7 @@ button:focus-visible {
       if (salon.eyes && salon.eyes[eye.id] === true) s.salon.eyes[eye.id] = true;
     });
     if (findById(EYES, salon.eye) && s.salon.eyes[salon.eye]) s.salon.eye = salon.eye;
+    s.family = sanitizeFamily(raw.family, nowMs);
     s.walk = null; // さんぽの途中経過は保存しない(再開時は家から)
     return s;
   }
@@ -2816,6 +3511,74 @@ button:focus-visible {
     if (d.missions.length !== MISSION_COUNT) d.missions = d.day ? pickMissions(d.day) : [];
     d.allDone = raw.allDone === true && d.missions.length > 0 && d.missions.every(function (m) { return m.done; });
     return d;
+  }
+
+  // かぞくの記録がない古いセーブは、だれとも つきあっていない 状態から はじめる
+  function sanitizeFamily(raw, nowMs) {
+    var fam = newFamily(nowMs);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fam;
+    var hearts = raw.hearts && typeof raw.hearts === 'object' ? raw.hearts : {};
+    var stamps = raw.stamps && typeof raw.stamps === 'object' ? raw.stamps : {};
+    var exes = raw.exes && typeof raw.exes === 'object' ? raw.exes : {};
+    FRIENDS.forEach(function (f) {
+      if (isNum(hearts[f.id]) && hearts[f.id] > 0) fam.hearts[f.id] = clamp(Math.round(hearts[f.id]), 0, LOVE.heartsMax);
+      if (isNum(exes[f.id]) && exes[f.id] > 0) fam.exes[f.id] = Math.floor(exes[f.id]);
+      var st = stamps[f.id];
+      if (st && typeof st === 'object') {
+        fam.stamps[f.id] = {};
+        ['met', 'gift', 'date', 'ask', 'propose'].forEach(function (k) {
+          if (typeof st[k] === 'string') fam.stamps[f.id][k] = st[k];
+        });
+      }
+    });
+    var p = raw.partner;
+    if (p && typeof p === 'object' && findById(FRIENDS, p.id) && (p.status === 'lover' || p.status === 'spouse')) {
+      fam.partner = {
+        id: p.id,
+        status: p.status,
+        bond: isNum(p.bond) ? clamp(p.bond, 0, 100) : LOVE.loverBond,
+        since: isNum(p.since) ? Math.min(p.since, nowMs) : nowMs,
+        shotgun: p.shotgun === true,
+        fight: p.fight === true
+      };
+    }
+    fam.ring = raw.ring === true;
+    if (fam.partner && fam.partner.status === 'lover' && raw.pending && typeof raw.pending === 'object' && isNum(raw.pending.count)) {
+      fam.pending = { type: 'baby', count: clamp(Math.floor(raw.pending.count), 1, 3) };
+    }
+    if (Array.isArray(raw.kids)) {
+      raw.kids.slice(0, 60).forEach(function (k) {
+        if (!k || typeof k !== 'object' || !isNum(k.id) || !findById(COATS, k.coat)) return;
+        if (findById(fam.kids, k.id)) return;
+        var stage = k.stage === 'young' || k.stage === 'adult' ? k.stage : 'kitten';
+        var where = k.with === 'ex' || k.with === 'out' ? k.with : 'me';
+        fam.kids.push({
+          id: Math.floor(k.id),
+          name: cleanName(k.name),
+          coat: k.coat,
+          parent: findById(FRIENDS, k.parent) ? k.parent : null,
+          born: isNum(k.born) ? k.born : nowMs,
+          days: isNum(k.days) ? clamp(Math.floor(k.days), 0, 100000) : 0,
+          stage: stage,
+          nature: findById(PERSONALITIES, k.nature) ? k.nature : null,
+          home: where === 'me' && k.home !== false,
+          with: where
+        });
+      });
+    }
+    fam.kidSeq = fam.kids.reduce(function (m, k) { return Math.max(m, k.id); }, isNum(raw.kidSeq) ? Math.floor(raw.kidSeq) : 0);
+    fam.marriages = isNum(raw.marriages) ? Math.max(0, Math.floor(raw.marriages)) : 0;
+    fam.divorces = isNum(raw.divorces) ? Math.max(0, Math.floor(raw.divorces)) : 0;
+    fam.homeCare = isNum(raw.homeCare) ? clamp(Math.floor(raw.homeCare), 0, LOVE.bondHomeCareMax) : 0;
+    if (Array.isArray(raw.log)) {
+      fam.log = raw.log.filter(function (e) { return e && typeof e === 'object' && isNum(e.at) && typeof e.text === 'string'; }).slice(0, LOVE.logMax).map(function (e) {
+        return { at: e.at, text: e.text.slice(0, 120) };
+      });
+    }
+    // 日付の記録が読めないときは きょう からにする(まとめて 何日ぶんも すすめない)
+    var today = dayIndex(nowMs);
+    fam.dayIdx = isNum(raw.dayIdx) ? clamp(Math.floor(raw.dayIdx), today - LOVE.daysMax, today) : today;
+    return fam;
   }
 
   function sanitizeOutfit(raw) {
@@ -2938,6 +3701,21 @@ button:focus-visible {
     OUTFIT_SLOTS: OUTFIT_SLOTS,
     EYES: EYES,
     EYE_PRICE: EYE_PRICE,
+    LOVE: LOVE,
+    COMPAT_VALUE: COMPAT_VALUE,
+    heartsOf: heartsOf,
+    compatOf: compatOf,
+    giveGift: giveGift,
+    goDate: goDate,
+    confessChance: confessChance,
+    confess: confess,
+    buyRing: buyRing,
+    propose: propose,
+    breakUp: breakUp,
+    resolveBaby: resolveBaby,
+    renameKid: renameKid,
+    familySummary: familySummary,
+    dayIndex: dayIndex,
     changeCoat: changeCoat,
     changeEye: changeEye,
     ACHIEVEMENTS: ACHIEVEMENTS,
@@ -4877,6 +5655,29 @@ button:focus-visible {
       var base = { coat: st.coat, stage: st.stage, t: t, outfit: st.outfit, growth: L.lookOf(st), eye: st.salon.eye };
       var catX = 196;
       var catY = FLOOR_Y + 86;
+      /*
+       * かぞく(けっこん あいて と、おうちに いる こども)。
+       * 重ならないよう、それぞれの いばしょ を きめてある: ねこタワーの上・まどの下・ベッドの上・手前。
+       * 奥にいる ねこ は ここで、手前の こ は 主人公の あとで 描く。
+       */
+      var fam = st.family;
+      var homeKids = fam.kids.filter(function (k) {
+        return k.home;
+      });
+      function drawKid(kid, x, y, pose, sc) {
+        drawCat(ctx, x, y, { coat: kid.coat, stage: kid.stage, pose: pose, t: t, seed: kid.id + 2, scale: sc, face: 'happy', growth: { personality: kid.nature, group: null } });
+      }
+      // 1ひきめ: ねこタワーの 下の台の上
+      if (homeKids[0]) drawKid(homeKids[0], 334, FLOOR_Y - 70, 'sit', 0.6);
+      // 3びきめ: まどの下(左の奥)
+      if (homeKids[2]) drawKid(homeKids[2], 38, FLOOR_Y + 50, 'sit', 0.62);
+      var spouse = fam.partner && fam.partner.status === 'spouse' ? L.findById(L.FRIENDS, fam.partner.id) : null;
+      if (spouse) {
+        drawCat(ctx, 104, FLOOR_Y + 62, { coat: spouse.coat, stage: 'adult', pose: 'sit', t: t, seed: 7, scale: 0.86, face: fam.partner.fight ? 'sad' : 'happy', growth: { personality: spouse.nature, group: null } });
+        if (fam.partner.fight) text(ctx, '💢', 132, FLOOR_Y - 22, 16, '#d6455a');
+      }
+      // 2ひきめ: ベッドの上で おひるね(主人公が ねている ときは 下の「手前」で描く)
+      if (homeKids[1] && !st.sleeping) drawKid(homeKids[1], bedX + 4, bedY - 8, 'sleep', 0.6);
       if (st.sleeping) {
         base.pose = 'sleep';
         base.shadow = false;
@@ -4954,6 +5755,9 @@ button:focus-visible {
           drawBall(ctx, 262, FLOOR_Y + 62, 8, 0.6);
         }
       }
+      // 手前に いる こども(主人公より 前に いるので、あとから 描く)
+      if (homeKids[1] && st.sleeping) drawKid(homeKids[1], 232, FLOOR_Y + 112, 'sleep', 0.6);
+      if (homeKids[3]) drawKid(homeKids[3], 244, FLOOR_Y + 116, 'sit', 0.66);
     } else {
       drawBedFront(ctx, bedX, bedY);
     }
@@ -5943,7 +6747,9 @@ button:focus-visible {
         else if (p.kind === 'treasure' && !p.taken) drawTreasure(ctx, p.x, CAT_Y - 16, t, i);
         else if (p.kind === 'friend') {
           var fr = L.findById(L.FRIENDS, p.id);
-          drawCat(ctx, p.x, CAT_Y - 12, { coat: fr.coat, stage: 'adult', scale: 0.8, pose: 'sit', t: t, seed: i + 1, face: p.taken ? 'happy' : 'normal' });
+          drawCat(ctx, p.x, CAT_Y - 12, { coat: fr.coat, stage: 'adult', scale: 0.8, pose: 'sit', t: t, seed: i + 1, face: p.taken ? 'happy' : 'normal', growth: { personality: fr.nature, group: null } });
+          // こいびと の 上には ハート
+          if (st.family.partner && st.family.partner.id === p.id) drawHeart(ctx, p.x, CAT_Y - 92 + Math.sin(t * 3) * 2, 0.8, 0.95);
           if (p.taken) {
             drawHeart(ctx, p.x + 22, CAT_Y - 96 + Math.sin(t * 3) * 2, 0.8, 0.95);
           }
@@ -6297,13 +7103,16 @@ button:focus-visible {
     $('sleepIcon').textContent = state.sleeping ? '☀️' : '🌙';
     $('feeling').textContent = view.mode === 'walk' ? walkHint() : state.name + 'は ' + L.FACE_LINES[L.moodFace(state)];
     var sm = L.stepSummary(state, Date.now());
-    $('stepsToday').textContent = 'きょう ' + L.formatNum(sm.count) + ' ほ';
+    $('stepsToday').textContent = L.formatNum(sm.count) + 'ほ';
     $('stepsBar').style.width = Math.round(sm.unitProgress * 100) + '%';
     var dm = L.dailySummary(state);
-    $('dailyCount').textContent = 'おねがい ' + dm.done + '/' + dm.total;
+    $('dailyCount').textContent = dm.done + '/' + dm.total;
     var pips = $('dailyPips');
     pips.classList.toggle('all', dm.allDone);
     for (var i = 0; i < pips.children.length; i++) pips.children[i].classList.toggle('on', i < dm.done);
+    var partner = state.family.partner;
+    $('familyText').textContent = partner ? (partner.status === 'spouse' ? 'ふうふ' : 'こいびと') : state.family.kids.some(function (k) { return k.home; }) ? 'おやこ' : 'ひとり';
+    $('familyBar').style.width = partner ? Math.round(partner.bond) + '%' : '0%';
   }
 
   function walkHint() {
@@ -6561,6 +7370,7 @@ button:focus-visible {
     save();
     showBonus(r.bonus);
     queueGrowth(r.branches);
+    if (r.ok && r.type === 'friend') openFriend(r.friend.id, r.message);
   }
 
   function carryHome() {
@@ -6748,7 +7558,7 @@ button:focus-visible {
   }
 
   // その日の最初や、長い留守のあとに開いたときの あいさつ
-  function openWelcome(login, gift) {
+  function openWelcome(login, gift, family) {
     var body = el('div');
     var rows = el('ul', { class: 'result' });
     if (login) rows.appendChild(el('li', null, [el('span', { text: '🎁 れんぞく ' + login.streak + 'にちめ' }), el('span', { text: 'コイン +' + login.coins })]));
@@ -6758,12 +7568,22 @@ button:focus-visible {
       rows.appendChild(el('li', null, [el('span', { text: '🐾 おるすばんの おみやげ' }), el('span', { text: got })]));
     }
     body.appendChild(rows);
+    if (family && family.length) {
+      body.appendChild(el('h3', { text: 'かぞくの できごと' }));
+      var fl = el('ul', { class: 'famlog' });
+      family.forEach(function (e) {
+        fl.appendChild(el('li', { text: e.message }));
+      });
+      body.appendChild(fl);
+    }
     body.appendChild(el('h3', { text: 'きょうの おねがい' }));
     body.appendChild(missionList());
     body.appendChild(el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet }));
     openSheet('おかえり!', body, {
       onClose: function () {
         say(state.name + 'は ' + L.FACE_LINES[L.moodFace(state)]);
+        // こねこを さずかっていたら、つづけて どうするかを きめる
+        if (state.family.pending) window.setTimeout(openBabyChoice, 400);
       }
     });
     if (gift) showBonus(gift.bonus);
@@ -6779,20 +7599,370 @@ button:focus-visible {
       if (r.events[i].type === 'wokeUp') say('ぱちっ。げんき いっぱいで おきたよ!');
       if (r.events[i].type === 'login') login = r.events[i];
     }
+    var family = r.events.filter(function (e) {
+      return e.type === 'family';
+    });
+    showBonus(
+      r.events.filter(function (e) {
+        return e.type === 'achievement';
+      })
+    );
     var gift = L.awayGift(state, r.awayMin);
-    if (!login && !gift) return false;
+    if (!login && !gift && !family.length) return false;
     refreshHud();
     save();
     if (view.mode === 'home' && !sheet.open) {
-      openWelcome(login, gift);
+      openWelcome(login, gift, family);
     } else {
       if (login) toast(login.message);
       if (gift) {
         toast('🐾 おるすばんの おみやげ! コイン +' + gift.coins + (gift.treasure ? ' ' + gift.treasure.icon : ''));
         showBonus(gift.bonus);
       }
+      family.forEach(function (e) {
+        toast(e.message);
+      });
     }
     return true;
+  }
+
+  /* ---------- かぞく(恋愛・結婚・子ども) ---------- */
+
+  var STAGE_NAMES = { kitten: 'こねこ', young: 'わかねこ', adult: 'おとな' };
+  var COMPAT_TEXT = { good: 'あいしょう ◎ とても よい', same: 'あいしょう ○ にたものどうし', normal: 'あいしょう ふつう', bad: 'あいしょう △ すこし むずかしい' };
+  var FOOD_ICON = { fish: '🐟', snack: '🍡' };
+
+  // 街のねこ や こども の絵(すがたは、せいかく に合わせる)
+  function otherCatCanvas(coat, stage, nature, size) {
+    var c = el('canvas', { width: String(size * 2), height: String(size * 2) });
+    var cx = c.getContext('2d');
+    cx.setTransform(2, 0, 0, 2, 0, 0);
+    D.drawCatIcon(cx, size, size, coat, stage, 0.4, null, { personality: nature || null, group: null }, null);
+    return c;
+  }
+
+  function meterBar(value) {
+    var bar = el('i');
+    bar.style.width = Math.max(0, Math.min(100, Math.round(value))) + '%';
+    return el('div', { class: 'meter' }, [bar]);
+  }
+
+  function chanceText(p) {
+    return p >= 0.8 ? 'うまくいきそう' : p >= 0.55 ? 'たぶん だいじょうぶ' : 'どきどき…(ことわられる かも)';
+  }
+
+  function pairBox(friend) {
+    return el('div', { class: 'pair' }, [myCatCanvas(110), el('span', { class: 'heart', text: '💞' }), otherCatCanvas(friend.coat, 'adult', friend.nature, 110)]);
+  }
+
+  // けっこん の おいわい
+  function openWedding(friend, message) {
+    var body = el('div');
+    body.appendChild(pairBox(friend));
+    body.appendChild(el('p', { class: 'pair-text', text: '🎉 けっこん おめでとう!' }));
+    body.appendChild(el('p', { class: 'note', text: message.replace(/[!。]+$/, '') + '。' + friend.name + 'は きょうから おうちで いっしょに くらすよ。おうちで おせわを すると、ふうふの きずなが ふかまるよ。' }));
+    body.appendChild(el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet }));
+    view.nextAnim = { type: 'grow', dur: 2.6 };
+    openSheet('💒 けっこん', body);
+  }
+
+  // こいびとの あいだに こねこを さずかった。どうするかを きめる(きめるまで 閉じられない)
+  function openBabyChoice() {
+    if (!state || !state.family.pending || !state.family.partner) return;
+    if (sheet.open) {
+      window.setTimeout(openBabyChoice, 600);
+      return;
+    }
+    var friend = L.findById(L.FRIENDS, state.family.partner.id);
+    var body = el('div');
+    body.appendChild(pairBox(friend));
+    body.appendChild(el('p', { class: 'pair-text' }, [friend.name + 'との あいだに こねこを さずかったよ', el('small', { text: 'これから どうするかを きめてね。どれを えらんでも、こねこは げんきに うまれるよ。' })]));
+    var box = el('div', { class: 'choices' });
+    [
+      ['marry', '💒', 'けっこん する', 'ふうふに なって、いっしょに そだてる'],
+      ['together', '🏠', 'けっこんは しないで そだてる', 'こいびとの まま、いっしょに そだてる'],
+      ['alone', '🎒', 'わかれて ひとりで そだてる', friend.name + 'とは わかれて、じぶんで そだてる']
+    ].forEach(function (c) {
+      var btn = el('button', { class: 'row-btn', type: 'button' }, [el('span', { class: 'row-icon', text: c[1] }), el('span', { class: 'row-main' }, [el('b', { text: c[2] }), el('small', { text: c[3] })])]);
+      btn.addEventListener('click', function () {
+        var r = L.resolveBaby(state, c[0], Date.now());
+        sheet.onClose = null;
+        closeSheet();
+        refreshHud();
+        save();
+        showBonus(r.bonus);
+        if (r.married) openWedding(r.friend, r.message);
+        else say(r.message, 4600);
+      });
+      box.appendChild(btn);
+    });
+    body.appendChild(box);
+    openSheet('🐱 こねこを さずかった', body, { closable: false });
+  }
+
+  // 街で あった ねこ との やりとり
+  function openFriend(friendId, message) {
+    if (!state) return;
+    var friend = L.findById(L.FRIENDS, friendId);
+    var now = Date.now();
+    var sum = L.familySummary(state, now);
+    var me = null;
+    sum.friends.forEach(function (f) {
+      if (f.id === friendId) me = f;
+    });
+    if (!friend || !me) return;
+    var partner = sum.partner && sum.partner.id === friendId ? sum.partner : null;
+    var body = el('div');
+    function again(r) {
+      refreshHud();
+      save();
+      showBonus(r.bonus);
+      if (r.married) {
+        sheet.onClose = null;
+        closeSheet();
+        openWedding(friend, r.message);
+        return;
+      }
+      openFriend(friendId, r.message);
+    }
+    body.appendChild(
+      el('div', { class: 'fit-top' }, [
+        otherCatCanvas(friend.coat, 'adult', friend.nature, 104),
+        el('p', null, [message || friend.note, el('br'), el('small', { text: partner ? partner.statusName + (partner.fight ? '(けんか中)' : '') : COMPAT_TEXT[me.compat] })])
+      ])
+    );
+    body.appendChild(el('div', { class: 'bond' }, [el('span', { text: '💗 なかよし度' }), meterBar(me.hearts), el('span', { text: String(me.hearts) })]));
+    if (partner) body.appendChild(el('div', { class: 'bond' }, [el('span', { text: '💞 きずな' }), meterBar(partner.bond), el('span', { text: String(partner.bond) })]));
+
+    var box = el('div', { class: 'choices' });
+    function choice(icon, title, sub, enabled, run) {
+      var btn = el('button', { class: 'row-btn', type: 'button' }, [el('span', { class: 'row-icon', text: icon }), el('span', { class: 'row-main' }, [el('b', { text: title }), el('small', { text: sub })])]);
+      btn.disabled = !enabled;
+      btn.addEventListener('click', run);
+      box.appendChild(btn);
+    }
+    ['fish', 'snack'].forEach(function (id) {
+      var food = L.FOODS[id];
+      var have = state.inventory[id] || 0;
+      choice(FOOD_ICON[id], food.name + 'を あげる', have > 0 ? 'もっている かず: ' + have + (me.hearts >= 20 && friend.likes === id ? '(すきな ものみたい)' : '') : 'もっていない(まちの おみせで かえるよ)', have > 0, function () {
+        again(L.giveGift(state, friendId, id, Date.now()));
+      });
+    });
+    if (sum.adult) {
+      choice('🌸', 'デートに さそう', me.hearts >= L.LOVE.dateMin ? nearestPlace(state.walk ? state.walk.x : 0) + 'で いっしょに すごす' : 'なかよし度 ' + L.LOVE.dateMin + ' から さそえるよ', me.hearts >= L.LOVE.dateMin, function () {
+        again(L.goDate(state, friendId, Date.now(), nearestPlace(state.walk ? state.walk.x : 0)));
+      });
+      if (!sum.partner) {
+        choice('💌', 'こくはく する', me.hearts >= L.LOVE.confessMin ? chanceText(me.confessChance) : 'なかよし度 ' + L.LOVE.confessMin + ' から つたえられるよ', me.hearts >= L.LOVE.confessMin, function () {
+          var r = L.confess(state, friendId, Date.now());
+          if (r.ok && r.accepted) addHearts(5, 196, 200);
+          again(r);
+        });
+      } else if (partner && partner.status === 'lover') {
+        choice('💍', 'プロポーズ する', sum.ring ? (partner.bond >= L.LOVE.proposeBond ? 'きっと うまくいくよ' : 'きずな ' + L.LOVE.proposeBond + ' から うまくいくよ') : 'ゆびわが いるよ(かぞくの がめんで かえる)', sum.ring && !partner.fight, function () {
+          again(L.propose(state, Date.now()));
+        });
+      }
+    } else {
+      body.appendChild(el('p', { class: 'note', text: 'おとなに なると、デートに さそったり、きもちを つたえたり できるように なるよ。' }));
+    }
+    body.appendChild(box);
+    body.appendChild(el('button', { class: 'primary', type: 'button', text: 'またね', onclick: closeSheet }));
+    var keep = sheet.open ? $('sheetBody').scrollTop : 0;
+    openSheet(friend.name, body);
+    $('sheetBody').scrollTop = keep;
+  }
+
+  function openFamily(message) {
+    if (!state) return;
+    var now = Date.now();
+    var sum = L.familySummary(state, now);
+    var body = el('div');
+    function again(r) {
+      refreshHud();
+      save();
+      showBonus(r.bonus);
+      if (r.married) {
+        sheet.onClose = null;
+        closeSheet();
+        openWedding(r.friend, r.message);
+        return;
+      }
+      openFamily(r.message);
+    }
+    if (message) body.appendChild(el('p', { class: 'note', text: message }));
+
+    // パートナー
+    if (sum.partner) {
+      var p = sum.partner;
+      var friend = L.findById(L.FRIENDS, p.id);
+      body.appendChild(pairBox(friend));
+      body.appendChild(
+        el('p', { class: 'pair-text' }, [
+          p.name + 'と ' + p.statusName + (p.fight ? '(けんか中)' : ''),
+          el('small', { text: (p.status === 'spouse' ? 'けっこん' : 'つきあい はじめて') + 'から ' + p.days + 'にち' + (p.shotgun ? '・こねこを さずかって けっこん' : '') })
+        ])
+      );
+      body.appendChild(el('div', { class: 'bond' }, [el('span', { text: '💞 きずな' }), meterBar(p.bond), el('span', { text: String(p.bond) })]));
+      body.appendChild(
+        el('p', {
+          class: 'note',
+          text: p.fight
+            ? 'けんか中だよ。まちで あって おくりものを すると、なかなおり できるよ。ほうっておくと きずなが どんどん へるよ。'
+            : p.status === 'spouse'
+              ? 'おうちで おせわを すると きずなが ふえるよ(1にち 5 まで)。きずなは まいにち すこしずつ へり、0 に なると りこんに なるよ。'
+              : 'まちで あって、あいさつ・おくりもの・デートを すると きずなが ふえるよ。きずなは まいにち すこしずつ へり、0 に なると わかれる ことに なるよ。'
+        })
+      );
+      var acts = el('div', { class: 'btn-line' });
+      if (p.status === 'lover') {
+        if (!sum.ring) {
+          var ringBtn = el('button', {
+            class: 'ghost buy',
+            type: 'button',
+            text: '💍 ゆびわを かう(' + L.LOVE.ringPrice + 'コイン)',
+            onclick: function () {
+              again(L.buyRing(state));
+            }
+          });
+          ringBtn.disabled = state.coins < L.LOVE.ringPrice;
+          acts.appendChild(ringBtn);
+        } else {
+          var proposeBtn = el('button', {
+            class: 'ghost buy',
+            type: 'button',
+            text: '💍 プロポーズ する',
+            onclick: function () {
+              again(L.propose(state, Date.now()));
+            }
+          });
+          proposeBtn.disabled = p.fight;
+          acts.appendChild(proposeBtn);
+        }
+      }
+      var endBox = el('div');
+      acts.appendChild(
+        el('button', {
+          class: 'ghost danger',
+          type: 'button',
+          text: p.status === 'spouse' ? 'りこん する…' : 'わかれる…',
+          onclick: function () {
+            var homeKids = sum.kids.filter(function (k) {
+              return k.home && k.stage !== 'adult';
+            });
+            endBox.textContent = '';
+            endBox.appendChild(el('p', { class: 'note', text: p.name + 'と ' + (p.status === 'spouse' ? 'りこん' : 'おわかれ') + ' します。もとには もどせません(また なかよく なって、やりなおす ことは できます)。' }));
+            var line = el('div', { class: 'btn-line' });
+            function end(custody, label) {
+              line.appendChild(
+                el('button', {
+                  class: 'ghost danger',
+                  type: 'button',
+                  text: label,
+                  onclick: function () {
+                    again(L.breakUp(state, Date.now(), custody));
+                  }
+                })
+              );
+            }
+            if (homeKids.length) {
+              end('me', 'こどもは じぶんが そだてる');
+              end('ex', 'こどもは ' + p.name + 'に まかせる');
+            } else {
+              end('me', p.status === 'spouse' ? 'ほんとうに りこん する' : 'ほんとうに わかれる');
+            }
+            line.appendChild(el('button', { class: 'ghost', type: 'button', text: 'やめる', onclick: function () { openFamily(); } }));
+            endBox.appendChild(line);
+          }
+        })
+      );
+      body.appendChild(acts);
+      body.appendChild(endBox);
+    } else {
+      body.appendChild(el('div', { class: 'pair solo' }, [myCatCanvas(110)]));
+      body.appendChild(
+        el('p', { class: 'pair-text' }, [
+          'いまは ひとり',
+          el('small', {
+            text: sum.adult
+              ? 'まちで ねこに あって なかよく なり、なかよし度が ' + L.LOVE.confessMin + ' を こえたら きもちを つたえられるよ。'
+              : 'おとなに なると、まちの ねこと こいを することが できるよ。それまでは ともだちとして なかよく なろう。'
+          })
+        ])
+      );
+    }
+
+    // こども
+    if (sum.kids.length) {
+      body.appendChild(el('h3', { text: 'こども(' + sum.kids.length + ')' }));
+      var kl = el('div', { class: 'rows' });
+      sum.kids.forEach(function (k) {
+        var where = k.home ? STAGE_NAMES[k.stage] + '・うまれて ' + k.days + 'にち' : k.with === 'out' ? 'ひとりだち して げんきに くらしている' : 'あいての もとで くらしている';
+        var row = el('div', { class: 'person' }, [otherCatCanvas(k.coat, k.home ? k.stage : 'adult', k.nature, 52), el('b', null, [k.name, el('small', { text: where })])]);
+        if (k.home) {
+          row.appendChild(
+            el('button', {
+              class: 'ghost',
+              type: 'button',
+              text: 'なまえ',
+              onclick: function () {
+                var input = el('input', { type: 'text', maxlength: String(L.NAME_MAX), value: k.name, 'aria-label': 'こどもの なまえ' });
+                var line = el('div', { class: 'field' }, [
+                  input,
+                  el('button', {
+                    class: 'ghost',
+                    type: 'button',
+                    text: 'きめる',
+                    onclick: function () {
+                      again(L.renameKid(state, k.id, input.value));
+                    }
+                  })
+                ]);
+                row.parentNode.insertBefore(line, row.nextSibling);
+                input.focus();
+              }
+            })
+          );
+        }
+        kl.appendChild(row);
+      });
+      body.appendChild(kl);
+    }
+
+    // なかよしの ねこ
+    body.appendChild(el('h3', { text: 'まちの ねこ(' + sum.friends.length + ' / ' + L.FRIENDS.length + ')' }));
+    if (!sum.friends.length) {
+      body.appendChild(el('p', { text: 'まだ だれにも あっていないよ。おさんぽで まちの ねこに はなしかけてみよう。' }));
+    } else {
+      var fl = el('div', { class: 'rows' });
+      sum.friends.forEach(function (f) {
+        var state2 = f.isPartner ? sum.partner.statusName : f.ex ? 'むかしの パートナー' : f.hearts >= L.LOVE.confessMin && sum.adult && !sum.partner ? 'きもちを つたえられる' : f.hearts >= L.LOVE.dateMin ? 'なかよし' : 'ともだち';
+        fl.appendChild(
+          el('div', { class: 'person' + (f.isPartner ? ' on' : '') }, [
+            otherCatCanvas(f.coat, 'adult', f.nature, 52),
+            el('b', null, [f.name + '(' + state2 + ')', el('small', { text: COMPAT_TEXT[f.compat] + (f.hearts >= 20 ? '・すきなもの ' + FOOD_ICON[f.likes] : '') })]),
+            el('span', { class: 'num', text: '💗 ' + f.hearts }),
+            meterBar(f.hearts)
+          ])
+        );
+      });
+      body.appendChild(fl);
+    }
+
+    // できごと
+    if (sum.log.length) {
+      body.appendChild(el('h3', { text: 'これまでの できごと' }));
+      var ll = el('ul', { class: 'famlog' });
+      sum.log.slice(0, 12).forEach(function (e) {
+        var d = new Date(e.at);
+        ll.appendChild(el('li', null, [el('time', { text: d.getMonth() + 1 + '/' + d.getDate() }), e.text]));
+      });
+      body.appendChild(ll);
+    }
+    if (sum.marriages || sum.divorces) body.appendChild(el('p', { text: 'けっこん ' + sum.marriages + 'かい / りこん ' + sum.divorces + 'かい' }));
+    var keep = sheet.open ? $('sheetBody').scrollTop : 0;
+    openSheet('かぞく', body);
+    $('sheetBody').scrollTop = message ? 0 : keep;
   }
 
   /* ---------- 成長の分かれ道 ---------- */
@@ -7609,6 +8779,9 @@ button:focus-visible {
     $('btnWalk').addEventListener('click', startWalk);
     $('btnSteps').addEventListener('click', openSteps);
     $('btnDaily').addEventListener('click', openDaily);
+    $('btnFamily').addEventListener('click', function () {
+      openFamily();
+    });
     $('btnOutfit').addEventListener('click', function () {
       openOutfit();
     });
@@ -7722,6 +8895,7 @@ button:focus-visible {
         if (r.elapsedMin >= 60) say('おかえり! ' + state.name + 'が まってたにゃ〜', 3600);
         else say(L.FACE_LINES[L.moodFace(state)]);
       }
+      if (state.family.pending) window.setTimeout(openBabyChoice, 900);
       queueGrowth(L.checkGrowth(state)); // 前から育っている ねこが、もう通っているはずの分かれ道
       showBonus(L.checkAchievements(state)); // 前から遊んでいる ねこが、もう満たしている じっせき
       save();
