@@ -1901,6 +1901,109 @@ button:focus-visible {
   margin-top: 12px;
 }
 
+/* ---------- おでかけ先 ---------- */
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 2px 0 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #eef8ee, #dcf0dd);
+  border: 1px solid #c2e0c4;
+  color: #2f6b3c;
+  font-weight: 700;
+}
+.bank b {
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+.bank small {
+  flex-basis: 100%;
+  font-weight: 400;
+  color: #5c7d63;
+}
+.trip-box {
+  background: linear-gradient(180deg, #eef4fc, #dbe7f7);
+  border-color: #b9cdea;
+}
+.trip-box .contest-theme {
+  color: #2f4e86;
+}
+.trip-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f4e86;
+}
+.trip-meter .meter {
+  flex: 1;
+  height: 9px;
+  border-radius: 5px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #b9cdea inset;
+}
+.trip-meter .meter i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #8fc0f0, #4f86d0);
+}
+.stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.stations .st {
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #8a97ab;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #ccd8ea;
+}
+.stations .st.on {
+  color: #fff;
+  background: linear-gradient(180deg, #6fa2e0, #4f86d0);
+  border-color: #3f6fb4;
+}
+.stations .st.here {
+  box-shadow: 0 0 0 2px #f0a03c;
+}
+
+/* ---------- はらぺこ・おそらの ねこ ---------- */
+.who-more.warn {
+  color: #d9603c;
+}
+.cat-state.warn {
+  color: #c8502e;
+  font-weight: 700;
+}
+.gone-top {
+  background: linear-gradient(135deg, #eef1fb, #e3e8f8 60%, #f6eefb);
+  border-color: #c9d2ee;
+}
+.gone-meter {
+  color: #5a66a8;
+}
+.gone-meter .meter {
+  box-shadow: 0 0 0 1px #c9d2ee inset;
+}
+.gone-meter .meter i {
+  background: linear-gradient(90deg, #ffe58a, #f5b53c);
+}
+.cell.memorial canvas {
+  opacity: 0.75;
+  filter: saturate(0.7);
+}
+
 </style>
 </head>
 <body>
@@ -2159,6 +2262,135 @@ button:focus-visible {
   };
   TOWN.maxX = TOWN.width - 60;
 
+  /* ---------- あしあと と おでかけ先 ---------- */
+
+  /*
+   * あしあと = じっさいに あるいた 歩数の ちょきん(1ほ = 1あしあと)。上限も 期限も なく、はんぱ も のこる。
+   * おでかけ先 へ いくときに つかう。「いつもの まち」は 0。
+   * spots の kind: home=かえる / fun=あそぶ(1かい) / rest=やすむ(1かい) / goal=いちばん おく(1かい、ごほうび) / station=つぎの えき
+   */
+  var STEPS_PER_KM = 1400; // 1km を あるく 歩数の めやす(1ほ 約70cm)
+  // おでかけ先 だけで みつかる たからもの
+  var AREA_TREASURES = [
+    { id: 'seaglass', name: 'シーグラス', icon: '💠', area: 'beach' },
+    { id: 'starfish', name: 'ひとで', icon: '⭐', area: 'beach' },
+    { id: 'sakuragai', name: 'さくらがい', icon: '🌸', area: 'beach' },
+    { id: 'ticket', name: 'ふるい きっぷ', icon: '🎫', area: 'yamanote' },
+    { id: 'ekiben', name: 'えきべんの つつみ', icon: '🍱', area: 'yamanote' }
+  ];
+  var ALL_TREASURES = TREASURES.concat(AREA_TREASURES);
+  var AREAS = [
+    { id: 'town', name: 'いつもの まち', icon: '🏘️', cost: 0, note: 'おみせ・こうえん・じんじゃ が あるよ' },
+    {
+      id: 'beach',
+      name: 'うみべ',
+      icon: '🏖️',
+      cost: 3000,
+      width: 2800,
+      theme: 'beach',
+      note: 'なみうちぎわ で あそんで、とうだい を めざそう',
+      coins: 12,
+      treasures: 4,
+      goalCoins: 20,
+      spots: [
+        { id: 'gate', x: 150, name: 'バスてい', kind: 'home', action: 'おうちに かえる' },
+        { id: 'shore', x: 980, name: 'なみうちぎわ', kind: 'fun', action: 'なみと あそぶ', mood: 18, clean: 12, energy: -6, message: 'なみと おいかけっこ! ぴちゃぴちゃ たのしい!' },
+        { id: 'hut', x: 1840, name: 'うみの いえ', kind: 'rest', action: 'ひとやすみ' },
+        { id: 'light', x: 2640, name: 'とうだい', kind: 'goal', action: 'とうだいに のぼる', message: 'とうだいの てっぺん! うみが どこまでも みえるにゃ' }
+      ]
+    },
+    { id: 'yamanote', name: 'やまのてせん いっしゅう', icon: '🚉', special: true, theme: 'city', note: 'じっさいに あるいた ぶんだけ、えき から えき へ すすむよ' }
+  ];
+  AREAS.forEach(function (a) {
+    if (a.width) {
+      a.minX = 60;
+      a.maxX = a.width - 60;
+    }
+  });
+  /*
+   * 山手線の 30えき(東京 から 神田・上野・池袋・新宿・渋谷・品川 の じゅん)。さいごの 数字は つぎの えき までの km。
+   * 合計は 34.5km。品川〜田端 20.6km・田端〜東京 7.1km・東京〜品川 6.8km の 区間ごとの 合計が 合うことを テストで たしかめている。
+   */
+  var YAMANOTE = [
+    ['tokyo', '東京', 'とうきょう', 1.3],
+    ['kanda', '神田', 'かんだ', 0.7],
+    ['akihabara', '秋葉原', 'あきはばら', 1.0],
+    ['okachimachi', '御徒町', 'おかちまち', 0.6],
+    ['ueno', '上野', 'うえの', 1.1],
+    ['uguisudani', '鶯谷', 'うぐいすだに', 1.1],
+    ['nippori', '日暮里', 'にっぽり', 0.5],
+    ['nishinippori', '西日暮里', 'にしにっぽり', 0.8],
+    ['tabata', '田端', 'たばた', 1.6],
+    ['komagome', '駒込', 'こまごめ', 0.7],
+    ['sugamo', '巣鴨', 'すがも', 1.1],
+    ['otsuka', '大塚', 'おおつか', 1.8],
+    ['ikebukuro', '池袋', 'いけぶくろ', 1.2],
+    ['mejiro', '目白', 'めじろ', 0.9],
+    ['takadanobaba', '高田馬場', 'たかだのばば', 1.4],
+    ['shinokubo', '新大久保', 'しんおおくぼ', 1.3],
+    ['shinjuku', '新宿', 'しんじゅく', 0.7],
+    ['yoyogi', '代々木', 'よよぎ', 1.5],
+    ['harajuku', '原宿', 'はらじゅく', 1.2],
+    ['shibuya', '渋谷', 'しぶや', 1.6],
+    ['ebisu', '恵比寿', 'えびす', 1.5],
+    ['meguro', '目黒', 'めぐろ', 1.2],
+    ['gotanda', '五反田', 'ごたんだ', 0.9],
+    ['osaki', '大崎', 'おおさき', 2.0],
+    ['shinagawa', '品川', 'しながわ', 0.9],
+    ['takanawa', '高輪ゲートウェイ', 'たかなわゲートウェイ', 1.3],
+    ['tamachi', '田町', 'たまち', 1.5],
+    ['hamamatsucho', '浜松町', 'はままつちょう', 1.2],
+    ['shimbashi', '新橋', 'しんばし', 1.1],
+    ['yurakucho', '有楽町', 'ゆうらくちょう', 0.8]
+  ].map(function (r) {
+    return { id: r[0], kanji: r[1], kana: r[2], km: r[3] };
+  });
+  // えき に ついた ときの コイン、1しゅう した ときの コイン、1くかん の みちの 長さ(もとの 長さ + 1km あたり)
+  var TRIP_RULE = { stationCoins: 10, lapCoins: 300, segBase: 1500, segPerKm: 900 };
+  // 1くかん ぶんの「おでかけ先」を つくる(i = いま いる えき の ばんごう)
+  var YAMA_SEGS = YAMANOTE.map(function (from, i) {
+    var to = YAMANOTE[(i + 1) % YAMANOTE.length];
+    var width = Math.round(TRIP_RULE.segBase + from.km * TRIP_RULE.segPerKm);
+    return {
+      id: 'yamanote',
+      theme: 'city',
+      index: i,
+      from: from,
+      to: to,
+      km: from.km,
+      cost: Math.round(from.km * STEPS_PER_KM),
+      width: width,
+      minX: 60,
+      maxX: width - 60,
+      coins: 6 + Math.round(from.km * 4),
+      treasures: 1,
+      spots: [
+        { id: 'from', x: 150, name: from.kana + 'えき', kind: 'home', action: 'おうちに かえる' },
+        { id: 'to', x: width - 170, name: to.kana + 'えき', kind: 'station', action: to.kana + 'えき に とうちゃく' }
+      ]
+    };
+  });
+  function newTrips() {
+    // visits = おでかけ先の いちばん おく まで いった 回数 / yamanote: at=いま いる えき・laps=しゅうかい・stamps=ついた えき
+    return { visits: {}, yamanote: { at: 0, laps: 0, stamps: { tokyo: true } } };
+  }
+  // いま あるいている 場所(まち、おでかけ先、山手線の 1くかん)
+  function areaOf(state) {
+    var w = state.walk;
+    if (!w || !w.area || w.area === 'town') return TOWN;
+    if (w.area === 'yamanote') return YAMA_SEGS[w.seg] || YAMA_SEGS[0];
+    return findById(AREAS, w.area) || TOWN;
+  }
+  function areaPlan(state, areaId) {
+    if (!areaId || areaId === 'town') return { id: 'town', area: TOWN, cost: 0 };
+    if (areaId === 'yamanote') {
+      var seg = YAMA_SEGS[state.trips.yamanote.at] || YAMA_SEGS[0];
+      return { id: 'yamanote', area: seg, cost: seg.cost, seg: seg.index };
+    }
+    var a = findById(AREAS, areaId);
+    return a && a.width ? { id: a.id, area: a, cost: a.cost } : null;
+  }
+
   // 歩く はやさ(1秒に進む距離)。同じ向きに runAfter 秒 歩きつづけると、はしりだす。
   var WALK_SPEED = { walk: 185, run: 270, runAfter: 0.8 };
   // おさんぽの とちゅうで おきる できごと(「?」の ところを 通ると おきる)
@@ -2269,7 +2501,8 @@ button:focus-visible {
     { id: 'santa_hat', slot: 'head', name: 'サンタの ぼうし', event: 'christmas', tokens: 14 },
     { id: 'xmas_muffler', slot: 'neck', name: 'クリスマスの マフラー', event: 'christmas', tokens: 12 },
     // prize = 買えない。ごほうび として もらう
-    { id: 'rosette', slot: 'neck', name: 'ゆうしょうの ロゼット', prize: 'contest' }
+    { id: 'rosette', slot: 'neck', name: 'ゆうしょうの ロゼット', prize: 'contest' },
+    { id: 'ekicho', slot: 'head', name: 'えきちょうの ぼうし', prize: 'yamanote' }
   ];
 
   /* ----- きせつの イベント・コラボ・とくべつな日 ----- */
@@ -2377,7 +2610,7 @@ button:focus-visible {
     { id: 'grow_young', name: 'すくすく', desc: 'わかねこに そだてる', coins: 20, test: function (s) { return s.careScore >= STAGES[1].min; } },
     { id: 'grow_adult', name: 'りっぱな おとな', desc: 'おとなねこに そだてる', coins: 50, test: function (s) { return s.careScore >= STAGES[2].min; } },
     { id: 'friends_all', name: 'みんな ともだち', desc: 'まちの ねこ ぜんいんと ともだちに なる', coins: 50, test: function (s) { return Object.keys(s.friends).length >= FRIENDS.length; } },
-    { id: 'treasure_all', name: 'たからもの はかせ', desc: 'たからものを ぜんぶ みつける', coins: 50, test: function (s) { return Object.keys(s.treasures).length >= TREASURES.length; } },
+    { id: 'treasure_all', name: 'たからもの はかせ', desc: 'たからものを ぜんぶ みつける', coins: 50, test: function (s) { return TREASURES.every(function (t) { return s.treasures[t.id] > 0; }); } },
     { id: 'steps_day', name: '1にち 1まんぽ', desc: 'じっさいに 1にちで 10,000ほ あるく', coins: 30, test: function (s) { return s.steps.best >= 10000; } },
     { id: 'steps_total', name: 'ぜんぶで 10まんぽ', desc: 'じっさいに あわせて 100,000ほ あるく', coins: 80, test: function (s) { return s.steps.total >= 100000; } },
     { id: 'streak3', name: '3にち れんぞく', desc: '3にち つづけて あそぶ', coins: 15, test: function (s) { return s.daily.best >= 3; } },
@@ -2398,7 +2631,11 @@ button:focus-visible {
     { id: 'cats2', name: 'にぎやかな おうち', desc: 'ねこを 2ひき そだてる', coins: 20, test: function (s) { return s.others.length >= 1; } },
     { id: 'mini_star', name: 'あそびの たつじん', desc: 'ミニゲームで ★3つ を とる', coins: 20, test: function (s) { return s.mini.star3 === true; } },
     { id: 'contest_win', name: 'コンテスト ゆうしょう', desc: 'ねこコンテストで 1い に なる', coins: 30, test: function (s) { return s.contest.wins >= 1; } },
-    { id: 'meet1', name: 'はじめまして', desc: 'ともだちの ねこ と であう', coins: 20, test: function (s) { return s.meet.cards.length >= 1; } }
+    { id: 'meet1', name: 'はじめまして', desc: 'ともだちの ねこ と であう', coins: 20, test: function (s) { return s.meet.cards.length >= 1; } },
+    { id: 'trip_beach', name: 'うみだ!', desc: 'うみべ の とうだい に のぼる', coins: 20, test: function (s) { return (s.trips.visits.beach || 0) >= 1; } },
+    { id: 'yamanote_10', name: 'えきスタンプ 10こ', desc: 'やまのてせんの えき を 10こ めぐる', coins: 30, test: function (s) { return Object.keys(s.trips.yamanote.stamps).length >= 10; } },
+    { id: 'comeback', name: 'おかえり!', desc: 'おそらへ いった ねこ を あるいて むかえに いく', coins: 50, test: function (s) { return s.counters.revived >= 1; } },
+    { id: 'yamanote_lap', name: 'ぐるっと いっしゅう', desc: 'やまのてせんを 1しゅう する', coins: 100, test: function (s) { return s.trips.yamanote.laps >= 1; } }
   ];
 
   var CODE_HEAD = 'NEKO1'; // ひきつぎコードの先頭の目印
@@ -2542,11 +2779,16 @@ button:focus-visible {
       diary: [],
       sleeping: false,
       walk: null,
-      counters: { walks: 0, distance: 0, feeds: 0, plays: 0, brushes: 0, pets: 0, missions: 0, logins: 1 },
+      counters: { walks: 0, distance: 0, feeds: 0, plays: 0, brushes: 0, pets: 0, missions: 0, logins: 1, revived: 0 },
+      fedAt: nowMs, // さいごに ごはんを たべた とき(ここから 日数を かぞえる)
+      gone: null, // おそらに いる あいだ: { at: しった とき, steps: それから あるいた 歩数 }
+      empty: false, // おせわ する ねこ が 1ぴきも いない とき true
+      memorial: [], // かえって こなかった ねこ の おもいで
       lastOmikujiDay: null,
       hatsumode: '', // その年の はつもうで を すませた 年(「2027」など)
       lastPetAt: 0,
       mini: newMini(),
+      trips: newTrips(),
       contest: newContest(),
       meet: newMeet(),
       catId: 1, // いま おせわ している ねこ の ばんごう
@@ -2628,7 +2870,8 @@ button:focus-visible {
   function newSteps(day) {
     // count=きょうの歩数 / units=きょう もう ごほうびを渡した回数 / total=これまでの合計
     // along=「いっしょに おさんぽ」の できごとに まだ なっていない はんぱの歩数
-    return { day: day, count: 0, units: 0, goalDone: false, total: 0, best: 0, history: [], along: 0 };
+    // bank=あしあと(つかっていない 歩数の ちょきん)
+    return { day: day, count: 0, units: 0, goalDone: false, total: 0, best: 0, history: [], along: 0, bank: 0 };
   }
 
   function addStat(state, key, delta) {
@@ -2799,6 +3042,11 @@ button:focus-visible {
       // 端末の時計が巻き戻った場合など。減らさずに基準だけ合わせる。
       state.lastTick = nowMs;
       state.family.dayIdx = Math.min(state.family.dayIdx, dayIndex(nowMs));
+      // とけいが さきに ずれていた あいだの はらぺこ は なかった ことに する
+      [state].concat(state.others).forEach(function (c) {
+        c.fedAt = Math.min(c.fedAt, nowMs);
+        if (c.gone && c.gone.at > nowMs) c.gone = null;
+      });
       return result;
     }
     var away = (nowMs - state.lastTick) / 60000;
@@ -2817,6 +3065,9 @@ button:focus-visible {
     });
 
     if (passTime(state, min)) result.events.push({ type: 'wokeUp' });
+    starveCheck(state, nowMs).forEach(function (ev) {
+      result.events.push(ev);
+    });
     return result;
   }
 
@@ -2839,6 +3090,120 @@ button:focus-visible {
     return false;
   }
 
+  /* ---------- はらぺこ・おそらへ・おむかえ ---------- */
+
+  /*
+   * ねこ ごとに「さいごに ごはんを たべてから の 日数」で きまる(おなかの ゲージ は 数時間で 底に つくので 日数を はかれない)。
+   *  hungryDays 日 → はらぺこ(けいこく) / weakDays 日 → ぐったり(ごはん いがい できない) / goneDays 日 → おそらへ。
+   * おそらへ いった のを しった 日から reviveDays 日 いないに、じっさいに reviveSteps 歩 あるくと かえって くる。
+   * まにあわなければ おもいで(memorial)に のこり、もう かえって こない。
+   */
+  var STARVE = { hungryDays: 2, weakDays: 4, goneDays: 7, reviveDays: 30, reviveSteps: 100000, memorialMax: 20, back: { hunger: 60, mood: 60, clean: 60, energy: 60 } };
+
+  // c = ねこ(state じしん か、るすばん中の 記録)
+  function hungerOf(c, nowMs) {
+    if (c.gone) {
+      var left = Math.max(0, STARVE.reviveDays - (nowMs - c.gone.at) / DAY_MS);
+      return { stage: 'gone', days: 0, steps: c.gone.steps, need: STARVE.reviveSteps, toGo: Math.max(0, STARVE.reviveSteps - c.gone.steps), daysLeft: Math.ceil(left) };
+    }
+    var days = Math.max(0, (nowMs - c.fedAt) / DAY_MS);
+    var stage = days >= STARVE.weakDays ? 'weak' : days >= STARVE.hungryDays ? 'hungry' : 'ok';
+    return { stage: stage, days: Math.floor(days), daysLeft: Math.max(0, Math.ceil(STARVE.goneDays - days)) };
+  }
+  function weakReason(state) {
+    return !state.gone && !state.empty && hungerOf(state, state.lastTick).stage === 'weak' ? 'おなかが すいて うごけないにゃ… さきに ごはんを あげよう' : null;
+  }
+  function memorialOf(c, nowMs) {
+    return {
+      name: c.name,
+      coat: c.coat,
+      stage: c.stage,
+      eye: c.salon.eye,
+      personality: c.growth.personality,
+      form: c.growth.form,
+      title: titleOf(c),
+      born: c.createdAt,
+      goneAt: c.gone ? c.gone.at : nowMs,
+      kids: c.family.kids.length
+    };
+  }
+  // 時間が たった ときの 判定。おそらへ いく・おもいで に なる を すすめて、おきた ことを 返す
+  function starveCheck(state, nowMs) {
+    var events = [];
+    var limit = STARVE.reviveDays * DAY_MS;
+    function check(c, active) {
+      if (!c.gone && nowMs - c.fedAt >= STARVE.goneDays * DAY_MS) {
+        if (active && state.walk) finishWalk(state, nowMs, 'carry');
+        c.gone = { at: nowMs, steps: 0 };
+        c.sleeping = false;
+        events.push({ type: 'gone', name: c.name, active: active, message: c.name + 'は おなかを すかせて、おそらへ たびだって しまった…' });
+      }
+      return !!c.gone && nowMs - c.gone.at > limit && c.gone.steps < STARVE.reviveSteps;
+    }
+    // るすばん中の ねこ
+    state.others = state.others.filter(function (c) {
+      if (!check(c, false)) return true;
+      state.memorial.unshift(memorialOf(c, nowMs));
+      events.push({ type: 'farewell', name: c.name, message: c.name + 'は かえって こなかった… おもいで に のこるよ' });
+      return false;
+    });
+    // いま おせわ している ねこ
+    if (!state.empty && check(state, true)) {
+      state.memorial.unshift(memorialOf(state, nowMs));
+      events.push({ type: 'farewell', name: state.name, message: state.name + 'は かえって こなかった… おもいで に のこるよ' });
+      state.gone = null;
+      if (state.others.length) {
+        // げんきな ねこ が いれば その こ を、いなければ さいしょの こ を おせわ する
+        var idx = 0;
+        state.others.forEach(function (c, i) {
+          if (state.others[idx].gone && !c.gone) idx = i;
+        });
+        unpackCat(state, state.others.splice(idx, 1)[0]);
+      } else {
+        state.empty = true;
+        state.sleeping = false;
+        state.family = newFamily(nowMs);
+        OUTFIT_SLOTS.forEach(function (slot) {
+          state.outfit[slot.id] = null;
+        });
+      }
+    }
+    if (state.memorial.length > STARVE.memorialMax) state.memorial.length = STARVE.memorialMax;
+    return events;
+  }
+  // じっさいに あるいた 歩数で、おそらの ねこ を むかえに いく。かえって きた ねこ の 一覧を 返す
+  function reviveWalk(state, delta, nowMs) {
+    var back = [];
+    function walk(c, active) {
+      if (!c.gone) return;
+      c.gone.steps = Math.min(STARVE.reviveSteps, c.gone.steps + delta);
+      if (c.gone.steps < STARVE.reviveSteps) return;
+      c.gone = null;
+      c.fedAt = nowMs;
+      c.sleeping = false;
+      STAT_KEYS.forEach(function (k) {
+        c.stats[k] = STARVE.back[k];
+      });
+      state.counters.revived += 1;
+      back.push({ name: c.name, active: active, message: '🌟 ' + c.name + 'が おそらから かえって きた! おかえり!' });
+    }
+    if (!state.empty) walk(state, true);
+    state.others.forEach(function (c) {
+      walk(c, false);
+    });
+    return back;
+  }
+  function memorialList(state) {
+    return state.memorial.map(function (m) {
+      var form = m.form ? findById(FORMS, m.form) : null;
+      return { name: m.name, coat: m.coat, stage: m.stage, eye: m.eye, look: { personality: m.personality, group: form ? form.group : null }, outfit: { neck: null, head: null, face: null }, title: m.title, born: m.born, goneAt: m.goneAt, kids: m.kids };
+    });
+  }
+  function sanitizeGone(raw, nowMs) {
+    if (!raw || typeof raw !== 'object' || !isNum(raw.at)) return null;
+    return { at: Math.min(raw.at, nowMs), steps: isNum(raw.steps) ? clamp(Math.floor(raw.steps), 0, STARVE.reviveSteps - 1) : 0 };
+  }
+
   /* ---------- ねこを なんびきも そだてる ---------- */
 
   /*
@@ -2849,7 +3214,7 @@ button:focus-visible {
   var CATS_MAX = 3;
   var ADOPT_PRICE = [0, 50, 200]; // 2ひきめ は 50コイン、3びきめ は 200コイン(添字 = いま いる 数)
   // ねこ ごとに 別々に もつ もの
-  var CAT_KEYS = ['name', 'coat', 'createdAt', 'stats', 'careScore', 'stage', 'sleeping', 'growth', 'salon', 'family', 'lastPetAt'];
+  var CAT_KEYS = ['name', 'coat', 'createdAt', 'stats', 'careScore', 'stage', 'sleeping', 'growth', 'salon', 'family', 'lastPetAt', 'fedAt', 'gone'];
 
   function packCat(state, nowMs) {
     var rec = { id: state.catId, since: nowMs, worn: {} };
@@ -2871,11 +3236,18 @@ button:focus-visible {
     state.catId = rec.id;
   }
   function catCount(state) {
-    return 1 + state.others.length;
+    return (state.empty ? 0 : 1) + state.others.length;
   }
+  // げんきな ねこ が 1ぴきも いない ときは、コインが なくても おむかえ できる(あそべなく ならない ように)
   function adoptPrice(state) {
     var n = catCount(state);
-    return n < CATS_MAX ? ADOPT_PRICE[n] : null;
+    if (n >= CATS_MAX) return null;
+    var alive =
+      (!state.empty && !state.gone ? 1 : 0) +
+      state.others.filter(function (c) {
+        return !c.gone;
+      }).length;
+    return alive === 0 ? 0 : ADOPT_PRICE[n];
   }
   // まちの ねこ friendId が、るすばん中の うちの ねこ の こいびと・ふうふ なら、その ねこの なまえ を返す
   function takenBy(state, friendId) {
@@ -2893,7 +3265,8 @@ button:focus-visible {
     if (price === null) return { ok: false, message: 'おうちが いっぱい(' + CATS_MAX + 'ひき まで)' };
     if (state.coins < price) return { ok: false, message: 'コインが たりないよ(' + price + 'コイン)' };
     state.coins -= price;
-    state.others.push(packCat(state, nowMs));
+    if (!state.empty) state.others.push(packCat(state, nowMs));
+    state.empty = false;
     var born = newState(nowMs, opts || {});
     CAT_KEYS.forEach(function (k) {
       state[k] = born[k];
@@ -2916,10 +3289,11 @@ button:focus-visible {
     if (idx < 0) return { ok: false, message: 'その こは いないみたい' };
     var rec = state.others.splice(idx, 1)[0];
     var leaving = state.name;
-    state.others.push(packCat(state, nowMs));
+    if (!state.empty) state.others.push(packCat(state, nowMs));
+    state.empty = false;
     unpackCat(state, rec);
     var away = Math.max(0, (nowMs - rec.since) / 60000);
-    var woke = passTime(state, Math.min(away, MAX_ELAPSED_MIN));
+    var woke = state.gone ? false : passTime(state, Math.min(away, MAX_ELAPSED_MIN));
     state.family.dayIdx = Math.min(state.family.dayIdx, dayIndex(nowMs));
     var events = familyDays(state, nowMs, rng);
     if (woke) events.push({ type: 'wokeUp' });
@@ -2942,10 +3316,11 @@ button:focus-visible {
         stats: c.stats,
         outfit: worn,
         partner: c.family.partner ? findById(FRIENDS, c.family.partner.id).name : null,
-        kids: c.family.kids.length
+        kids: c.family.kids.length,
+        hunger: hungerOf(c, state.lastTick)
       };
     }
-    var list = [row(state, true, { neck: state.outfit.neck, head: state.outfit.head, face: state.outfit.face })];
+    var list = state.empty ? [] : [row(state, true, { neck: state.outfit.neck, head: state.outfit.head, face: state.outfit.face })];
     state.others.forEach(function (c) {
       list.push(row(c, false, c.worn));
     });
@@ -2960,12 +3335,14 @@ button:focus-visible {
   /* ---------- おうちでのお世話 ---------- */
 
   function busyReason(state) {
+    if (state.empty) return 'いまは ねこが いないよ。あたらしい こを おむかえ しよう';
+    if (state.gone) return state.name + 'は おそらに いるよ。あるいて むかえに いこう';
     if (state.walk) return 'おさんぽちゅうだよ';
     if (state.sleeping) return 'すやすや ねているよ…';
     return null;
   }
 
-  function feed(state, foodId) {
+  function feed(state, foodId, nowMs) {
     var food = FOODS[foodId];
     if (!food) return { ok: false, message: 'そのごはんは ないみたい' };
     var busy = busyReason(state);
@@ -2977,6 +3354,7 @@ button:focus-visible {
     }
     addStat(state, 'hunger', food.hunger * (hasSkill(state, 'cook') ? SKILL_EFFECT.cookHunger : 1));
     addStat(state, 'mood', food.mood);
+    state.fedAt = isNum(nowMs) ? nowMs : Math.max(state.fedAt, state.lastTick); // はらぺこ の 日数を 0 に もどす
     state.counters.feeds += 1;
     addTally(state, 'food', food.free ? AXIS_POINTS.feed : AXIS_POINTS.treat);
     homeCare(state);
@@ -2985,7 +3363,7 @@ button:focus-visible {
   }
 
   function play(state) {
-    var busy = busyReason(state);
+    var busy = busyReason(state) || weakReason(state);
     if (busy) return { ok: false, message: busy };
     if (state.stats.energy < 10) return { ok: false, message: 'つかれて あそべないにゃ… ねかせてあげよう' };
     addStat(state, 'mood', 20 * (hasSkill(state, 'jumper') ? SKILL_EFFECT.jumperMood : 1));
@@ -3012,6 +3390,7 @@ button:focus-visible {
   }
 
   function startSleep(state) {
+    if (state.gone || state.empty) return { ok: false, message: busyReason(state) };
     if (state.walk) return { ok: false, message: 'おさんぽちゅうだよ' };
     if (state.sleeping) return { ok: false, message: 'もう ねているよ' };
     if (state.stats.energy >= 95) return { ok: false, message: 'まだ ねむくないにゃ' };
@@ -3026,6 +3405,7 @@ button:focus-visible {
   }
 
   function pet(state, nowMs) {
+    if (state.gone || state.empty) return { ok: false, message: '' };
     if (state.walk) return { ok: false, message: '' };
     if (state.sleeping) return { ok: false, message: 'むにゃむにゃ…' };
     if (nowMs - state.lastPetAt < PET_COOLDOWN_MS) return { ok: false, message: '' };
@@ -3040,6 +3420,9 @@ button:focus-visible {
   function moodFace(state) {
     var s = state.stats;
     if (state.sleeping) return 'sleep';
+    var hs = hungerOf(state, state.lastTick).stage;
+    if (hs === 'weak') return 'starving';
+    if (hs === 'hungry') return 'peckish';
     if (s.hunger < 25) return 'hungry';
     if (s.energy < 20) return 'tired';
     if (s.clean < 25) return 'dirty';
@@ -3050,6 +3433,8 @@ button:focus-visible {
 
   var FACE_LINES = {
     sleep: 'すやすや…',
+    starving: 'おなかが すいて うごけないにゃ… ごはんを ください…',
+    peckish: 'なんにちも たべていないにゃ… ごはん…',
     hungry: 'おなか すいたにゃ…',
     tired: 'ねむいにゃ…',
     dirty: 'からだが かゆいにゃ…',
@@ -3060,13 +3445,22 @@ button:focus-visible {
 
   /* ---------- 街さんぽ ---------- */
 
-  function startWalk(state, rng) {
+  function startWalk(state, rng, areaId) {
+    if (state.gone || state.empty) return { ok: false, message: busyReason(state) };
     if (state.walk) return { ok: false, message: 'もう おさんぽちゅうだよ' };
     if (state.sleeping) return { ok: false, message: 'すやすや ねているよ…' };
+    if (weakReason(state)) return { ok: false, message: weakReason(state) };
     if (state.stats.energy < WALK_MIN_ENERGY) return { ok: false, message: 'つかれているみたい。ひとねむりしてから いこう' };
     rng = rng || Math.random;
-    var home = TOWN.spots[0];
+    var plan = areaPlan(state, areaId);
+    if (!plan) return { ok: false, message: 'その ばしょ には いけないみたい' };
+    if (state.steps.bank < plan.cost) return { ok: false, message: 'あしあと が あと ' + formatNum(plan.cost - state.steps.bank) + ' たりないよ。あるいて ためよう' };
+    state.steps.bank -= plan.cost;
+    var home = plan.area.spots[0];
     state.walk = {
+      area: plan.id,
+      seg: plan.seg === undefined ? null : plan.seg,
+      cost: plan.cost, // つかった あしあと(山手線で えき に つかなかった ときは もどす)
       x: home.x + 70,
       distance: 0,
       coins: 0,
@@ -3074,9 +3468,10 @@ button:focus-visible {
       friends: [],
       used: {},
       exhausted: false,
-      pickups: generatePickups(rng, state)
+      pickups: plan.id === 'town' ? generatePickups(rng, state) : generateAreaPickups(rng, state, plan.area)
     };
-    return { ok: true, message: 'おさんぽに しゅっぱつ!' };
+    var go = plan.id === 'town' ? 'おさんぽに しゅっぱつ!' : plan.id === 'yamanote' ? plan.area.from.kana + 'えき を しゅっぱつ! つぎは ' + plan.area.to.kana : findById(AREAS, plan.id).name + 'に ついたよ!';
+    return { ok: true, area: plan.id, cost: plan.cost, message: go };
   }
 
   // きょうの歩数に合った「街の にぎわい」
@@ -3150,11 +3545,66 @@ button:focus-visible {
     return list;
   }
 
+  // おでかけ先 に おちている もの(コイン・その ばしょ だけの たからもの・できごと・イベントの しるし)
+  function generateAreaPickups(rng, state, area) {
+    var list = [];
+    var from = 340;
+    var span = area.maxX - 260 - from;
+    var tier = stepTier(state);
+    var i;
+    for (i = 0; i < area.coins + tier.extraCoins; i++) {
+      list.push({ kind: 'coin', x: Math.round(from + rng() * span), value: 1 + Math.floor(rng() * 3) + tier.coinBonus, taken: false });
+    }
+    if (tier.gold) list.push({ kind: 'coin', gold: true, x: Math.round(from + span * 0.5 + rng() * span * 0.4), value: GOLD_COIN_VALUE, taken: false });
+    var pool = AREA_TREASURES.filter(function (t) {
+      return t.area === area.id;
+    });
+    for (i = 0; i < area.treasures && pool.length; i++) {
+      var t = pool[Math.floor(rng() * pool.length) % pool.length];
+      list.push({ kind: 'treasure', id: t.id, x: Math.round(from + rng() * span), taken: false });
+    }
+    var hpCount = area.width >= 2400 ? 2 : 1;
+    for (i = 0; i < hpCount; i++) {
+      var hp = WALK_HAPPENINGS[Math.floor(rng() * WALK_HAPPENINGS.length) % WALK_HAPPENINGS.length];
+      list.push({ kind: 'event', id: hp.id, x: Math.round(from + (i + rng() * 0.8) * (span / hpCount)), taken: false });
+    }
+    if (state && state.events.key) {
+      for (i = 0; i < 2; i++) list.push({ kind: 'token', x: Math.round(from + (i + 0.2 + rng() * 0.6) * (span / 2)), taken: false });
+    }
+    list.sort(function (a, b) {
+      return a.x - b.x;
+    });
+    return list;
+  }
+
+  // 「つぎへ」で むかう 先(みせ・ねこ・えき など、dir の むきで いちばん ちかい とまりどころ)。なければ はし
+  function walkNextStop(state, dir) {
+    var w = state.walk;
+    if (!w) return null;
+    dir = dir < 0 ? -1 : 1;
+    var area = areaOf(state);
+    var stops = area.spots.map(function (sp) {
+      return sp.x;
+    });
+    w.pickups.forEach(function (p) {
+      if (p.kind === 'friend' && !p.taken) stops.push(p.x);
+    });
+    var ev = currentEvent(state);
+    if (area === TOWN && ev && ev.guest) stops.push(EVENT_RULE.guestX);
+    var best = null;
+    stops.forEach(function (x) {
+      var d = (x - w.x) * dir;
+      if (d > 30 && (best === null || d < (best - w.x) * dir)) best = x;
+    });
+    return best === null ? (dir > 0 ? area.maxX : area.minX) : best;
+  }
+
   function walkMove(state, dx) {
     var w = state.walk;
     var events = [];
     if (!w || w.exhausted || !isNum(dx) || dx === 0) return { events: events, moved: 0, bonus: [] };
-    var nx = clamp(w.x + dx, TOWN.minX, TOWN.maxX);
+    var here = areaOf(state);
+    var nx = clamp(w.x + dx, here.minX, here.maxX);
     var moved = Math.abs(nx - w.x);
     if (moved === 0) return { events: events, moved: 0, bonus: [] };
     w.x = nx;
@@ -3201,7 +3651,7 @@ button:focus-visible {
         state.treasures[p.id] = (state.treasures[p.id] || 0) + 1;
         w.treasures.push(p.id);
         addTally(state, 'walk', AXIS_POINTS.treasure);
-        events.push({ type: 'treasure', id: p.id, isNew: isNew, x: p.x, item: findById(TREASURES, p.id) });
+        events.push({ type: 'treasure', id: p.id, isNew: isNew, x: p.x, item: findById(ALL_TREASURES, p.id) });
       }
     }
     if (events.length || bonus.length) bonus = bonus.concat(checkAchievements(state));
@@ -3232,12 +3682,13 @@ button:focus-visible {
       best.label = best.friend.name + 'に あいさつ';
       return best;
     }
+    var area = areaOf(state);
     var evG = currentEvent(state);
-    if (evG && evG.guest && Math.abs(EVENT_RULE.guestX - w.x) <= FRIEND_RANGE) {
+    if (area === TOWN && evG && evG.guest && Math.abs(EVENT_RULE.guestX - w.x) <= FRIEND_RANGE) {
       return { type: 'guest', event: evG, guest: evG.guest, x: EVENT_RULE.guestX, label: evG.guest.name + 'に あいさつ' };
     }
-    for (i = 0; i < TOWN.spots.length; i++) {
-      var sp = TOWN.spots[i];
+    for (i = 0; i < area.spots.length; i++) {
+      var sp = area.spots[i];
       d = Math.abs(sp.x - w.x);
       if (d <= SPOT_RANGE && d < bestD) {
         bestD = d;
@@ -3314,6 +3765,63 @@ button:focus-visible {
       addTally(state, 'play', AXIS_POINTS.park);
       return withStageUp({ ok: true, type: 'park', message: 'すべりだいで あそんだ! たのしい!' }, addCare(state, 2));
     }
+    if (sp.kind === 'fun') {
+      if (w.used[sp.id]) return { ok: false, type: 'fun', message: 'もう たっぷり あそんだにゃ' };
+      w.used[sp.id] = true;
+      ['mood', 'clean', 'energy'].forEach(function (k) {
+        if (sp[k]) addStat(state, k, sp[k]);
+      });
+      addTally(state, 'play', AXIS_POINTS.park);
+      return withStageUp({ ok: true, type: 'fun', message: sp.message }, addCare(state, 2));
+    }
+    if (sp.kind === 'goal') {
+      if (w.used[sp.id]) return { ok: false, type: 'goal', message: 'ここからの ながめは さいこうだにゃ' };
+      w.used[sp.id] = true;
+      var goalArea = areaOf(state);
+      var visits = state.trips.visits;
+      visits[goalArea.id] = (visits[goalArea.id] || 0) + 1;
+      state.coins += goalArea.goalCoins;
+      w.coins += goalArea.goalCoins;
+      addStat(state, 'mood', 20);
+      // まだ もっていない その ばしょ の たからもの を 1つ(ぜんぶ あれば でたらめに 1つ)
+      var mine = AREA_TREASURES.filter(function (t) {
+        return t.area === goalArea.id;
+      });
+      var fresh = mine.filter(function (t) {
+        return !state.treasures[t.id];
+      });
+      var got = fresh.length ? fresh[0] : mine[Math.min(mine.length - 1, Math.floor(rng() * mine.length))];
+      var gotNew = !state.treasures[got.id];
+      state.treasures[got.id] = (state.treasures[got.id] || 0) + 1;
+      w.treasures.push(got.id);
+      return finish(state, withStageUp({ ok: true, type: 'goal', coins: goalArea.goalCoins, treasure: got, isNew: gotNew, message: sp.message + '(コイン +' + goalArea.goalCoins + '・' + got.icon + got.name + ')' }, addCare(state, 4)));
+    }
+    if (sp.kind === 'station') {
+      var seg = areaOf(state);
+      var trip = state.trips.yamanote;
+      var next = (seg.index + 1) % YAMANOTE.length;
+      trip.at = next;
+      var firstTime = !trip.stamps[seg.to.id];
+      trip.stamps[seg.to.id] = true;
+      var gain = TRIP_RULE.stationCoins;
+      var lap = next === 0;
+      var prize = null;
+      if (lap) {
+        trip.laps += 1;
+        gain += TRIP_RULE.lapCoins;
+        if (!state.outfit.owned.ekicho) {
+          state.outfit.owned.ekicho = true;
+          prize = findById(OUTFITS, 'ekicho');
+        }
+      }
+      state.coins += gain;
+      w.coins += gain;
+      addStat(state, 'mood', lap ? 30 : 10);
+      var arrival = { station: seg.to, index: next, firstTime: firstTime, coins: gain, lap: lap, laps: trip.laps, prize: prize, stamps: Object.keys(trip.stamps).length };
+      var done = finishWalk(state, nowMs, 'arrive');
+      done.arrival = arrival;
+      return { ok: true, type: 'station', finished: done, arrival: arrival, message: seg.to.kana + 'えき に ついた!' };
+    }
     if (sp.kind === 'rest') {
       if (w.used.bench) return { ok: false, type: 'rest', message: 'もう じゅうぶん やすんだにゃ' };
       w.used.bench = true;
@@ -3343,11 +3851,17 @@ button:focus-visible {
     var summary = {
       at: nowMs,
       reason: reason || 'home',
+      area: w.area || 'town',
       distance: Math.round(w.distance),
       coins: w.coins,
       treasures: w.treasures.slice(),
       friends: w.friends.slice()
     };
+    // 山手線: つぎの えき に つかずに かえった ときは、つかった あしあと を もどす(あるいた 歩数を 無駄に しない)
+    if (w.area === 'yamanote' && reason !== 'arrive' && w.cost > 0) {
+      state.steps.bank += w.cost;
+      summary.refund = w.cost;
+    }
     state.walk = null;
     state.counters.walks += 1;
     state.counters.distance += summary.distance;
@@ -3462,8 +3976,10 @@ button:focus-visible {
     var delta = count - st.count;
     st.count = count;
     st.total += delta;
-    addTally(state, 'walk', delta / AXIS_POINTS.realStepsPer);
-    var along = walkAlong(state, delta, nowMs, rng);
+    st.bank += delta; // ごほうびの 上限を こえた ぶんも、はんぱ も、ぜんぶ たまる
+    var revived = reviveWalk(state, delta, nowMs); // おそらの ねこ を むかえに いく 歩数
+    var along = state.gone || state.empty ? null : walkAlong(state, delta, nowMs, rng);
+    if (!state.gone && !state.empty) addTally(state, 'walk', delta / AXIS_POINTS.realStepsPer);
     syncEvents(state, nowMs); // 日付や イベントが かわっていたら、先に あわせる
     if (count > st.best) st.best = count;
 
@@ -3472,9 +3988,12 @@ button:focus-visible {
     st.units = Math.max(st.units, unitsNow);
     var coins = newUnits * STEP_REWARD.coins;
     var eventTokens = 0;
+    var away = !!state.gone || state.empty; // ねこ が いない あいだは、げんき や そだち には ならない(コイン と しるし は もらえる)
     if (newUnits > 0) {
-      addStat(state, 'energy', newUnits * STEP_REWARD.energy);
-      addStat(state, 'mood', newUnits * STEP_REWARD.mood);
+      if (!away) {
+        addStat(state, 'energy', newUnits * STEP_REWARD.energy);
+        addStat(state, 'mood', newUnits * STEP_REWARD.mood);
+      }
       if (state.events.key) {
         eventTokens = newUnits * EVENT_RULE.tokenPerStepUnit;
         state.events.tokens += eventTokens;
@@ -3487,7 +4006,7 @@ button:focus-visible {
       coins += STEP_GOAL_COINS;
     }
     state.coins += coins;
-    var up = newUnits > 0 ? addCare(state, newUnits * STEP_REWARD.care) : null;
+    var up = newUnits > 0 && !away ? addCare(state, newUnits * STEP_REWARD.care) : null;
 
     var message = '👟 きょうは ' + formatNum(count) + 'ほ!';
     if (goalReached) message += ' もくひょう たっせい!';
@@ -3495,7 +4014,7 @@ button:focus-visible {
     else if (unitsNow < STEP_UNITS_MAX) message += ' あと ' + formatNum((unitsNow + 1) * STEP_UNIT - count) + 'ほで ごほうび';
     var result = finish(
       state,
-      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, tier: stepTier(state), eventTokens: eventTokens, message: message }, up),
+      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, revived: revived, tier: stepTier(state), eventTokens: eventTokens, message: message }, up),
       'steps',
       count,
       true
@@ -3521,6 +4040,7 @@ button:focus-visible {
       goal: STEP_GOAL,
       goalDone: count >= STEP_GOAL,
       total: st.total,
+      bank: st.bank,
       best: st.best,
       history: history.slice(0, STEP_HISTORY_MAX)
     };
@@ -3681,7 +4201,7 @@ button:focus-visible {
     var item = findById(OUTFITS, id);
     if (!item) return { ok: false, message: 'その きせかえは ないみたい' };
     if (state.outfit.owned[id]) return { ok: false, message: 'もう もっているよ' };
-    if (item.prize) return { ok: false, message: 'これは ねこコンテストで ゆうしょう すると もらえるよ' };
+    if (item.prize) return { ok: false, message: item.prize === 'yamanote' ? 'これは やまのてせんを 1しゅう すると もらえるよ' : 'これは ねこコンテストで ゆうしょう すると もらえるよ' };
     if (item.event) {
       var ev = currentEvent(state);
       if (!ev || ev.id !== item.event) return { ok: false, message: 'これは「' + findById(EVENTS, item.event).name + '」の あいだだけ こうかん できるよ' };
@@ -4480,6 +5000,10 @@ button:focus-visible {
     }
     var state = sanitizeState(parsed, nowMs);
     if (!state) return { ok: false, message: 'この コードは つかえないみたい' };
+    // コードを つくってから 日が たっていても、読みこんだ とたんに はらぺこ で いなく ならない ように する
+    [state].concat(state.others).forEach(function (c) {
+      if (!c.gone) c.fedAt = nowMs;
+    });
     return { ok: true, state: state };
   }
 
@@ -4661,7 +5185,7 @@ button:focus-visible {
     }
   }
   function canPlayMini(state) {
-    var busy = busyReason(state);
+    var busy = busyReason(state) || weakReason(state);
     if (busy) return { ok: false, message: busy };
     if (state.stats.energy < MINI_RULE.minEnergy) return { ok: false, message: 'つかれて あそべないにゃ… ねかせてあげよう' };
     return { ok: true };
@@ -4777,7 +5301,7 @@ button:focus-visible {
   }
   function enterContest(state, nowMs, rng) {
     rng = rng || Math.random;
-    var busy = busyReason(state);
+    var busy = busyReason(state) || weakReason(state);
     if (busy) return { ok: false, message: busy };
     var today = dayKey(nowMs);
     if (state.contest.day === today) return { ok: false, message: 'きょうの コンテストは もう でたよ。また あした!' };
@@ -4969,6 +5493,53 @@ button:focus-visible {
     return out;
   }
 
+  // おでかけ先 の いちらん(画面用)
+  function areaList(state) {
+    var trip = state.trips.yamanote;
+    return AREAS.map(function (a) {
+      var plan = areaPlan(state, a.id);
+      var row = { id: a.id, name: a.name, icon: a.icon, note: a.note, special: !!a.special, cost: plan.cost, canGo: state.steps.bank >= plan.cost, visits: state.trips.visits[a.id] || 0 };
+      if (a.id === 'yamanote') {
+        row.from = plan.area.from;
+        row.to = plan.area.to;
+        row.km = plan.area.km;
+        row.at = trip.at;
+        row.laps = trip.laps;
+        row.stamps = Object.keys(trip.stamps).length;
+        row.total = YAMANOTE.length;
+        row.stations = YAMANOTE.map(function (st, i) {
+          return { id: st.id, kanji: st.kanji, kana: st.kana, here: i === trip.at, stamped: !!trip.stamps[st.id] };
+        });
+      } else if (a.id !== 'town') {
+        var mine = AREA_TREASURES.filter(function (t) {
+          return t.area === a.id;
+        });
+        row.treasures = mine.length;
+        row.found = mine.filter(function (t) {
+          return state.treasures[t.id] > 0;
+        }).length;
+      }
+      return row;
+    });
+  }
+  function sanitizeTrips(raw) {
+    var t = newTrips();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return t;
+    var v = raw.visits && typeof raw.visits === 'object' ? raw.visits : {};
+    AREAS.forEach(function (a) {
+      if (a.width && isNum(v[a.id]) && v[a.id] > 0) t.visits[a.id] = Math.min(99999, Math.floor(v[a.id]));
+    });
+    var y = raw.yamanote && typeof raw.yamanote === 'object' ? raw.yamanote : {};
+    if (isNum(y.at)) t.yamanote.at = clamp(Math.floor(y.at), 0, YAMANOTE.length - 1);
+    if (isNum(y.laps)) t.yamanote.laps = clamp(Math.floor(y.laps), 0, 99999);
+    var st = y.stamps && typeof y.stamps === 'object' ? y.stamps : {};
+    YAMANOTE.forEach(function (s) {
+      if (st[s.id] === true) t.yamanote.stamps[s.id] = true;
+    });
+    t.yamanote.stamps[YAMANOTE[t.yamanote.at].id] = true;
+    return t;
+  }
+
   /* ---------- セーブデータの点検 ---------- */
 
   // 読み込んだデータが壊れていても動くように、1項目ずつ確かめて作り直す。
@@ -4990,7 +5561,8 @@ button:focus-visible {
     s.inventory.fish = isNum(inv.fish) ? Math.max(0, Math.floor(inv.fish)) : 0;
     s.inventory.snack = isNum(inv.snack) ? Math.max(0, Math.floor(inv.snack)) : 0;
     s.friends = countMap(raw.friends, FRIENDS);
-    s.treasures = countMap(raw.treasures, TREASURES);
+    s.treasures = countMap(raw.treasures, ALL_TREASURES);
+    s.trips = sanitizeTrips(raw.trips);
     s.diary = Array.isArray(raw.diary) ? raw.diary.filter(validDiary).slice(0, DIARY_MAX).map(copyDiary) : [];
     s.sleeping = raw.sleeping === true;
     var c = raw.counters && typeof raw.counters === 'object' ? raw.counters : {};
@@ -5010,6 +5582,28 @@ button:focus-visible {
     s.growth = sanitizeGrowth(raw.growth, s);
     s.salon = sanitizeSalon(raw.salon, s.coat);
     s.family = sanitizeFamily(raw.family, nowMs);
+    // はらぺこ の 日数は、この しくみ が 入る 前の セーブ では「いま」から かぞえはじめる(入れた とたんに いなく ならない ように)
+    s.fedAt = isNum(raw.fedAt) ? Math.min(raw.fedAt, nowMs) : nowMs;
+    s.gone = sanitizeGone(raw.gone, nowMs);
+    s.empty = raw.empty === true;
+    s.memorial = [];
+    (Array.isArray(raw.memorial) ? raw.memorial : []).slice(0, STARVE.memorialMax).forEach(function (m) {
+      if (!m || typeof m !== 'object' || !findById(COATS, m.coat) || !findById(STAGES, m.stage)) return;
+      var pers = findById(PERSONALITIES, m.personality) ? m.personality : null;
+      var form = findById(FORMS, m.form);
+      s.memorial.push({
+        name: cleanName(m.name),
+        coat: m.coat,
+        stage: m.stage,
+        eye: findById(EYES, m.eye) ? m.eye : null,
+        personality: pers,
+        form: form && form.personality === pers ? m.form : null,
+        title: typeof m.title === 'string' ? m.title.slice(0, 20) : '',
+        born: isNum(m.born) ? m.born : nowMs,
+        goneAt: isNum(m.goneAt) ? Math.min(m.goneAt, nowMs) : nowMs,
+        kids: isNum(m.kids) ? clamp(Math.floor(m.kids), 0, 99) : 0
+      });
+    });
     s.mini = sanitizeMini(raw.mini);
     s.contest = sanitizeContest(raw.contest);
     s.meet = sanitizeMeet(raw.meet);
@@ -5072,6 +5666,8 @@ button:focus-visible {
     c.salon = sanitizeSalon(raw.salon, c.coat);
     c.family = sanitizeFamily(raw.family, nowMs);
     c.lastPetAt = 0;
+    c.fedAt = isNum(raw.fedAt) ? Math.min(raw.fedAt, nowMs) : nowMs;
+    c.gone = sanitizeGone(raw.gone, nowMs);
     var worn = raw.worn && typeof raw.worn === 'object' ? raw.worn : {};
     OUTFIT_SLOTS.forEach(function (slot) {
       var item = findById(OUTFITS, worn[slot.id]);
@@ -5263,6 +5859,8 @@ button:focus-visible {
     st.total = isNum(raw.total) ? Math.max(st.count, Math.floor(raw.total)) : st.count;
     st.best = isNum(raw.best) ? clamp(Math.floor(raw.best), st.count, STEP_MAX) : st.count;
     st.along = isNum(raw.along) ? clamp(Math.floor(raw.along), 0, ALONG_PER - 1) : 0;
+    // あしあと が まだ ない 昔の セーブは、これまでに あるいた 合計を そのまま ちょきん に する(無駄に しない)
+    st.bank = isNum(raw.bank) ? clamp(Math.floor(raw.bank), 0, 1e9) : st.total;
     if (Array.isArray(raw.history)) {
       st.history = raw.history
         .filter(function (h) {
@@ -5293,9 +5891,10 @@ button:focus-visible {
     return {
       at: d.at,
       reason: typeof d.reason === 'string' ? d.reason : 'home',
+      area: findById(AREAS, d.area) ? d.area : 'town',
       distance: Math.max(0, Math.round(d.distance)),
       coins: isNum(d.coins) ? d.coins : 0,
-      treasures: Array.isArray(d.treasures) ? d.treasures.filter(function (id) { return !!findById(TREASURES, id); }) : [],
+      treasures: Array.isArray(d.treasures) ? d.treasures.filter(function (id) { return !!findById(ALL_TREASURES, id); }) : [],
       friends: Array.isArray(d.friends) ? d.friends.filter(function (id) { return !!findById(FRIENDS, id); }) : []
     };
   }
@@ -5392,6 +5991,19 @@ button:focus-visible {
     meetLink: meetLink,
     receiveMeet: receiveMeet,
     meetCards: meetCards,
+    AREAS: AREAS,
+    AREA_TREASURES: AREA_TREASURES,
+    ALL_TREASURES: ALL_TREASURES,
+    YAMANOTE: YAMANOTE,
+    STEPS_PER_KM: STEPS_PER_KM,
+    TRIP_RULE: TRIP_RULE,
+    areaOf: areaOf,
+    areaList: areaList,
+    walkNextStop: walkNextStop,
+    STARVE: STARVE,
+    hungerOf: hungerOf,
+    starveCheck: starveCheck,
+    memorialList: memorialList,
     CATS_MAX: CATS_MAX,
     ADOPT_PRICE: ADOPT_PRICE,
     adoptPrice: adoptPrice,
@@ -6494,6 +7106,30 @@ button:focus-visible {
       ctx.ellipse(-9 * s, -9 * s, 8 * s, 3 * s, -0.3, 0, TAU);
       ctx.fill();
       ctx.restore();
+    } else if (id === 'ekicho') {
+      // えきちょうの ぼうし: こん色の ぼうし に 金の おび と ほしの しるし、つやのある つば
+      ctx.save();
+      ctx.translate(cx, cy - 30 * s);
+      softShadow(ctx, 0, 6 * s, 22 * s, 4 * s, 0.16);
+      var crown = new Path2D();
+      crown.moveTo(-20 * s, 0);
+      crown.bezierCurveTo(-25 * s, -16 * s, -14 * s, -23 * s, 0, -23 * s);
+      crown.bezierCurveTo(14 * s, -23 * s, 25 * s, -16 * s, 20 * s, 0);
+      crown.closePath();
+      shape(ctx, crown, radGrad(ctx, -8 * s, -18 * s, 2 * s, 0, -8 * s, 28 * s, [0, '#5E7BC4', 0.5, '#2F4688', 1, '#1B2856']), '#141D40', Math.max(1, 1.4 * s));
+      shape(ctx, rrPath(-20 * s, -6 * s, 40 * s, 6.5 * s, 2.5 * s), linGrad(ctx, 0, -6 * s, 0, 0.5 * s, [0, '#FFF1B0', 0.5, '#F2C24A', 1, '#B9801C']), '#7A5410', Math.max(0.8, 1 * s));
+      var visor = new Path2D();
+      visor.moveTo(-18 * s, 0.5 * s);
+      visor.quadraticCurveTo(0, 12 * s, 18 * s, 0.5 * s);
+      visor.quadraticCurveTo(0, 4.5 * s, -18 * s, 0.5 * s);
+      visor.closePath();
+      shape(ctx, visor, linGrad(ctx, 0, 0, 0, 9 * s, [0, '#2A2F45', 1, '#0E1120']), '#080A14', Math.max(0.8, 1 * s));
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(-5 * s, 3.4 * s, 7 * s, 1.1 * s, 0.12, 0, TAU);
+      ctx.fill();
+      shape(ctx, starPath(0, -13.5 * s, 5.2 * s), linGrad(ctx, 0, -19 * s, 0, -8 * s, [0, '#FFFBE0', 0.5, '#FFD54A', 1, '#C98F1E']), '#7A5410', Math.max(0.7, 0.9 * s));
+      ctx.restore();
     } else if (id === 'straw') {
       var by = cy - 27 * s; // つばの高さ
       softShadow(ctx, cx, by + 6 * s, 34 * s, 5 * s, 0.16);
@@ -7253,6 +7889,7 @@ button:focus-visible {
     var st = STAGE_SHAPE[o.stage] || STAGE_SHAPE.adult;
     var look = lookFor(o.growth);
     var s = st.scale * (o.scale || 1) * look.tall;
+    if (o.hidden) return; // おそらに いる あいだ など、えがかない とき
     var opts = Object.create(o);
     opts.headScale = st.head;
     opts.look = look;
@@ -7271,7 +7908,8 @@ button:focus-visible {
   }
 
   function faceFor(moodFace) {
-    if (moodFace === 'hungry' || moodFace === 'dirty') return 'sad';
+    if (moodFace === 'starving') return 'tired';
+    if (moodFace === 'hungry' || moodFace === 'dirty' || moodFace === 'peckish') return 'sad';
     return moodFace;
   }
 
@@ -7647,6 +8285,46 @@ button:focus-visible {
    * おうちの場面。
    * view: { t, hour, state, anim:{type, age}, hearts:[{x,y,age}] }
    */
+  /*
+   * おそらに いる ねこ: くもの うえで、うっすら すけて ふわふわ ういている(こわく しない)。
+   * すけた 絵に するため、いちど 別の 紙(画面に出さない canvas)に 描いてから うすく 重ねる。
+   */
+  var skyPaper = null;
+  function drawSkyCat(ctx, st, x, y, t) {
+    var bob = Math.sin(t * 1.2) * 4;
+    glowDot(ctx, x, y - 52 + bob, 84, '#FFF4C8', 0.5);
+    if (!skyPaper && typeof document !== 'undefined') {
+      skyPaper = document.createElement('canvas');
+      skyPaper.width = 400;
+      skyPaper.height = 400;
+    }
+    if (skyPaper) {
+      var pc = skyPaper.getContext('2d');
+      pc.setTransform(2, 0, 0, 2, 0, 0);
+      pc.clearRect(0, 0, 200, 200);
+      drawCat(pc, 100, 170, { coat: st.coat, stage: st.stage, pose: 'sit', t: t, face: 'happy', outfit: st.outfit, growth: L.lookOf(st), eye: st.salon.eye, shadow: false });
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(skyPaper, x - 100, y - 186 + bob, 200, 200);
+      ctx.restore();
+    }
+    // くも
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = radGrad(ctx, x - 10, y - 26 + bob, 4, x, y - 14 + bob, 60, [0, '#FFFFFF', 0.7, '#F4F8FF', 1, '#DCE6F6']);
+    ctx.beginPath();
+    ctx.ellipse(x - 30, y - 14 + bob, 22, 12, 0, 0, TAU);
+    ctx.ellipse(x, y - 18 + bob, 28, 15, 0, 0, TAU);
+    ctx.ellipse(x + 30, y - 13 + bob, 21, 11, 0, 0, TAU);
+    ctx.ellipse(x, y - 8 + bob, 46, 10, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    softShadow(ctx, x, y + 6, 34, 5, 0.1);
+    drawSparkle(ctx, x - 52, y - 70 + Math.sin(t * 2.2) * 4, 5, 0.9, '#FFE58A');
+    drawSparkle(ctx, x + 50, y - 96 + Math.cos(t * 1.8) * 4, 4, 0.85, '#ffffff');
+    drawSparkle(ctx, x + 38, y - 38 + Math.sin(t * 2.8 + 1) * 3, 3.2, 0.8, '#FFE58A');
+  }
+
   // るすばん中の ねこ の いばしょ(かぞく の いばしょ と 重ならない、奥の ほう)
   var MATE_SPOTS = [
     { x: 280, dy: 34, pose: 'sit', scale: 0.62 },
@@ -7683,6 +8361,8 @@ button:focus-visible {
     if (st) {
       var face = faceFor(L.moodFace(st));
       var base = { coat: st.coat, stage: st.stage, t: t, outfit: st.outfit, growth: L.lookOf(st), eye: st.salon.eye };
+      if (st.gone || st.empty) base.hidden = true;
+      if (st.gone) drawSkyCat(ctx, st, 196, FLOOR_Y + 86, t);
       var catX = 196;
       var catY = FLOOR_Y + 86;
       /*
@@ -7692,10 +8372,12 @@ button:focus-visible {
        */
       // いっしょに くらす ほかの ねこ(るすばん中)。奥の かべぎわ に いる。主人公より 奥なので 先に描く
       L.catList(st)
-        .slice(1)
+        .filter(function (m) {
+          return !m.active;
+        })
         .forEach(function (m, i) {
           var sp = MATE_SPOTS[i];
-          if (!sp) return;
+          if (!sp || m.hunger.stage === 'gone') return;
           drawCat(ctx, sp.x, FLOOR_Y + sp.dy, { coat: m.coat, stage: m.stage, pose: m.sleeping ? 'sleep' : sp.pose, t: t, seed: 20 + m.id, scale: sp.scale, face: 'happy', outfit: m.outfit, growth: m.look, eye: m.eye });
         });
       var fam = st.family;
@@ -8909,6 +9591,515 @@ button:focus-visible {
    * 街の場面。
    * view: { t, hour, state, camX, facing, moving, phase, target, floaters:[{x,text,age,color}] }
    */
+  /* ---------- おでかけ先: うみべ ---------- */
+
+  var HZ = 168; // すいへいせん の 高さ
+  // 奥(空 → しま → うみ → なみ)と すなはま。画面に 対して 描く(奥ほど ゆっくり ながれる)
+  function drawBeachBack(ctx, env, camX, t) {
+    var i;
+    drawSky(ctx, env, t, 0, 0, W, HZ + 4, camX * 0.04);
+    // とおくの しま
+    var ix = 300 - camX * 0.06;
+    var isl = new Path2D();
+    isl.moveTo(ix - 90, HZ + 1);
+    isl.bezierCurveTo(ix - 60, HZ - 26, ix - 20, HZ - 40, ix + 10, HZ - 30);
+    isl.bezierCurveTo(ix + 40, HZ - 44, ix + 80, HZ - 18, ix + 110, HZ + 1);
+    isl.closePath();
+    shape(ctx, isl, linGrad(ctx, 0, HZ - 44, 0, HZ, [0, mix('#9FD3B8', '#27355f', env.dark * 0.8), 1, mix('#6FB5A6', '#1b2748', env.dark * 0.8)]));
+    // うみ(奥は ふかい 青、手前は あさい みどり)
+    ctx.fillStyle = linGrad(ctx, 0, HZ, 0, GY, [0, '#2B7FC4', 0.3, '#46A8DE', 0.75, '#8FDCEB', 1, '#D3F5F2']);
+    ctx.fillRect(0, HZ, W, GY - HZ);
+    ctx.fillStyle = linGrad(ctx, 0, HZ - 3, 0, HZ + 12, [0, 'rgba(255,255,255,0.6)', 1, 'rgba(255,255,255,0)']);
+    ctx.fillRect(0, HZ - 3, W, 15);
+    // ヨット
+    var bx = ((((520 - camX * 0.14 + t * 3) % (W + 160)) + (W + 160)) % (W + 160)) - 80;
+    shape(ctx, polyPath([bx - 11, HZ + 9, bx + 12, HZ + 9, bx + 8, HZ + 14, bx - 8, HZ + 14]), '#F6F1E6', 'rgba(60,70,90,0.6)', 0.8);
+    shape(ctx, polyPath([bx, HZ - 12, bx, HZ + 8, bx + 12, HZ + 8]), linGrad(ctx, bx, 0, bx + 12, 0, [0, '#FFFFFF', 1, '#E3ECF5']), 'rgba(60,70,90,0.5)', 0.7);
+    shape(ctx, polyPath([bx - 2, HZ - 7, bx - 2, HZ + 8, bx - 10, HZ + 8]), '#FF9A8A', 'rgba(120,50,40,0.5)', 0.7);
+    // ひかりの すじ(手前ほど 長く、はやく ながれる)
+    for (i = 0; i < 24; i++) {
+      var gy = HZ + 6 + i * i * 0.145;
+      var span = W + 100;
+      var gx = ((((hash(i, 71) * 700 - camX * (0.1 + i * 0.022) + t * (4 + i * 0.5)) % span) + span) % span) - 50;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.22 + hash(i, 72) * 0.35).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, 5 + i * 0.9, 0.8 + i * 0.03, 0, 0, TAU);
+      ctx.fill();
+    }
+    // すなはま
+    ctx.fillStyle = linGrad(ctx, 0, GY - 8, 0, H, [0, '#FCEFCB', 0.3, '#F4DEA9', 1, '#DDBA7A']);
+    ctx.fillRect(0, GY - 8, W, H - GY + 8);
+    // なみ(よせて かえす)と、ぬれた すな
+    var reach = Math.sin(t * 0.8) * 5;
+    ctx.fillStyle = linGrad(ctx, 0, GY - 10, 0, GY + 16, [0, 'rgba(160,125,80,0.42)', 1, 'rgba(160,125,80,0)']);
+    ctx.fillRect(0, GY - 10, W, 26);
+    var foam = new Path2D();
+    var x;
+    foam.moveTo(-4, GY - 22);
+    for (x = -4; x <= W + 12; x += 12) foam.lineTo(x, GY - 6 + reach + Math.sin((x + camX) * 0.045 + t * 1.3) * 2.6 + Math.sin((x + camX) * 0.11 - t * 0.7) * 1.3);
+    foam.lineTo(W + 12, GY - 22);
+    foam.closePath();
+    ctx.fillStyle = linGrad(ctx, 0, GY - 22, 0, GY + 2, [0, 'rgba(211,245,242,1)', 0.55, 'rgba(235,252,250,1)', 1, 'rgba(255,255,255,1)']);
+    ctx.fill(foam);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (x = -4; x <= W + 12; x += 12) {
+      var wy = GY - 20 + reach * 0.5 + Math.sin((x + camX) * 0.05 - t * 1.1) * 2;
+      if (x === -4) ctx.moveTo(x, wy);
+      else ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+    // すなの つぶ と かいがら
+    for (i = 0; i < 70; i++) {
+      var sx = ((((hash(i, 81) * 1100 - camX) % 1100) + 1100) % 1100) - 100;
+      var sy = GY + 10 + hash(i, 82) * (H - GY - 14);
+      ctx.fillStyle = hash(i, 83) > 0.5 ? 'rgba(255,255,255,0.5)' : 'rgba(170,130,80,0.3)';
+      ctx.fillRect(sx, sy, 1.6 + hash(i, 84) * 1.6, 1);
+    }
+  }
+  function drawPalm(ctx, x, y, s, seed, t) {
+    softShadow(ctx, x + 14 * s, y + 4, 34 * s, 6 * s, 0.2);
+    var lean = (hash(seed, 31) - 0.5) * 34 * s;
+    var topX = x + lean;
+    var topY = y - 118 * s;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#6B4A2C';
+    ctx.lineWidth = 11 * s;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x - lean * 0.4, y - 60 * s, topX, topY);
+    ctx.stroke();
+    ctx.strokeStyle = linGrad(ctx, x - 6 * s, 0, x + 6 * s, 0, [0, '#C89A62', 0.6, '#A67A46', 1, '#7A5630']);
+    ctx.lineWidth = 8.5 * s;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(90,60,30,0.45)';
+    ctx.lineWidth = 1;
+    for (var r = 1; r < 9; r++) {
+      var k = r / 9;
+      var rx = (1 - k) * (1 - k) * x + 2 * (1 - k) * k * (x - lean * 0.4) + k * k * topX;
+      var ry = (1 - k) * (1 - k) * y + 2 * (1 - k) * k * (y - 60 * s) + k * k * topY;
+      ctx.beginPath();
+      ctx.moveTo(rx - 4.5 * s, ry + 1);
+      ctx.lineTo(rx + 4.5 * s, ry - 1);
+      ctx.stroke();
+    }
+    ctx.restore();
+    var sway = Math.sin(t * 1.1 + seed) * 0.05;
+    for (var i = 0; i < 7; i++) {
+      var a = -Math.PI / 2 + (i - 3) * 0.52 + sway * (i - 3);
+      var len = (54 + hash(seed + i, 32) * 14) * s;
+      var ex = topX + Math.cos(a) * len;
+      var ey = topY + Math.sin(a) * len * 0.62 + Math.abs(i - 3) * 9 * s;
+      var leaf = new Path2D();
+      leaf.moveTo(topX, topY);
+      leaf.quadraticCurveTo(topX + Math.cos(a) * len * 0.55, topY + Math.sin(a) * len * 0.8 - 10 * s, ex, ey);
+      leaf.quadraticCurveTo(topX + Math.cos(a) * len * 0.5, topY + Math.sin(a) * len * 0.45 + 7 * s, topX, topY);
+      shape(ctx, leaf, linGrad(ctx, topX, topY - 30 * s, topX, topY + 40 * s, [0, '#8FD36A', 0.5, '#4FA650', 1, '#2F7A42']), 'rgba(30,80,45,0.55)', 0.9);
+    }
+    shape(ctx, ellPath(topX - 4 * s, topY + 5 * s, 5 * s, 5 * s), ballGrad(ctx, topX - 4 * s, topY + 5 * s, 5 * s, '#B9864E', '#7A5228', '#4A2E14'));
+    shape(ctx, ellPath(topX + 5 * s, topY + 6 * s, 4.5 * s, 4.5 * s), ballGrad(ctx, topX + 5 * s, topY + 6 * s, 4.5 * s, '#B9864E', '#7A5228', '#4A2E14'));
+  }
+  function drawParasol(ctx, x, y, seed) {
+    var colors = [['#FF8A7A', '#FFF6EA'], ['#6FB8E8', '#FFF6EA'], ['#FFD15C', '#FFF6EA'], ['#8ED9A4', '#FFF6EA']];
+    var c = colors[Math.floor(hash(seed, 41) * colors.length) % colors.length];
+    softShadow(ctx, x + 6, y + 8, 40, 7, 0.22);
+    // タオル
+    shape(ctx, polyPath([x - 34, y + 6, x + 8, y + 2, x + 14, y + 12, x - 30, y + 17]), linGrad(ctx, x - 34, 0, x + 14, 0, [0, '#FFFFFF', 1, '#E9F4FA']), 'rgba(90,110,130,0.45)', 0.8, function () {
+      ctx.fillStyle = alpha(c[0], 0.75);
+      for (var k = 0; k < 4; k++) ctx.fillRect(x - 30 + k * 12, y, 5, 20);
+    });
+    shape(ctx, rrPath(x + 16, y - 76, 3, 86, 1.5), linGrad(ctx, x + 16, 0, x + 19, 0, [0, '#F4F4F0', 1, '#A9ADB2']), 'rgba(70,70,80,0.5)', 0.7);
+    var top = new Path2D();
+    top.moveTo(x - 30, y - 62);
+    top.quadraticCurveTo(x + 17, y - 112, x + 66, y - 62);
+    top.quadraticCurveTo(x + 17, y - 72, x - 30, y - 62);
+    top.closePath();
+    shape(ctx, top, c[1], 'rgba(110,80,60,0.6)', 1.1, function () {
+      ctx.fillStyle = c[0];
+      for (var k = 0; k < 4; k++) {
+        ctx.beginPath();
+        ctx.moveTo(x + 17.5, y - 96);
+        ctx.lineTo(x - 30 + k * 26, y - 58);
+        ctx.lineTo(x - 18 + k * 26, y - 58);
+        ctx.fill();
+      }
+      ctx.fillStyle = linGrad(ctx, x - 30, 0, x + 66, 0, [0, 'rgba(255,255,255,0.25)', 0.5, 'rgba(255,255,255,0)', 1, 'rgba(60,40,40,0.22)']);
+      ctx.fillRect(x - 32, y - 112, 100, 56);
+    });
+  }
+  function drawBusStop(ctx, G, x) {
+    softShadow(ctx, x, GY + 12, 46, 7, 0.2);
+    // やねつきの まちあい
+    shape(ctx, rrPath(x - 40, GY - 70, 3.5, 78, 1.5), '#8FA3B4', 'rgba(50,60,75,0.6)', 0.8);
+    shape(ctx, rrPath(x + 22, GY - 70, 3.5, 78, 1.5), '#8FA3B4', 'rgba(50,60,75,0.6)', 0.8);
+    shape(ctx, rrPath(x - 38, GY - 62, 62, 44, 3), linGrad(ctx, 0, GY - 62, 0, GY - 18, [0, 'rgba(210,235,250,0.75)', 1, 'rgba(170,210,235,0.55)']), 'rgba(80,110,140,0.5)', 0.8);
+    shape(ctx, polyPath([x - 50, GY - 70, x + 34, GY - 70, x + 30, GY - 80, x - 46, GY - 80]), linGrad(ctx, 0, GY - 80, 0, GY - 70, [0, '#5FA8D8', 1, '#3B7FB4']), 'rgba(30,60,95,0.7)', 1);
+    shape(ctx, rrPath(x - 34, GY - 12, 54, 6, 2), linGrad(ctx, 0, GY - 12, 0, GY - 6, [0, '#E8C99A', 1, '#B98F5C']), 'rgba(90,60,30,0.6)', 0.8);
+    shape(ctx, rrPath(x - 30, GY - 6, 4, 12, 1), '#8A6A44');
+    shape(ctx, rrPath(x + 12, GY - 6, 4, 12, 1), '#8A6A44');
+    // バスていの しるし
+    shape(ctx, rrPath(x + 44, GY - 92, 3.5, 100, 1.5), linGrad(ctx, x + 44, 0, x + 47.5, 0, [0, '#C9D2DA', 1, '#7C8894']), 'rgba(50,60,75,0.6)', 0.8);
+    shape(ctx, ellPath(x + 45.5, GY - 100, 15, 15), radGrad(ctx, x + 41, GY - 105, 2, x + 45.5, GY - 100, 16, [0, '#8FD0F5', 0.6, '#3F8FD6', 1, '#25609E']), '#FFFFFF', 2.2);
+    text(ctx, 'バス', x + 45.5, GY - 99.5, 10, '#FFFFFF');
+  }
+  function drawShoreSpot(ctx, x, t) {
+    // すなの おしろ と ビーチボール、カニ
+    softShadow(ctx, x - 40, GY + 12, 30, 6, 0.2);
+    shape(ctx, polyPath([x - 66, GY + 10, x - 14, GY + 10, x - 20, GY - 14, x - 60, GY - 14]), linGrad(ctx, x - 66, 0, x - 14, 0, [0, '#F7DFA8', 0.6, '#E6C27E', 1, '#C49A58']), 'rgba(130,95,50,0.7)', 1);
+    shape(ctx, rrPath(x - 52, GY - 34, 24, 22, 2), linGrad(ctx, x - 52, 0, x - 28, 0, [0, '#F7DFA8', 1, '#CDA464']), 'rgba(130,95,50,0.7)', 1);
+    ctx.fillStyle = 'rgba(110,80,40,0.8)';
+    ctx.fillRect(x - 43, GY - 4, 7, 14);
+    for (var k = 0; k < 3; k++) shape(ctx, rrPath(x - 52 + k * 9, GY - 39, 6, 6, 1), '#EFD194', 'rgba(130,95,50,0.7)', 0.8);
+    shape(ctx, polyPath([x - 40, GY - 50, x - 40, GY - 38, x - 30, GY - 44]), '#FF7A6B', 'rgba(140,50,40,0.7)', 0.8);
+    var bob = Math.abs(Math.sin(t * 2.2)) * 5;
+    softShadow(ctx, x + 34, GY + 12, 14, 3.5, 0.22);
+    shape(ctx, ellPath(x + 34, GY - 4 - bob, 14, 14), radGrad(ctx, x + 29, GY - 10 - bob, 2, x + 34, GY - 4 - bob, 15, [0, '#FFFFFF', 0.5, '#F4F6FA', 1, '#BFC9D6']), 'rgba(80,90,110,0.6)', 1, function () {
+      ctx.fillStyle = '#FF8A7A';
+      ctx.beginPath();
+      ctx.moveTo(x + 34, GY - 4 - bob);
+      ctx.arc(x + 34, GY - 4 - bob, 15, -2.4, -1.3);
+      ctx.fill();
+      ctx.fillStyle = '#6FB8E8';
+      ctx.beginPath();
+      ctx.moveTo(x + 34, GY - 4 - bob);
+      ctx.arc(x + 34, GY - 4 - bob, 15, -0.3, 0.8);
+      ctx.fill();
+      ctx.fillStyle = '#FFD15C';
+      ctx.beginPath();
+      ctx.moveTo(x + 34, GY - 4 - bob);
+      ctx.arc(x + 34, GY - 4 - bob, 15, 1.9, 3);
+      ctx.fill();
+    });
+    var cx = x + 2 + Math.sin(t * 1.4) * 8;
+    shape(ctx, ellPath(cx, GY + 14, 7, 4.5), radGrad(ctx, cx - 2, GY + 12, 1, cx, GY + 14, 8, [0, '#FFA08A', 1, '#D9503C']), 'rgba(120,40,30,0.8)', 0.9);
+    ctx.strokeStyle = '#C2462F';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, GY + 12);
+    ctx.lineTo(cx - 11, GY + 8);
+    ctx.moveTo(cx + 6, GY + 12);
+    ctx.lineTo(cx + 11, GY + 8);
+    ctx.stroke();
+    ctx.fillStyle = '#2B2530';
+    ctx.fillRect(cx - 3, GY + 9, 1.6, 2.2);
+    ctx.fillRect(cx + 1.5, GY + 9, 1.6, 2.2);
+  }
+  function drawBeachHut(ctx, G, x, t) {
+    softShadow(ctx, x, GY + 12, 84, 10, 0.24);
+    // たかゆか の あし
+    for (var k = -1; k <= 1; k++) shape(ctx, rrPath(x + k * 58 - 4, GY - 12, 8, 24, 2), linGrad(ctx, x + k * 58 - 4, 0, x + k * 58 + 4, 0, [0, '#B98F5C', 1, '#7A5630']), 'rgba(70,45,20,0.7)', 0.8);
+    shape(ctx, rrPath(x - 72, GY - 86, 144, 78, 3), linGrad(ctx, x - 72, GY - 86, x + 72, GY - 8, [0, '#FBE7C2', 0.6, '#EBCB94', 1, '#CFA868']), 'rgba(110,75,40,0.7)', 1.2, function () {
+      ctx.strokeStyle = 'rgba(140,100,55,0.35)';
+      ctx.lineWidth = 1;
+      for (var r = 0; r < 7; r++) {
+        ctx.beginPath();
+        ctx.moveTo(x - 72, GY - 76 + r * 11);
+        ctx.lineTo(x + 72, GY - 76 + r * 11);
+        ctx.stroke();
+      }
+    });
+    // まど(カウンター)
+    var on = G.env.dark > 0.4;
+    shape(ctx, rrPath(x - 52, GY - 66, 62, 34, 3), on ? linGrad(ctx, 0, GY - 66, 0, GY - 32, [0, '#FFE9A8', 1, '#FFC46B']) : linGrad(ctx, 0, GY - 66, 0, GY - 32, [0, '#5B4632', 1, '#8A6A4A']), 'rgba(90,60,30,0.8)', 1.2);
+    shape(ctx, rrPath(x - 56, GY - 34, 70, 6, 2), linGrad(ctx, 0, GY - 34, 0, GY - 28, [0, '#F4E2BE', 1, '#B98F5C']), 'rgba(90,60,30,0.7)', 0.9);
+    // かきごおり の はた
+    shape(ctx, rrPath(x + 26, GY - 70, 30, 44, 2), '#FFFFFF', 'rgba(70,100,140,0.6)', 0.9, function () {
+      ctx.fillStyle = 'rgba(95,168,216,0.25)';
+      ctx.fillRect(x + 26, GY - 40, 30, 14);
+    });
+    text(ctx, '氷', x + 41, GY - 50, 20, '#E5484D');
+    // しましま の ひさし
+    var aw = polyPath([x - 84, GY - 84, x + 84, GY - 84, x + 92, GY - 66, x - 92, GY - 66]);
+    shape(ctx, aw, '#FFF6EA', 'rgba(120,70,50,0.7)', 1.1, function () {
+      ctx.fillStyle = '#FF8A7A';
+      for (var q = -5; q < 6; q += 2) ctx.fillRect(x + q * 17 - 8, GY - 86, 17, 22);
+      ctx.fillStyle = linGrad(ctx, 0, GY - 84, 0, GY - 66, [0, 'rgba(255,255,255,0.3)', 1, 'rgba(80,40,30,0.2)']);
+      ctx.fillRect(x - 94, GY - 86, 188, 22);
+    });
+    // かやぶき の やね
+    var roof = polyPath([x - 90, GY - 84, x, GY - 132, x + 90, GY - 84]);
+    shape(ctx, roof, linGrad(ctx, x - 90, GY - 132, x + 90, GY - 84, [0, '#E9C877', 0.5, '#CFA24C', 1, '#9C7430']), 'rgba(110,75,30,0.75)', 1.2, function () {
+      ctx.strokeStyle = 'rgba(120,85,35,0.4)';
+      ctx.lineWidth = 1;
+      for (var q = -8; q <= 8; q++) {
+        ctx.beginPath();
+        ctx.moveTo(x + q * 5, GY - 132);
+        ctx.lineTo(x + q * 11, GY - 84);
+        ctx.stroke();
+      }
+    });
+    shape(ctx, rrPath(x - 44, GY - 112, 88, 18, 4), linGrad(ctx, 0, GY - 112, 0, GY - 94, [0, '#FFFDF6', 1, '#F1E2C6']), 'rgba(110,75,40,0.8)', 1.1);
+    text(ctx, 'うみのいえ', x, GY - 102.5, 12, '#A8572E');
+    if (on) {
+      G.glows.push([x - 21, GY - 50, 70, '#ffd98a', 0.6]);
+      G.cones.push([x - 21, GY - 40]);
+    }
+  }
+  function drawLighthouse(ctx, G, x, t) {
+    softShadow(ctx, x, GY + 12, 70, 10, 0.26);
+    // いわば
+    var rock = new Path2D();
+    rock.moveTo(x - 74, GY + 12);
+    rock.bezierCurveTo(x - 66, GY - 18, x - 34, GY - 30, x - 8, GY - 24);
+    rock.bezierCurveTo(x + 24, GY - 34, x + 62, GY - 16, x + 76, GY + 12);
+    rock.closePath();
+    shape(ctx, rock, linGrad(ctx, x - 74, GY - 30, x + 76, GY + 12, [0, '#B7B0A6', 0.5, '#8E877E', 1, '#5F5A54']), 'rgba(50,45,40,0.7)', 1.1);
+    // とう
+    var tower = polyPath([x - 20, GY - 20, x + 20, GY - 20, x + 13, GY - 168, x - 13, GY - 168]);
+    shape(ctx, tower, linGrad(ctx, x - 20, 0, x + 20, 0, [0, '#FFFFFF', 0.55, '#F1F1EC', 1, '#B9BCC2']), 'rgba(70,75,90,0.75)', 1.2, function () {
+      ctx.fillStyle = linGrad(ctx, x - 20, 0, x + 20, 0, [0, '#FF7A6B', 0.55, '#E5484D', 1, '#A82B33']);
+      ctx.fillRect(x - 22, GY - 64, 44, 24);
+      ctx.fillRect(x - 22, GY - 132, 44, 24);
+    });
+    shape(ctx, rrPath(x - 5, GY - 42, 10, 22, 5), '#4A3B32', 'rgba(40,30,25,0.8)', 0.9);
+    shape(ctx, rrPath(x - 4, GY - 96, 8, 11, 3), '#5E7FA8', 'rgba(40,50,70,0.8)', 0.8);
+    // てすり と あかりの へや
+    shape(ctx, rrPath(x - 20, GY - 174, 40, 6, 2), linGrad(ctx, 0, GY - 174, 0, GY - 168, [0, '#6B7280', 1, '#3C424E']), 'rgba(30,35,45,0.8)', 0.9);
+    shape(ctx, rrPath(x - 11, GY - 196, 22, 22, 2), linGrad(ctx, x - 11, 0, x + 11, 0, [0, '#FFF9D6', 0.5, '#FFE27A', 1, '#F0B93C']), 'rgba(90,70,20,0.8)', 1);
+    ctx.strokeStyle = 'rgba(90,70,20,0.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, GY - 196);
+    ctx.lineTo(x - 4, GY - 174);
+    ctx.moveTo(x + 4, GY - 196);
+    ctx.lineTo(x + 4, GY - 174);
+    ctx.stroke();
+    shape(ctx, polyPath([x - 15, GY - 196, x + 15, GY - 196, x, GY - 214]), linGrad(ctx, x - 15, 0, x + 15, 0, [0, '#FF7A6B', 1, '#A82B33']), 'rgba(90,25,30,0.8)', 1);
+    shape(ctx, ellPath(x, GY - 216, 2.5, 2.5), '#FFD54A', 'rgba(120,80,10,0.8)', 0.8);
+    G.glows.push([x, GY - 185, 70, '#fff1b0', 0.7]);
+    G.beams.push([x, GY - 185, t]);
+  }
+  function drawBeachProps(ctx, G, area, viewL, viewR, t) {
+    var spots = area.spots;
+    var i, q;
+    function near(px, clear) {
+      for (q = 0; q < spots.length; q++) if (Math.abs(spots[q].x - px) < clear) return true;
+      return false;
+    }
+    for (i = Math.floor(viewL / 390); i <= Math.floor(viewR / 390); i++) {
+      var px = i * 390 + 250 + hash(i, 33) * 110;
+      if (px < 60 || px > area.width - 40 || near(px, 150)) continue;
+      drawPalm(ctx, px, GY + 6, 0.92 + hash(i, 34) * 0.25, i, t);
+    }
+    for (i = Math.floor(viewL / 520); i <= Math.floor(viewR / 520); i++) {
+      var ux = i * 520 + 520 + hash(i, 43) * 130;
+      if (ux < 260 || ux > area.width - 200 || near(ux, 170)) continue;
+      drawParasol(ctx, ux, GY + 2, i);
+    }
+    for (i = 0; i < spots.length; i++) {
+      var sp = spots[i];
+      if (sp.x < viewL - 140 || sp.x > viewR + 140) continue;
+      if (sp.kind === 'home') drawBusStop(ctx, G, sp.x);
+      else if (sp.kind === 'fun') drawShoreSpot(ctx, sp.x, t);
+      else if (sp.kind === 'rest') drawBeachHut(ctx, G, sp.x, t);
+      else if (sp.kind === 'goal') drawLighthouse(ctx, G, sp.x, t);
+    }
+  }
+
+  /* ---------- おでかけ先: 山手線の まちなみ ---------- */
+
+  // とおくの ビル(2まい)。奥ほど うすく、ゆっくり ながれる
+  function drawCityBack(ctx, env, camX, t) {
+    drawSky(ctx, env, t, 0, 0, W, GY, camX * 0.04);
+    var layers = [
+      { par: 0.1, step: 44, base: 34, vary: 60, a: '#C9D7EA', b: '#2a3566', salt: 61 },
+      { par: 0.24, step: 58, base: 56, vary: 84, a: '#A9BCD8', b: '#1c2552', salt: 64 }
+    ];
+    for (var li = 0; li < layers.length; li++) {
+      var ly = layers[li];
+      var off = camX * ly.par;
+      var first = Math.floor(off / ly.step) - 1;
+      var col = mix(ly.a, ly.b, env.dark * 0.85);
+      for (var i = first; i < first + Math.ceil(W / ly.step) + 3; i++) {
+        var bx = i * ly.step - off;
+        var bw = ly.step * (0.62 + hash(i, ly.salt) * 0.34);
+        var bh = ly.base + hash(i, ly.salt + 1) * ly.vary;
+        ctx.fillStyle = linGrad(ctx, bx, 0, bx + bw, 0, [0, col, 1, mix(col, '#1a2040', 0.18)]);
+        ctx.fillRect(bx, GY - bh, bw, bh);
+        if (hash(i, ly.salt + 2) > 0.7) ctx.fillRect(bx + bw * 0.3, GY - bh - 10, 3, 10);
+        // まど(よるは あかりが つく)
+        var lit = env.dark > 0.4;
+        ctx.fillStyle = lit ? 'rgba(255,226,150,' + (0.55 + li * 0.2) + ')' : 'rgba(255,255,255,' + (0.16 + li * 0.08) + ')';
+        for (var wy = GY - bh + 7; wy < GY - 8; wy += 9) {
+          for (var wx = bx + 4; wx < bx + bw - 5; wx += 7) {
+            if (hash(Math.floor(wx + i * 31), Math.floor(wy) + li) > (lit ? 0.55 : 0.25)) ctx.fillRect(wx, wy, 3.4, 4.6);
+          }
+        }
+      }
+    }
+    ctx.fillStyle = linGrad(ctx, 0, GY - 60, 0, GY, [0, 'rgba(255,255,255,0)', 1, 'rgba(255,255,255,' + (0.28 * (1 - env.dark)).toFixed(2) + ')']);
+    ctx.fillRect(0, GY - 60, W, 60);
+    drawGround(ctx, env, camX);
+  }
+  // えき の たてもの(なまえ の かんばん つき)
+  function drawStation(ctx, G, x, st, arrive) {
+    softShadow(ctx, x, GY + 12, 104, 11, 0.26);
+    shape(ctx, rrPath(x - 92, GY - 118, 184, 118, 3), linGrad(ctx, x - 92, GY - 118, x + 92, GY, [0, '#FFF8EA', 0.6, '#F3E6CE', 1, '#D9C3A0']), 'rgba(110,85,60,0.7)', 1.2, function () {
+      ctx.fillStyle = 'rgba(150,120,85,0.2)';
+      for (var r = 0; r < 6; r++) ctx.fillRect(x - 92, GY - 104 + r * 18, 184, 1);
+      ctx.fillStyle = linGrad(ctx, x + 20, 0, x + 92, 0, [0, 'rgba(90,60,40,0)', 1, 'rgba(90,60,40,0.18)']);
+      ctx.fillRect(x + 20, GY - 118, 72, 118);
+    });
+    var on = G.env.dark > 0.4;
+    // いりぐち
+    shape(ctx, rrPath(x - 44, GY - 58, 88, 58, 4), on ? linGrad(ctx, 0, GY - 58, 0, GY, [0, '#FFE9A8', 1, '#FFCB7A']) : linGrad(ctx, 0, GY - 58, 0, GY, [0, '#4B5566', 1, '#707C90']), 'rgba(70,60,50,0.8)', 1.2, function () {
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(x - 1.5, GY - 58, 3, 58);
+      // かいさつ
+      for (var k = -1; k <= 1; k++) shape(ctx, rrPath(x + k * 26 - 5, GY - 20, 10, 20, 2), linGrad(ctx, x + k * 26 - 5, 0, x + k * 26 + 5, 0, [0, '#E6EAF0', 1, '#9AA4B2']), 'rgba(50,55,70,0.7)', 0.8);
+    });
+    // まど
+    for (var q = -1; q <= 1; q += 2) {
+      shape(ctx, rrPath(x + q * 68 - 13, GY - 54, 26, 30, 3), on ? '#FFE9A8' : linGrad(ctx, 0, GY - 54, 0, GY - 24, [0, '#BFE0F5', 1, '#8FBFDF']), 'rgba(90,75,60,0.8)', 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.fillRect(x + q * 68 - 10, GY - 51, 6, 22);
+    }
+    // ひさし と やね
+    shape(ctx, polyPath([x - 56, GY - 66, x + 56, GY - 66, x + 62, GY - 58, x - 62, GY - 58]), linGrad(ctx, 0, GY - 66, 0, GY - 58, [0, '#8A9AAE', 1, '#5B6A7E']), 'rgba(40,50,65,0.8)', 1);
+    shape(ctx, polyPath([x - 100, GY - 118, x + 100, GY - 118, x + 94, GY - 130, x - 94, GY - 130]), linGrad(ctx, 0, GY - 130, 0, GY - 118, [0, '#9C6B4A', 1, '#6E4630']), 'rgba(60,35,20,0.8)', 1.1);
+    // とけい
+    shape(ctx, ellPath(x + 70, GY - 92, 11, 11), radGrad(ctx, x + 67, GY - 95, 1, x + 70, GY - 92, 12, [0, '#FFFFFF', 1, '#E6E0D2']), 'rgba(80,60,40,0.85)', 1.6);
+    ctx.strokeStyle = '#4A3B32';
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + 70, GY - 92);
+    ctx.lineTo(x + 70, GY - 99);
+    ctx.moveTo(x + 70, GY - 92);
+    ctx.lineTo(x + 75, GY - 90);
+    ctx.stroke();
+    // なまえ の かんばん(この ゲームの デザイン。実物の えき の かんばん とは ちがう)
+    shape(ctx, rrPath(x - 78, GY - 112, 132, 40, 6), linGrad(ctx, 0, GY - 112, 0, GY - 72, [0, '#FFFFFF', 1, '#F4EEE0']), 'rgba(90,60,40,0.85)', 1.6);
+    shape(ctx, rrPath(x - 78, GY - 82, 132, 10, 3), arrive ? linGrad(ctx, x - 78, 0, x + 54, 0, [0, '#FFB46B', 1, '#F0823C']) : linGrad(ctx, x - 78, 0, x + 54, 0, [0, '#6FA2E0', 1, '#3F6FB4']));
+    var size = 17;
+    ctx.font = 'bold ' + size + 'px ' + FONT;
+    while (size > 9 && ctx.measureText(st.kana).width > 120) {
+      size -= 1;
+      ctx.font = 'bold ' + size + 'px ' + FONT;
+    }
+    text(ctx, st.kana, x - 12, GY - 98, size, '#3B2F2A');
+    ctx.font = 'bold 9px ' + FONT;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(st.kanji + ' えき', x - 12, GY - 75.5);
+    if (on) {
+      G.glows.push([x, GY - 30, 90, '#ffd98a', 0.6]);
+      G.cones.push([x, GY - 40]);
+    }
+  }
+  // こうかの せんろ と、はしる でんしゃ(色や 形は この ゲームの もの)
+  function drawViaduct(ctx, G, area, viewL, viewR, t) {
+    var deckY = GY - 150;
+    var on = G.env.dark > 0.4;
+    var i;
+    // でんしゃ
+    var run = area.width + 1100;
+    var tx = ((t * 150) % run) - 550;
+    if (tx + 420 > viewL && tx < viewR) {
+      for (var c = 0; c < 4; c++) {
+        var cx = tx + c * 104;
+        shape(ctx, rrPath(cx, deckY - 38, 100, 36, 7), linGrad(ctx, 0, deckY - 38, 0, deckY - 2, [0, '#FFFDF6', 0.5, '#F1ECE0', 1, '#C9C3B6']), 'rgba(70,70,80,0.75)', 1, function () {
+          ctx.fillStyle = linGrad(ctx, 0, deckY - 14, 0, deckY - 8, [0, '#FFB46B', 1, '#F0823C']);
+          ctx.fillRect(cx, deckY - 14, 100, 6);
+        });
+        for (var wn = 0; wn < 4; wn++) shape(ctx, rrPath(cx + 8 + wn * 22, deckY - 32, 18, 14, 3), on ? '#FFE9A8' : linGrad(ctx, 0, deckY - 32, 0, deckY - 18, [0, '#8FC3E6', 1, '#5B8FBE']), 'rgba(50,60,80,0.7)', 0.8);
+        ctx.fillStyle = '#3C424E';
+        ctx.fillRect(cx + 12, deckY - 3, 18, 4);
+        ctx.fillRect(cx + 70, deckY - 3, 18, 4);
+      }
+      if (on) G.glows.push([tx + 210, deckY - 24, 120, '#ffe9a8', 0.35]);
+    }
+    // かせんの はしら
+    for (i = Math.floor(viewL / 230); i <= Math.floor(viewR / 230); i++) {
+      var px = i * 230 + 60;
+      shape(ctx, rrPath(px - 1.5, deckY - 64, 3, 64, 1), '#6B7280');
+      ctx.fillStyle = '#6B7280';
+      ctx.fillRect(px - 16, deckY - 62, 32, 2.5);
+    }
+    ctx.strokeStyle = 'rgba(70,75,90,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(viewL, deckY - 56);
+    ctx.lineTo(viewR, deckY - 56);
+    ctx.stroke();
+    // せんろ の ゆか
+    ctx.fillStyle = linGrad(ctx, 0, deckY, 0, deckY + 14, [0, '#D8D3C8', 0.5, '#B9B3A6', 1, '#8E887C']);
+    ctx.fillRect(viewL, deckY, viewR - viewL, 14);
+    ctx.fillStyle = 'rgba(60,55,50,0.35)';
+    ctx.fillRect(viewL, deckY + 14, viewR - viewL, 3);
+    // アーチ(こうかした の おみせ)
+    var bay = 132;
+    for (i = Math.floor(viewL / bay); i <= Math.floor(viewR / bay); i++) {
+      var ax = i * bay;
+      shape(ctx, rrPath(ax, deckY + 14, bay, GY - deckY - 14, 0), linGrad(ctx, 0, deckY + 14, 0, GY, [0, '#C9B9A6', 0.5, '#B7A38C', 1, '#94806A']), null, 0, function () {
+        ctx.fillStyle = 'rgba(90,70,50,0.12)';
+        for (var r = 0; r < 12; r++) ctx.fillRect(ax, deckY + 22 + r * 11, bay, 1);
+      });
+      var arch = new Path2D();
+      arch.moveTo(ax + 16, GY);
+      arch.lineTo(ax + 16, GY - 70);
+      arch.quadraticCurveTo(ax + bay / 2, GY - 118, ax + bay - 16, GY - 70);
+      arch.lineTo(ax + bay - 16, GY);
+      arch.closePath();
+      var kind = Math.floor(hash(i, 21) * 4);
+      var shopOn = on && kind !== 3;
+      shape(ctx, arch, shopOn ? linGrad(ctx, 0, GY - 110, 0, GY, [0, '#FFE2A0', 1, '#F5B868']) : linGrad(ctx, 0, GY - 110, 0, GY, [0, '#3E3A40', 1, '#6A6468']), 'rgba(70,55,45,0.8)', 1.4, function () {
+        if (kind === 3) {
+          // シャッター
+          ctx.fillStyle = linGrad(ctx, 0, GY - 110, 0, GY, [0, '#AEB4BE', 1, '#7C838F']);
+          ctx.fillRect(ax + 16, GY - 112, bay - 32, 112);
+          ctx.fillStyle = 'rgba(40,45,55,0.25)';
+          for (var r = 0; r < 14; r++) ctx.fillRect(ax + 16, GY - 104 + r * 8, bay - 32, 1.2);
+        } else {
+          // のれん と かんばん
+          var nc = ['#C8503C', '#3F6FA8', '#4C8A5A'][kind];
+          ctx.fillStyle = nc;
+          ctx.fillRect(ax + 16, GY - 76, bay - 32, 20);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          for (var n = 1; n < 4; n++) ctx.fillRect(ax + 16 + n * ((bay - 32) / 4) - 0.6, GY - 70, 1.2, 14);
+          ctx.fillStyle = 'rgba(40,30,25,0.35)';
+          ctx.fillRect(ax + 28, GY - 34, bay - 56, 34);
+          ctx.fillStyle = shopOn ? 'rgba(255,240,200,0.9)' : 'rgba(255,255,255,0.25)';
+          ctx.fillRect(ax + 32, GY - 30, 14, 10);
+          ctx.fillRect(ax + 52, GY - 30, 14, 10);
+        }
+      });
+      if (shopOn) G.glows.push([ax + bay / 2, GY - 40, 70, '#ffd98a', 0.45]);
+      // はしら
+      shape(ctx, rrPath(ax - 7, deckY + 14, 14, GY - deckY - 14, 0), linGrad(ctx, ax - 7, 0, ax + 7, 0, [0, '#D9CCBA', 0.5, '#B9A994', 1, '#8C7B66']), 'rgba(80,65,50,0.6)', 0.8);
+    }
+  }
+  function drawCityProps(ctx, G, area, viewL, viewR, t) {
+    var spots = area.spots;
+    var i, q;
+    function near(px, clear) {
+      for (q = 0; q < spots.length; q++) if (Math.abs(spots[q].x - px) < clear) return true;
+      return false;
+    }
+    drawViaduct(ctx, G, area, viewL, viewR, t);
+    for (i = Math.floor(viewL / 340); i <= Math.floor(viewR / 340); i++) {
+      var tx = i * 340 + 210 + hash(i, 57) * 60;
+      if (tx < 80 || tx > area.width - 60 || near(tx, 160)) continue;
+      drawTree(ctx, tx, GY, 0.82 + hash(i, 58) * 0.2, i + 7, t, hash(i + area.index * 3, 59) > 0.78 ? 'sakura' : null);
+    }
+    for (i = 0; i < spots.length; i++) {
+      var sp = spots[i];
+      if (sp.x < viewL - 160 || sp.x > viewR + 160) continue;
+      drawStation(ctx, G, sp.x, sp.kind === 'station' ? area.to : area.from, sp.kind === 'station');
+    }
+    for (i = Math.floor(viewL / 470); i <= Math.floor(viewR / 470); i++) {
+      var lx = i * 470 + 380;
+      if (lx > 200 && lx < area.width - 120 && !near(lx, 170)) drawLamp(ctx, G, lx);
+    }
+  }
+  // めじるし(▼)を 出す 高さ
+  function markHeight(area, sp) {
+    if (area.theme === 'beach') return sp.kind === 'goal' ? 236 : sp.kind === 'fun' ? 70 : sp.kind === 'rest' ? 150 : 124;
+    if (area.theme === 'city') return 150;
+    return sp.kind === 'rest' ? 58 : sp.kind === 'park' ? 96 : sp.kind === 'port' ? 72 : 160;
+  }
+
   function drawTown(ctx, view) {
     var t = view.t;
     var env = envAt(view.hour);
@@ -8916,25 +10107,33 @@ button:focus-visible {
     var w = st.walk;
     var camX = view.camX;
     var G = { env: env, glows: [], cones: [], beams: [] };
-    var spots = L.TOWN.spots;
+    var area = L.areaOf(st);
+    var themed = !!area.theme;
+    var spots = area.spots;
     var i;
 
-    drawSky(ctx, env, t, 0, 0, W, GY, camX * 0.04);
-    drawFarLayers(ctx, env, camX, t);
-    drawGround(ctx, env, camX);
+    if (area.theme === 'beach') drawBeachBack(ctx, env, camX, t);
+    else if (area.theme === 'city') drawCityBack(ctx, env, camX, t);
+    else {
+      drawSky(ctx, env, t, 0, 0, W, GY, camX * 0.04);
+      drawFarLayers(ctx, env, camX, t);
+      drawGround(ctx, env, camX);
+    }
 
     ctx.save();
     ctx.translate(-camX, 0);
     var viewL = camX - 260;
     var viewR = camX + W + 260;
+    if (area.theme === 'beach') drawBeachProps(ctx, G, area, viewL, viewR, t);
+    if (area.theme === 'city') drawCityProps(ctx, G, area, viewL, viewR, t);
 
     // みなと(海)は、ほかの建物より先に描く
     var port = spots[spots.length - 1];
-    if (viewR > port.x - 260) drawPort(ctx, G, port.x, t);
+    if (!themed && viewR > port.x - 260) drawPort(ctx, G, port.x, t);
 
     // ふつうの家(スポットの近くには建てない)
     var step = 152;
-    for (i = Math.floor(viewL / step); i <= Math.floor(viewR / step); i++) {
+    for (i = Math.floor(viewL / step); !themed && i <= Math.floor(viewR / step); i++) {
       var hx = i * step + 60 + hash(i, 51) * 26;
       if (hx < -100 || hx > port.x - 300) continue;
       var blocked = false;
@@ -8952,7 +10151,7 @@ button:focus-visible {
       }
     }
     // スポット
-    for (i = 0; i < spots.length; i++) {
+    for (i = 0; !themed && i < spots.length; i++) {
       var sp = spots[i];
       if (sp.x < viewL - 100 || sp.x > viewR + 100) continue;
       if (sp.kind === 'home') drawHomeHouse(ctx, G, sp.x);
@@ -8962,7 +10161,7 @@ button:focus-visible {
       else if (sp.kind === 'shrine') drawShrine(ctx, G, sp.x, t);
     }
     // 街灯
-    for (i = Math.floor(viewL / 470); i <= Math.floor(viewR / 470); i++) {
+    for (i = Math.floor(viewL / 470); !themed && i <= Math.floor(viewR / 470); i++) {
       var lx = i * 470 + 330;
       var nearSpot = false;
       for (var q = 0; q < spots.length; q++) if (Math.abs(spots[q].x - lx) < 190) nearSpot = true;
@@ -8973,7 +10172,7 @@ button:focus-visible {
     if (w) {
       var evNow = st.events.key ? L.findById(L.EVENTS, st.events.key.split('@')[0]) : null;
       // コラボの あいだ 街に いる ゲストの ねこ
-      if (evNow && evNow.guest && L.EVENT_RULE.guestX > viewL && L.EVENT_RULE.guestX < viewR) {
+      if (!themed && evNow && evNow.guest && L.EVENT_RULE.guestX > viewL && L.EVENT_RULE.guestX < viewR) {
         var gx = L.EVENT_RULE.guestX;
         glowDot(ctx, gx, CAT_Y - 50, 60, '#FFF2C8', 0.28 + Math.sin(t * 2) * 0.05);
         drawCat(ctx, gx, CAT_Y - 12, { coat: evNow.guest.coat, stage: 'adult', scale: 0.86, pose: 'sit', t: t, seed: 11, face: 'happy', eye: evNow.guest.eye, outfit: { head: evNow.guest.head, face: evNow.guest.face } });
@@ -9002,7 +10201,7 @@ button:focus-visible {
       if (tg) {
         if (tg.type === 'friend') drawMarker(ctx, tg.pickup.x, CAT_Y - 106, t);
         else if (tg.type === 'guest') drawMarker(ctx, tg.x, CAT_Y - 124, t);
-        else drawMarker(ctx, tg.spot.x, GY - (tg.spot.kind === 'rest' ? 58 : tg.spot.kind === 'park' ? 96 : tg.spot.kind === 'port' ? 72 : 160), t);
+        else drawMarker(ctx, tg.spot.x, GY - markHeight(area, tg.spot), t);
       }
       // じぶんのねこ
       var face = st.stats.energy < 15 ? 'tired' : view.happyUntil > t ? 'happy' : 'normal';
@@ -9076,7 +10275,7 @@ button:focus-visible {
     }
 
     // きせつや イベントの 舞いもの(ゆき・はなびら・おちば など)。画面に 対して 降らせる。
-    var pk = particleFor(view.fx);
+    var pk = area.theme === 'beach' ? null : particleFor(view.fx); // うみべ は いつも なつ の けしき(ゆき などは ふらせない)
     if (pk) drawParticles(ctx, pk[0], t, pk[1]);
 
     // 手前のぼかした草木(奥行きを出すため、ねこより速く流れる)
@@ -9759,7 +10958,9 @@ button:focus-visible {
     moving: false,
     phase: 0,
     target: null,
-    happyUntil: 0
+    happyUntil: 0,
+    autoX: null, // じどうで あるいて むかう 先(なければ null)
+    autoDir: 1
   };
   var input = { left: false, right: false };
   var canvas = $('scene');
@@ -9942,7 +11143,12 @@ button:focus-visible {
     });
     $('sleepLabel').textContent = state.sleeping ? 'おこす' : 'ねる';
     $('sleepIcon').textContent = state.sleeping ? '☀️' : '🌙';
-    $('feeling').textContent = view.mode === 'walk' ? walkHint() : view.mode === 'mini' ? 'さかな +1 ・ きんの さかな +3 ・ ながぐつ −2' : state.name + 'は ' + L.FACE_LINES[L.moodFace(state)];
+    $('feeling').textContent = view.mode === 'walk' ? walkHint() : view.mode === 'mini' ? 'さかな +1 ・ きんの さかな +3 ・ ながぐつ −2' : homeLine();
+    var worry = L.catList(state).some(function (c) {
+      return c.hunger.stage !== 'ok';
+    });
+    $('catMore').textContent = (worry ? '⚠ ' : '') + $('catMore').textContent;
+    $('catMore').classList.toggle('warn', worry);
     var sm = L.stepSummary(state, nowMs());
     $('stepsToday').textContent = L.formatNum(sm.count) + 'ほ';
     $('stepsBar').style.width = Math.round(sm.unitProgress * 100) + '%';
@@ -9969,9 +11175,65 @@ button:focus-visible {
     $('familyBar').style.width = partner ? Math.round(partner.bond) + '%' : '0%';
   }
 
+  // おうちの 画面の ひとこと(おそらに いる あいだは、むかえに いく すすみぐあい)
+  function homeLine() {
+    if (state.empty) return 'ねこが いないよ。なまえの ところ から おむかえ しよう';
+    if (state.gone) {
+      var h = L.hungerOf(state, nowMs());
+      return '🌟 ' + state.name + 'は おそらに いるよ。あと ' + L.formatNum(h.toGo) + 'ほ(のこり ' + h.daysLeft + 'にち)';
+    }
+    return state.name + 'は ' + L.FACE_LINES[L.moodFace(state)];
+  }
+  function hungerLine(c) {
+    var h = c.hunger;
+    if (h.stage === 'gone') return '🌟 おそらに いるよ(あと ' + L.formatNum(h.toGo) + 'ほ・のこり ' + h.daysLeft + 'にち)';
+    if (h.stage === 'weak') return '⚠ ぐったり… ' + h.days + 'にち たべていない(あと ' + h.daysLeft + 'にち)';
+    if (h.stage === 'hungry') return '⚠ はらぺこ ' + h.days + 'にち たべていない(あと ' + h.daysLeft + 'にち)';
+    return '';
+  }
+  // おそらに いる ねこ の ようす と、むかえに いく すすみぐあい
+  function openGone(message) {
+    if (!state) return;
+    var body = el('div');
+    if (state.empty) {
+      body.appendChild(el('div', { class: 'event-top gone-top' }, [el('b', { text: 'おうちが しずかに なった…' }), el('p', { text: message || 'いまは ねこが いないよ。あたらしい こを おむかえ すると、また にぎやかに なるよ。おむかえ は コインが なくても できるよ。' })]));
+    } else {
+      var h = L.hungerOf(state, nowMs());
+      var bar = el('i');
+      bar.style.width = Math.max(2, Math.round((h.steps / h.need) * 100)) + '%';
+      body.appendChild(
+        el('div', { class: 'event-top gone-top' }, [
+          el('b', { text: '🌟 ' + state.name + 'は おそらに いるよ' }),
+          el('small', { text: 'のこり ' + h.daysLeft + 'にち' }),
+          el('p', { text: message || 'ごはんを ' + L.STARVE.goneDays + 'にち たべられなくて、おそらへ たびだって しまった。でも、まだ まにあうよ。' })
+        ])
+      );
+      body.appendChild(el('div', { class: 'trip-meter gone-meter' }, [el('div', { class: 'meter' }, [bar]), el('span', { text: L.formatNum(h.steps) + ' / ' + L.formatNum(h.need) + 'ほ' })]));
+      body.appendChild(
+        el('ul', { class: 'tasks' }, [
+          el('li', { class: 'task locked' }, [el('span', { class: 'mark', text: '👟' }), el('b', null, ['じっさいに あるいて むかえに いこう', el('small', { text: L.STARVE.reviveDays + 'にち いないに あわせて ' + L.formatNum(h.need) + 'ほ。あと ' + L.formatNum(h.toGo) + 'ほ' })])]),
+          el('li', { class: 'task locked' }, [el('span', { class: 'mark', text: '🏠' }), el('b', null, ['かえって きたら もとどおり', el('small', { text: 'そだち・かぞく・きせかえ は そのまま。あるいた ぶんは あしあと にも たまるよ' })])]),
+          el('li', { class: 'task locked' }, [el('span', { class: 'mark', text: '⏳' }), el('b', null, ['まにあわないと…', el('small', { text: 'もう かえって こられない。ずかん の「おもいで」に のこるよ' })])])
+        ])
+      );
+      body.appendChild(el('p', { class: 'note', text: '歩数は、ゲームを ひらいた 日の ぶん だけ 数えられるよ。まいにち いつもの アイコン から ひらいてね。' }));
+    }
+    body.appendChild(
+      el('button', {
+        class: 'primary',
+        type: 'button',
+        text: state.empty ? 'あたらしい こを おむかえ する' : 'ほかの ねこ を みる・おむかえ する',
+        onclick: function () {
+          openCats();
+        }
+      })
+    );
+    openSheet(state.empty ? '🏠 おうち' : '🌟 おそらの ねこ', body);
+  }
+
   function walkHint() {
     if (state.stats.energy < 15) return 'つかれてきたみたい。そろそろ かえろう';
-    return '◀ ▶ で あるく(キーボードの ← → でも OK)';
+    return '▶ を ポンと おすと、つぎの ばしょ まで じぶんで あるくよ';
   }
 
   function setAnim(type, dur) {
@@ -10030,6 +11292,10 @@ button:focus-visible {
 
   function openFood() {
     if (!state) return;
+    if (state.gone || state.empty) {
+      openGone();
+      return;
+    }
     if (state.sleeping) {
       say('すやすや ねているよ…');
       return;
@@ -10047,7 +11313,7 @@ button:focus-visible {
       if (!f.free && !(state.inventory[id] > 0)) btn.disabled = true;
       btn.addEventListener('click', function () {
         closeSheet();
-        act(L.feed(state, id), 'eat', 2.6);
+        act(L.feed(state, id, nowMs()), 'eat', 2.6);
       });
       rows.appendChild(btn);
     });
@@ -10063,6 +11329,10 @@ button:focus-visible {
 
   function petCat() {
     if (!state || view.mode !== 'home') return;
+    if (state.gone || state.empty) {
+      openGone();
+      return;
+    }
     var r = L.pet(state, nowMs());
     if (r.message) say(r.message, 1800);
     if (r.ok) {
@@ -10086,27 +11356,30 @@ button:focus-visible {
     state.walk.pickups.forEach(function (pk) {
       if (pk.kind !== 'friend') return;
       var node = el('span', { class: 'mm-friend' + (partner && partner.id === pk.id ? ' love' : '') });
-      node.style.left = ((pk.x / L.TOWN.width) * 100).toFixed(1) + '%';
+      node.style.left = ((pk.x / L.areaOf(state).width) * 100).toFixed(1) + '%';
       map.insertBefore(node, $('mmCat'));
       mmFriends.push({ pickup: pk, node: node });
     });
   }
 
-  function startWalk() {
+  function startWalk(areaId) {
     if (!state) return;
-    var r = L.startWalk(state);
+    var r = L.startWalk(state, undefined, areaId);
     var tier = L.stepTier(state);
-    say(r.ok && tier.level > 0 ? '👟 きょうは ' + L.formatNum(state.steps.count) + 'ほ! ' + tier.name + 'に なっているよ' : r.message, 3600);
+    say(r.ok && r.area === 'town' && tier.level > 0 ? '👟 きょうは ' + L.formatNum(state.steps.count) + 'ほ! ' + tier.name + 'に なっているよ' : r.message, 3600);
     if (!r.ok) return;
     holdTime = 0;
+    view.autoX = null;
+    buildMinimap();
     buildFriendDots();
     view.mode = 'walk';
     view.facing = 1;
     view.floaters = [];
     view.hearts = [];
     view.target = null;
-    view.camX = L.clamp(state.walk.x - D.W / 2, 0, L.TOWN.width - D.W);
+    view.camX = L.clamp(state.walk.x - D.W / 2, 0, L.areaOf(state).width - D.W);
     lastInteractLabel = null;
+    save();
     $('homeBar').hidden = true;
     $('quick').hidden = true;
     $('walkBar').hidden = false;
@@ -10118,6 +11391,7 @@ button:focus-visible {
 
   function leaveWalk(summary) {
     releaseInput();
+    view.autoX = null;
     view.mode = 'home';
     view.target = null;
     $('homeBar').hidden = false;
@@ -10144,7 +11418,7 @@ button:focus-visible {
     if (!ids.length) return 'なし';
     return ids
       .map(function (id) {
-        var t = L.findById(L.TREASURES, id);
+        var t = L.findById(L.ALL_TREASURES, id);
         return t ? t.icon + t.name : '';
       })
       .join(' ');
@@ -10168,11 +11442,43 @@ button:focus-visible {
       el('li', null, [el('span', { text: 'あった ねこ' }), el('span', { text: friendText(sum.friends) })])
     ]);
     var body = el('div');
+    var arr = sum.arrival;
+    if (arr) {
+      body.appendChild(
+        el('div', { class: 'event-top' }, [
+          el('b', { text: '🚉 ' + arr.station.kana + 'えき に とうちゃく!' }),
+          el('small', { text: arr.station.kanji + '駅 ・ スタンプ ' + arr.stamps + ' / ' + L.YAMANOTE.length + (arr.firstTime ? '(あたらしい スタンプ!)' : '') }),
+          el('p', { text: arr.lap ? 'やまのてせんを ぐるっと 1しゅう した! ' + arr.laps + 'しゅうめ たっせい。コイン +' + arr.coins : 'えき に ついた ごほうび: コイン +' + arr.coins })
+        ])
+      );
+      if (arr.prize) body.appendChild(el('p', { class: 'note', text: '🎩 1しゅう の きねんに「' + arr.prize.name + '」を もらったよ。🎀 きせかえ の「あたま」で つけられるよ。' }));
+    }
+    if (sum.refund) body.appendChild(el('p', { class: 'note', text: 'つぎの えき には つかなかった ので、つかった あしあと ' + L.formatNum(sum.refund) + ' は もどったよ。' }));
     if (sum.reason === 'exhausted') body.appendChild(el('p', { class: 'note', text: 'つかれて うごけなくなったので、だっこで かえったよ。つぎは はやめに かえろう。' }));
     body.appendChild(list);
     if (sum.stageUp) body.appendChild(el('p', { class: 'note', text: '✨ ' + sum.stageUp.name + 'に せいちょうした!' }));
-    body.appendChild(el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet }));
-    openSheet('おさんぽ おつかれさま!', body, {
+    if (arr) {
+      var nextRow = L.areaList(state).filter(function (a) {
+        return a.id === 'yamanote';
+      })[0];
+      var goNext = el('button', {
+        class: 'primary',
+        type: 'button',
+        text: 'つぎの ' + nextRow.to.kana + 'えき へ(👣 ' + L.formatNum(nextRow.cost) + ')',
+        onclick: function () {
+          sheet.onClose = null;
+          closeSheet();
+          startWalk('yamanote');
+        }
+      });
+      if (!nextRow.canGo) goNext.disabled = true;
+      body.appendChild(goNext);
+      body.appendChild(el('p', { class: 'note', text: nextRow.canGo ? 'あしあと は のこり ' + L.formatNum(state.steps.bank) + '。つづきは いつでも ここから。' : 'あしあと が あと ' + L.formatNum(nextRow.cost - state.steps.bank) + ' たりないよ。あるいて ためたら、つづきから いけるよ。' }));
+      body.appendChild(el('button', { class: 'link-btn', type: 'button', text: 'おうちで やすむ', onclick: closeSheet }));
+    } else {
+      body.appendChild(el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet }));
+    }
+    openSheet(arr ? 'とうちゃく!' : 'おさんぽ おつかれさま!', body, {
       onClose: function () {
         say(state.name + 'は まんぞくそう');
       }
@@ -10182,14 +11488,18 @@ button:focus-visible {
   function nearestPlace(x) {
     var best = null;
     var bestD = 260;
-    L.TOWN.spots.forEach(function (sp) {
+    var here = L.areaOf(state);
+    here.spots.forEach(function (sp) {
       var d = Math.abs(sp.x - x);
       if (d < bestD) {
         bestD = d;
         best = sp;
       }
     });
-    return best ? best.name : 'まちの みち';
+    if (best) return best.name;
+    if (here.theme === 'beach') return 'すなはま';
+    if (here.theme === 'city') return here.from.kana + ' → ' + here.to.kana;
+    return 'まちの みち';
   }
 
   function updateWalkUi() {
@@ -10205,7 +11515,7 @@ button:focus-visible {
     }
     var place = '📍 ' + nearestPlace(state.walk.x);
     if ($('place').textContent !== place) $('place').textContent = place;
-    $('mmCat').style.left = ((state.walk.x / L.TOWN.width) * 100).toFixed(1) + '%';
+    $('mmCat').style.left = ((state.walk.x / L.areaOf(state).width) * 100).toFixed(1) + '%';
     for (var i = 0; i < mmFriends.length; i++) mmFriends[i].node.classList.toggle('done', mmFriends[i].pickup.taken);
   }
 
@@ -10320,6 +11630,24 @@ button:focus-visible {
       whenFree(function () {
         openAlong(r);
       });
+    }
+    if (r.ok && r.revived && r.revived.length) {
+      log('info', 'ねこ が かえって きた: ' + r.revived.length + 'ひき');
+      r.revived.forEach(function (b) {
+        toast(b.message);
+      });
+      whenFree(function () {
+        var body = el('div', null, [
+          el('div', { class: 'event-top' }, [el('b', { text: '🌟 おかえり!' }), el('p', { text: r.revived.map(function (b) { return b.name; }).join('・') + 'が おそらから かえって きたよ。むかえに きて くれて ありがとう。' })]),
+          el('p', { class: 'note', text: 'おなかを すかせて いるから、ごはんを あげてね。' }),
+          el('button', { class: 'primary', type: 'button', text: 'とじる', onclick: closeSheet })
+        ]);
+        openSheet('おかえり!', body);
+        addHearts(6, 196, 230);
+      });
+    } else if (r.ok && r.changed && state.gone) {
+      var hg = L.hungerOf(state, nowMs());
+      toast('🌟 むかえに いく みち: ' + L.formatNum(hg.steps) + ' / ' + L.formatNum(hg.need) + 'ほ');
     }
     return r.ok;
   }
@@ -10548,6 +11876,7 @@ button:focus-visible {
     body.appendChild(
       el('ul', { class: 'result' }, [
         el('li', null, [el('span', { text: 'これまでの ごうけい' }), el('span', { text: L.formatNum(sm.total) + ' ほ' })]),
+        el('li', null, [el('span', { text: '👣 あしあと(おでかけ に つかえる)' }), el('span', { text: L.formatNum(sm.bank) })]),
         el('li', null, [el('span', { text: 'いちばん あるいた ひ' }), el('span', { text: L.formatNum(sm.best) + ' ほ' })])
       ])
     );
@@ -10686,6 +12015,23 @@ button:focus-visible {
     var family = r.events.filter(function (e) {
       return e.type === 'family';
     });
+    // おそらへ いった・かえって こなかった しらせ
+    var sad = r.events.filter(function (e) {
+      return e.type === 'gone' || e.type === 'farewell';
+    });
+    if (sad.length) {
+      log('info', 'ねこ の しらせ: ' + sad.map(function (e) { return e.type + ':' + e.name; }).join(', '));
+      view.hearts = [];
+      setAnim('idle', 0);
+      refreshHud();
+      save();
+      sad.forEach(function (e) {
+        toast(e.message);
+      });
+      whenFree(function () {
+        if (state.gone || state.empty) openGone(sad[sad.length - 1].message);
+      });
+    }
     showBonus(
       r.events.filter(function (e) {
         return e.type === 'achievement';
@@ -11443,6 +12789,71 @@ button:focus-visible {
 
   /* ---------- ずかん・せってい・はじめの画面 ---------- */
 
+  /* ---------- おでかけ先 を えらぶ ---------- */
+
+  function openAreas(message) {
+    if (!state) return;
+    if (state.gone || state.empty) {
+      openGone();
+      return;
+    }
+    var body = el('div');
+    if (message) body.appendChild(el('p', { class: 'note', text: message }));
+    body.appendChild(
+      el('div', { class: 'bank' }, [el('span', { text: '👣 あしあと' }), el('b', { text: L.formatNum(state.steps.bank) }), el('small', { text: 'じっさいに あるいた 歩数が たまるよ。おでかけ に つかおう' })])
+    );
+    var list = L.areaList(state);
+    var rows = el('div', { class: 'rows' });
+    list.forEach(function (a) {
+      if (a.special) return;
+      var line = a.cost === 0 ? 'あしあと は つかわないよ' : '👣 ' + L.formatNum(a.cost) + (a.canGo ? '' : '(あと ' + L.formatNum(a.cost - state.steps.bank) + ')') + ' ・ たからもの ' + a.found + ' / ' + a.treasures;
+      rows.appendChild(
+        playRow(
+          a.icon,
+          a.name,
+          el('small', { class: 'stack' }, [a.note, el('span', { class: 'cat-state', text: line })]),
+          'いく',
+          function () {
+            closeSheet();
+            startWalk(a.id);
+          },
+          !a.canGo
+        )
+      );
+    });
+    body.appendChild(rows);
+
+    var y = list.filter(function (a) {
+      return a.id === 'yamanote';
+    })[0];
+    var box = el('div', { class: 'contest-box trip-box' });
+    box.appendChild(el('h3', { text: y.icon + ' ' + y.name }));
+    box.appendChild(el('b', { class: 'contest-theme', text: y.from.kana + ' → ' + y.to.kana }));
+    box.appendChild(el('p', { text: y.from.kanji + '駅 から ' + y.to.kanji + '駅 まで ' + y.km.toFixed(1) + 'km。' + y.note + '。' }));
+    var bar = el('i');
+    bar.style.width = Math.round((y.stamps / y.total) * 100) + '%';
+    box.appendChild(el('div', { class: 'trip-meter' }, [el('div', { class: 'meter' }, [bar]), el('span', { text: 'スタンプ ' + y.stamps + ' / ' + y.total + (y.laps ? ' ・ ' + y.laps + 'しゅう' : '') })]));
+    var chips = el('div', { class: 'stations' });
+    y.stations.forEach(function (st) {
+      chips.appendChild(el('span', { class: 'st' + (st.stamped ? ' on' : '') + (st.here ? ' here' : ''), title: st.kana, text: st.kanji }));
+    });
+    box.appendChild(chips);
+    var go = el('button', {
+      class: 'primary',
+      type: 'button',
+      text: 'しゅっぱつ(👣 ' + L.formatNum(y.cost) + ')',
+      onclick: function () {
+        closeSheet();
+        startWalk('yamanote');
+      }
+    });
+    if (!y.canGo) go.disabled = true;
+    box.appendChild(go);
+    box.appendChild(el('p', { class: 'note', text: y.canGo ? 'えき に つくたびに スタンプ と コイン。1しゅう(34.5km・およそ 4まん8せんぽ)で とくべつな きせかえ が もらえるよ。' : 'あしあと が あと ' + L.formatNum(y.cost - state.steps.bank) + ' たりないよ。あるいて ためよう。' }));
+    body.appendChild(box);
+    openSheet('🐾 どこへ いく?', body);
+  }
+
   /* ---------- あそぶ(ボール・ミニゲーム・コンテスト) ---------- */
 
   function starText(n) {
@@ -11455,6 +12866,10 @@ button:focus-visible {
   }
   function openPlay(message) {
     if (!state) return;
+    if (state.gone || state.empty) {
+      openGone();
+      return;
+    }
     var body = el('div');
     if (message) body.appendChild(el('p', { class: 'note', text: message }));
     var ms = L.miniSummary(state, nowMs());
@@ -11730,7 +13145,8 @@ button:focus-visible {
     L.catList(state).forEach(function (c) {
       var sub = el('small', { class: 'stack' }, [
         c.title + (c.partner ? '・💞 ' + c.partner : '') + (c.kids ? '・こども ' + c.kids : ''),
-        el('span', { class: 'cat-state', text: c.active ? '🍚' + Math.round(c.stats.hunger) + ' 💗' + Math.round(c.stats.mood) + ' ✨' + Math.round(c.stats.clean) + ' ⚡' + Math.round(c.stats.energy) : c.sleeping ? 'るすばん中(ねている)' : 'るすばん中' })
+        hungerLine(c) ? el('span', { class: 'cat-state warn', text: hungerLine(c) }) : null,
+        el('span', { class: 'cat-state', text: c.hunger.stage === 'gone' ? '' : c.active ? '🍚' + Math.round(c.stats.hunger) + ' 💗' + Math.round(c.stats.mood) + ' ✨' + Math.round(c.stats.clean) + ' ⚡' + Math.round(c.stats.energy) : c.sleeping ? 'るすばん中(ねている)' : 'るすばん中' })
       ]);
       var btn = el('button', {
         class: 'ghost',
@@ -11872,15 +13288,28 @@ button:focus-visible {
       })
     );
 
-    var gotT = Object.keys(state.treasures).length;
-    body.appendChild(el('h3', { text: 'たからもの(' + gotT + ' / ' + L.TREASURES.length + ')' }));
+    var gotT = L.ALL_TREASURES.filter(function (t) {
+      return state.treasures[t.id] > 0;
+    }).length;
+    body.appendChild(el('h3', { text: 'たからもの(' + gotT + ' / ' + L.ALL_TREASURES.length + ')' }));
     var tg = el('div', { class: 'grid' });
-    L.TREASURES.forEach(function (t) {
+    L.ALL_TREASURES.forEach(function (t) {
       var n = state.treasures[t.id] || 0;
       if (n > 0) tg.appendChild(el('div', { class: 'cell' }, [el('span', { class: 'big', text: t.icon }), el('span', { text: t.name }), el('span', { text: '× ' + n })]));
       else tg.appendChild(el('div', { class: 'cell unknown' }, [el('span', { class: 'big', text: '?' }), el('span', { text: '???' })]));
     });
     body.appendChild(tg);
+
+    var mem = L.memorialList(state);
+    if (mem.length) {
+      body.appendChild(el('h3', { text: 'おもいで(' + mem.length + ')' }));
+      var mg = el('div', { class: 'grid friend-grid' });
+      mem.forEach(function (c) {
+        var d = new Date(c.goneAt);
+        mg.appendChild(el('div', { class: 'cell memorial' }, [listCatCanvas(c, 64), el('span', { text: c.name }), el('small', { text: c.title + ' ・ ' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() })]));
+      });
+      body.appendChild(mg);
+    }
 
     var gotA = Object.keys(state.achievements).length;
     body.appendChild(el('h3', { text: 'じっせき(' + gotA + ' / ' + L.ACHIEVEMENTS.length + ')' }));
@@ -12212,9 +13641,27 @@ button:focus-visible {
         }
         showBonus(r.bonus);
         handleWalkEvents(r.events);
+      } else if (view.autoX !== null && !sheet.open) {
+        // じどうで あるく(はしる はやさ)。ついたら とまる
+        var gap = view.autoX - state.walk.x;
+        if (Math.abs(gap) < 3) {
+          view.autoX = null;
+        } else {
+          view.facing = gap > 0 ? 1 : -1;
+          var ar = L.walkMove(state, view.facing * Math.min(Math.abs(gap), L.WALK_SPEED.run * dt));
+          if (ar.moved > 0) {
+            view.moving = true;
+            view.phase += dt * 16;
+          } else {
+            view.autoX = null;
+          }
+          showBonus(ar.bonus);
+          handleWalkEvents(ar.events);
+          if (!state.walk || state.walk.exhausted) view.autoX = null;
+        }
       }
       if (state.walk) {
-        var want = L.clamp(state.walk.x - D.W / 2 + view.facing * 36, 0, L.TOWN.width - D.W);
+        var want = L.clamp(state.walk.x - D.W / 2 + view.facing * 36, 0, L.areaOf(state).width - D.W);
         view.camX += (want - view.camX) * Math.min(1, dt * 5);
         updateWalkUi();
       }
@@ -12251,9 +13698,28 @@ button:focus-visible {
 
   /* ---------- 操作の受けつけ ---------- */
 
+  // ポンと おした(みじかい タップ)なら、つぎの とまりどころ まで じどうで あるく。おしつづけ なら いままで どおり
+  var TAP_MS = 260;
+  function pressStart(key) {
+    var dir = key === 'left' ? -1 : 1;
+    var wasAuto = view.autoX !== null && view.autoDir === dir;
+    view.autoX = null;
+    return { at: Date.now(), dir: dir, wasAuto: wasAuto };
+  }
+  function pressEnd(press) {
+    if (!press || !state || !state.walk || view.mode !== 'walk') return;
+    if (Date.now() - press.at > TAP_MS || press.wasAuto) return;
+    var to = L.walkNextStop(state, press.dir);
+    if (to !== null && Math.abs(to - state.walk.x) > 4) {
+      view.autoX = to;
+      view.autoDir = press.dir;
+    }
+  }
   function hold(btn, key) {
+    var press = null;
     function down(e) {
       e.preventDefault();
+      press = pressStart(key);
       input[key] = true;
       btn.classList.add('held');
       if (btn.setPointerCapture && e.pointerId !== undefined) {
@@ -12267,6 +13733,8 @@ button:focus-visible {
     function up() {
       input[key] = false;
       btn.classList.remove('held');
+      pressEnd(press);
+      press = null;
     }
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
@@ -12373,7 +13841,9 @@ button:focus-visible {
       if (state) act(L.brush(state), 'brush', 2.4);
     });
     $('btnSleep').addEventListener('click', toggleSleep);
-    $('btnWalk').addEventListener('click', startWalk);
+    $('btnWalk').addEventListener('click', function () {
+      openAreas();
+    });
     $('btnSteps').addEventListener('click', openSteps);
     $('btnDaily').addEventListener('click', openDaily);
     $('btnFamily').addEventListener('click', function () {
@@ -12404,6 +13874,7 @@ button:focus-visible {
     hold($('btnRight'), 'right');
 
     // 絵の部分: おうちでは「なでる」、さんぽ中は左右半分を押している間あるく
+    var canvasPress = null;
     function miniPoint(e) {
       var rect = canvas.getBoundingClientRect();
       if (mini && rect.width > 0) mini.targetX = ((e.clientX - rect.left) / rect.width) * D.W;
@@ -12423,6 +13894,7 @@ button:focus-visible {
         e.preventDefault();
         var rect = canvas.getBoundingClientRect();
         var right = e.clientX - rect.left > rect.width / 2;
+        canvasPress = pressStart(right ? 'right' : 'left');
         input.left = !right;
         input.right = right;
       } else {
@@ -12431,7 +13903,11 @@ button:focus-visible {
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) {
       canvas.addEventListener(name, function () {
-        if (view.mode === 'walk') releaseInput();
+        if (view.mode === 'walk') {
+          releaseInput();
+          if (name === 'pointerup') pressEnd(canvasPress);
+          canvasPress = null;
+        }
         if (mini) {
           mini.holding = false;
           mini.targetX = null;
@@ -12485,11 +13961,15 @@ button:focus-visible {
     });
   }
 
+  // 小さな地図の 点を、いまの ばしょ(まち・おでかけ先)に あわせて 作りなおす
   function buildMinimap() {
     var map = $('minimap');
-    L.TOWN.spots.forEach(function (sp) {
+    var old = map.querySelectorAll('.mm-dot');
+    for (var i = 0; i < old.length; i++) map.removeChild(old[i]);
+    var area = state ? L.areaOf(state) : L.TOWN;
+    area.spots.forEach(function (sp) {
       var dot = el('span', { class: 'mm-dot' + (sp.kind === 'home' ? ' home' : '') });
-      dot.style.left = ((sp.x / L.TOWN.width) * 100).toFixed(1) + '%';
+      dot.style.left = ((sp.x / area.width) * 100).toFixed(1) + '%';
       map.insertBefore(dot, $('mmCat'));
     });
   }
@@ -12521,6 +14001,9 @@ button:focus-visible {
         else say(L.FACE_LINES[L.moodFace(state)]);
       }
       if (state.family.pending) window.setTimeout(openBabyChoice, 900);
+      L.catList(state).forEach(function (c) {
+        if (c.hunger.stage === 'hungry' || c.hunger.stage === 'weak') toast('⚠ ' + c.name + 'が ' + c.hunger.days + 'にち ごはんを たべていないよ(あと ' + c.hunger.daysLeft + 'にち)');
+      });
       queueGrowth(L.checkGrowth(state)); // 前から育っている ねこが、もう通っているはずの分かれ道
       showBonus(L.checkAchievements(state)); // 前から遊んでいる ねこが、もう満たしている じっせき
       save();
