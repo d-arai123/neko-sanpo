@@ -2004,6 +2004,169 @@ button:focus-visible {
   filter: saturate(0.7);
 }
 
+/* ---------- ガチャ ---------- */
+.steps-row {
+  position: relative;
+}
+.ticket-badge {
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #ff9a6b, #e8603c);
+  box-shadow: 0 2px 5px rgba(200, 80, 40, 0.35);
+  pointer-events: none;
+}
+.ticket-badge[hidden] {
+  display: none;
+}
+.gacha-link {
+  margin: 0 0 12px;
+}
+.gacha-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding: 8px 12px 8px 4px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 25% 30%, #fff8e6, #ffe9c4 70%, #ffdfae);
+  border: 1px solid #f0cf8a;
+}
+.gacha-top.event {
+  background: radial-gradient(circle at 25% 30%, #fdf6ff, #f3e6fb 70%, #e6d6f6);
+  border-color: #d4bdea;
+}
+.gacha-art {
+  flex: 0 0 auto;
+  width: 112px;
+  height: 127px;
+}
+.gacha-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+  color: #8a6a3a;
+}
+.gacha-info b {
+  font-size: 24px;
+  color: #c8502e;
+  line-height: 1.2;
+}
+.gacha-info small {
+  line-height: 1.5;
+}
+.gacha-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gacha-buttons .primary {
+  margin: 0;
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 15px;
+}
+.primary.gold {
+  background: linear-gradient(180deg, #ffd76b, #f0a020);
+  box-shadow: 0 4px 0 #b9770f;
+  color: #5b3a06;
+}
+.gacha-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.gacha-grid.one {
+  grid-template-columns: minmax(0, 130px);
+  justify-content: center;
+}
+.gcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px 7px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf8, #f3ece0);
+  border: 1.5px solid #e3d8c6;
+  text-align: center;
+  animation: gpop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes gpop {
+  from { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+.gcard .gstar {
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: #b8a890;
+}
+.gcard .gicon {
+  font-size: 24px;
+  line-height: 1.5;
+}
+.gcard canvas {
+  width: 44px;
+  height: 44px;
+  max-width: 100%;
+}
+.gcard small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: #6a5a4a;
+  word-break: break-all;
+}
+.gacha-grid.one .gcard {
+  padding: 12px 8px;
+}
+.gacha-grid.one .gcard .gicon {
+  font-size: 40px;
+}
+.gacha-grid.one .gcard small {
+  font-size: 13px;
+}
+.gacha-grid.one .gcard .gstar {
+  font-size: 14px;
+}
+.gcard.s2 {
+  background: linear-gradient(180deg, #f3f9ff, #dcecfb);
+  border-color: #a9cdee;
+}
+.gcard.s2 .gstar {
+  color: #4f8fd0;
+}
+.gcard.s3 {
+  background: linear-gradient(180deg, #fffbe6, #ffe9a6);
+  border-color: #eec04a;
+  box-shadow: 0 0 10px rgba(240, 180, 40, 0.45);
+}
+.gcard.s3 .gstar {
+  color: #d9900f;
+}
+.gcard.s4 {
+  background: linear-gradient(135deg, #ffe3ec, #fff6c8 35%, #dff6e6 65%, #e1e8ff);
+  border-color: #f08ab0;
+  box-shadow: 0 0 14px rgba(255, 140, 190, 0.6);
+}
+.gcard.s4 .gstar {
+  color: #e0508c;
+}
+.rates li:first-child {
+  font-weight: 700;
+  color: #8a7768;
+}
+
 </style>
 </head>
 <body>
@@ -2048,6 +2211,7 @@ button:focus-visible {
       <span class="steps-icon" aria-hidden="true">👟</span>
       <span class="steps-text"><b id="stepsToday">0ほ</b></span>
       <span class="steps-meter" aria-hidden="true"><i id="stepsBar"></i></span>
+      <span class="ticket-badge" id="gachaBadge" hidden>🎟 0</span>
     </button>
     <button type="button" class="steps-row" id="btnDaily" aria-label="きょうの おねがい">
       <span class="steps-icon" aria-hidden="true">📋</span>
@@ -2502,7 +2666,9 @@ button:focus-visible {
     { id: 'xmas_muffler', slot: 'neck', name: 'クリスマスの マフラー', event: 'christmas', tokens: 12 },
     // prize = 買えない。ごほうび として もらう
     { id: 'rosette', slot: 'neck', name: 'ゆうしょうの ロゼット', prize: 'contest' },
-    { id: 'ekicho', slot: 'head', name: 'えきちょうの ぼうし', prize: 'yamanote' }
+    { id: 'ekicho', slot: 'head', name: 'えきちょうの ぼうし', prize: 'yamanote' },
+    { id: 'halo', slot: 'head', name: 'てんしの わっか', prize: 'gacha' },
+    { id: 'gold_bell', slot: 'neck', name: 'きんの おおすず', prize: 'gacha' }
   ];
 
   /* ----- きせつの イベント・コラボ・とくべつな日 ----- */
@@ -2635,6 +2801,8 @@ button:focus-visible {
     { id: 'trip_beach', name: 'うみだ!', desc: 'うみべ の とうだい に のぼる', coins: 20, test: function (s) { return (s.trips.visits.beach || 0) >= 1; } },
     { id: 'yamanote_10', name: 'えきスタンプ 10こ', desc: 'やまのてせんの えき を 10こ めぐる', coins: 30, test: function (s) { return Object.keys(s.trips.yamanote.stamps).length >= 10; } },
     { id: 'comeback', name: 'おかえり!', desc: 'おそらへ いった ねこ を あるいて むかえに いく', coins: 50, test: function (s) { return s.counters.revived >= 1; } },
+    { id: 'gacha_ten', name: '10れん デビュー', desc: '10れん ガチャを ひく', coins: 20, test: function (s) { return s.gacha.tens >= 1; } },
+    { id: 'gacha_top', name: 'おおあたり!', desc: 'ガチャで ★4 を あてる', coins: 50, test: function (s) { return s.gacha.best >= 4; } },
     { id: 'yamanote_lap', name: 'ぐるっと いっしゅう', desc: 'やまのてせんを 1しゅう する', coins: 100, test: function (s) { return s.trips.yamanote.laps >= 1; } }
   ];
 
@@ -2788,6 +2956,7 @@ button:focus-visible {
       hatsumode: '', // その年の はつもうで を すませた 年(「2027」など)
       lastPetAt: 0,
       mini: newMini(),
+      gacha: newGacha(),
       trips: newTrips(),
       contest: newContest(),
       meet: newMeet(),
@@ -3088,6 +3257,148 @@ button:focus-visible {
       return true;
     }
     return false;
+  }
+
+  /* ---------- ガチャ ---------- */
+
+  /*
+   * じっさいに perTicket 歩 あるく ごとに ガチャけん が 1まい(あしあと とは べつに もらえる。お金は つかわない)。
+   * rates = ★1・★2・★3・★4 の 出やすさ(合計 1)。10れん は 出やすさ が 上がり、さいごの 1つは ★tenGuarantee いじょう。
+   * のぼり(banner): normal = いつでも / event = イベントの あいだ だけ(その イベントの 限定 きせかえ と しるし が 出る)。
+   */
+  var GACHA = {
+    perTicket: 1000,
+    startMax: 30,
+    tenGuarantee: 3,
+    rates: { single: [0.7, 0.22, 0.07, 0.01], ten: [0.6, 0.27, 0.105, 0.025] },
+    stars: ['', 'ノーマル', 'レア', 'スーパーレア', 'おおあたり']
+  };
+  function newGacha() {
+    // tickets=ガチャけん / carry=つぎの 1まい までの はんぱ の 歩数 / pulls=ひいた 回数 / tens=10れん の 回数 / best=いちばん よかった ★
+    return { tickets: 0, carry: 0, pulls: 0, tens: 0, best: 0 };
+  }
+  function gachaEarn(state, delta) {
+    var g = state.gacha;
+    g.carry += delta;
+    var n = Math.floor(g.carry / GACHA.perTicket);
+    g.carry -= n * GACHA.perTicket;
+    g.tickets = Math.min(99999, g.tickets + n);
+    return n;
+  }
+  function pickByWeight(list, r) {
+    var acc = 0;
+    for (var i = 0; i < list.length; i++) {
+      acc += list[i];
+      if (r < acc) return i;
+    }
+    return list.length - 1;
+  }
+  function unownedOutfits(state, test) {
+    return OUTFITS.filter(function (item) {
+      return !state.outfit.owned[item.id] && test(item);
+    });
+  }
+  // ★ の数と のぼり から、けいひん を 1つ きめて わたす
+  function gachaPrize(state, banner, star, ev, rng) {
+    function coins(n) {
+      state.coins += n;
+      return { star: star, kind: 'coins', amount: n, icon: '🪙', name: 'コイン ' + n + 'まい' };
+    }
+    function food(id, n) {
+      state.inventory[id] = (state.inventory[id] || 0) + n;
+      return { star: star, kind: 'food', id: id, amount: n, icon: id === 'fish' ? '🐟' : '🍡', name: FOODS[id].name + ' ×' + n };
+    }
+    function tokens(n) {
+      state.events.tokens += n;
+      return { star: star, kind: 'tokens', amount: n, icon: ev.icon, name: ev.token + ' ×' + n };
+    }
+    function bank(n) {
+      state.steps.bank += n;
+      return { star: star, kind: 'bank', amount: n, icon: '👣', name: 'あしあと +' + formatNum(n) };
+    }
+    function outfit(pool) {
+      var item = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+      state.outfit.owned[item.id] = true;
+      return { star: star, kind: 'outfit', id: item.id, slot: item.slot, icon: '🎀', name: item.name, isNew: true };
+    }
+    var r = rng();
+    var pool;
+    if (banner === 'event') {
+      if (star === 1) return r < 0.6 ? tokens(1) : coins(5 + Math.floor(rng() * 6));
+      if (star === 2) return r < 0.7 ? tokens(3) : food('snack', 1);
+      if (star === 3) {
+        pool = unownedOutfits(state, function (i) { return !i.event && !i.prize; });
+        return pool.length && r < 0.4 ? outfit(pool) : tokens(8);
+      }
+      pool = unownedOutfits(state, function (i) { return i.event === ev.id; });
+      return pool.length ? outfit(pool) : tokens(20);
+    }
+    if (star === 1) return r < 0.75 ? coins(5 + Math.floor(rng() * 8)) : food('snack', 1);
+    if (star === 2) return r < 0.4 ? coins(25) : r < 0.65 ? food('fish', 2) : r < 0.85 ? food('snack', 2) : bank(500);
+    if (star === 3) {
+      pool = unownedOutfits(state, function (i) { return !i.event && !i.prize; });
+      return pool.length && r < 0.7 ? outfit(pool) : coins(80);
+    }
+    pool = unownedOutfits(state, function (i) { return i.prize === 'gacha'; });
+    return pool.length ? outfit(pool) : coins(300);
+  }
+  // ガチャを ひく。count は 1 か 10
+  function pullGacha(state, banner, count, nowMs, rng) {
+    rng = rng || Math.random;
+    var g = state.gacha;
+    var ten = count === 10;
+    if (count !== 1 && !ten) return { ok: false, message: '1かい か 10れん を えらんでね' };
+    var ev = currentEvent(state);
+    if (banner !== 'normal' && banner !== 'event') return { ok: false, message: 'その ガチャは ないみたい' };
+    if (banner === 'event' && !ev) return { ok: false, message: 'イベント ガチャは イベントの あいだ だけ ひけるよ' };
+    if (g.tickets < count) return { ok: false, message: 'ガチャけん が あと ' + (count - g.tickets) + 'まい たりないよ。' + formatNum(GACHA.perTicket) + 'ほ あるくと 1まい' };
+    g.tickets -= count;
+    var rates = ten ? GACHA.rates.ten : GACHA.rates.single;
+    var results = [];
+    var top = 0;
+    for (var i = 0; i < count; i++) {
+      var star = pickByWeight(rates, rng()) + 1;
+      if (ten && i === count - 1 && top < GACHA.tenGuarantee && star < GACHA.tenGuarantee) star = GACHA.tenGuarantee;
+      if (star > top) top = star;
+      results.push(gachaPrize(state, banner, star, ev, rng));
+    }
+    g.pulls += count;
+    if (ten) g.tens += 1;
+    if (top > g.best) g.best = top;
+    return finish(state, { ok: true, banner: banner, ten: ten, results: results, top: top, tickets: g.tickets, message: top >= 4 ? 'おおあたり!' : top >= 3 ? 'いいものが 出たよ!' : 'ガチャを ひいたよ' });
+  }
+  function gachaSummary(state, nowMs) {
+    var ev = currentEvent(state);
+    var g = state.gacha;
+    var banners = [{ id: 'normal', name: 'つうじょう ガチャ', icon: '🎰', note: 'コイン・ごはん・きせかえ。★4 は ガチャだけの きせかえ' }];
+    if (ev) banners.push({ id: 'event', name: ev.name + ' ガチャ', icon: ev.icon, note: ev.token + ' と、' + ev.name + ' の 限定 きせかえ が 出るよ' });
+    return {
+      tickets: g.tickets,
+      toNext: GACHA.perTicket - g.carry,
+      perTicket: GACHA.perTicket,
+      pulls: g.pulls,
+      banners: banners,
+      rates: { single: GACHA.rates.single.slice(), ten: GACHA.rates.ten.slice() },
+      topLeft: {
+        normal: unownedOutfits(state, function (i) { return i.prize === 'gacha'; }).length,
+        event: ev ? unownedOutfits(state, function (i) { return i.event === ev.id; }).length : 0
+      }
+    };
+  }
+  function sanitizeGacha(raw, rawSteps) {
+    var g = newGacha();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      // ガチャ が 入る 前の セーブ: これまでに あるいた ぶんの けん を startMax まい まで わたす
+      var total = rawSteps && isNum(rawSteps.total) ? Math.max(0, Math.floor(rawSteps.total)) : 0;
+      g.tickets = Math.min(GACHA.startMax, Math.floor(total / GACHA.perTicket));
+      return g;
+    }
+    if (isNum(raw.tickets)) g.tickets = clamp(Math.floor(raw.tickets), 0, 99999);
+    if (isNum(raw.carry)) g.carry = clamp(Math.floor(raw.carry), 0, GACHA.perTicket - 1);
+    if (isNum(raw.pulls)) g.pulls = Math.max(0, Math.floor(raw.pulls));
+    if (isNum(raw.tens)) g.tens = clamp(Math.floor(raw.tens), 0, Math.floor(g.pulls / 10));
+    if (isNum(raw.best)) g.best = clamp(Math.floor(raw.best), 0, 4);
+    return g;
   }
 
   /* ---------- はらぺこ・おそらへ・おむかえ ---------- */
@@ -3977,6 +4288,7 @@ button:focus-visible {
     st.count = count;
     st.total += delta;
     st.bank += delta; // ごほうびの 上限を こえた ぶんも、はんぱ も、ぜんぶ たまる
+    var tickets = gachaEarn(state, delta); // 1,000ほ ごとに ガチャけん 1まい(はんぱ は つぎへ もちこす)
     var revived = reviveWalk(state, delta, nowMs); // おそらの ねこ を むかえに いく 歩数
     var along = state.gone || state.empty ? null : walkAlong(state, delta, nowMs, rng);
     if (!state.gone && !state.empty) addTally(state, 'walk', delta / AXIS_POINTS.realStepsPer);
@@ -4014,7 +4326,7 @@ button:focus-visible {
     else if (unitsNow < STEP_UNITS_MAX) message += ' あと ' + formatNum((unitsNow + 1) * STEP_UNIT - count) + 'ほで ごほうび';
     var result = finish(
       state,
-      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, revived: revived, tier: stepTier(state), eventTokens: eventTokens, message: message }, up),
+      withStageUp({ ok: true, changed: true, count: count, delta: delta, units: newUnits, coins: coins, goalReached: goalReached, along: along, revived: revived, tickets: tickets, tier: stepTier(state), eventTokens: eventTokens, message: message }, up),
       'steps',
       count,
       true
@@ -4201,7 +4513,7 @@ button:focus-visible {
     var item = findById(OUTFITS, id);
     if (!item) return { ok: false, message: 'その きせかえは ないみたい' };
     if (state.outfit.owned[id]) return { ok: false, message: 'もう もっているよ' };
-    if (item.prize) return { ok: false, message: item.prize === 'yamanote' ? 'これは やまのてせんを 1しゅう すると もらえるよ' : 'これは ねこコンテストで ゆうしょう すると もらえるよ' };
+    if (item.prize) return { ok: false, message: item.prize === 'yamanote' ? 'これは やまのてせんを 1しゅう すると もらえるよ' : item.prize === 'gacha' ? 'これは ガチャの おおあたり で でるよ' : 'これは ねこコンテストで ゆうしょう すると もらえるよ' };
     if (item.event) {
       var ev = currentEvent(state);
       if (!ev || ev.id !== item.event) return { ok: false, message: 'これは「' + findById(EVENTS, item.event).name + '」の あいだだけ こうかん できるよ' };
@@ -5563,6 +5875,7 @@ button:focus-visible {
     s.friends = countMap(raw.friends, FRIENDS);
     s.treasures = countMap(raw.treasures, ALL_TREASURES);
     s.trips = sanitizeTrips(raw.trips);
+    s.gacha = sanitizeGacha(raw.gacha, raw.steps);
     s.diary = Array.isArray(raw.diary) ? raw.diary.filter(validDiary).slice(0, DIARY_MAX).map(copyDiary) : [];
     s.sleeping = raw.sleeping === true;
     var c = raw.counters && typeof raw.counters === 'object' ? raw.counters : {};
@@ -6000,6 +6313,9 @@ button:focus-visible {
     areaOf: areaOf,
     areaList: areaList,
     walkNextStop: walkNextStop,
+    GACHA: GACHA,
+    pullGacha: pullGacha,
+    gachaSummary: gachaSummary,
     STARVE: STARVE,
     hungerOf: hungerOf,
     starveCheck: starveCheck,
@@ -6951,6 +7267,12 @@ button:focus-visible {
       ctx.restore();
       drawBow(ctx, mx, my + 4 * s, 12 * s, 11 * s, 0, '#E5484D', '#9C2530', '#FF9AA0');
       shape(ctx, ellPath(mx, my + 4 * s, 2.6 * s, 2.6 * s), ballGrad(ctx, mx, my + 4 * s, 2.6 * s, '#FFF6C2', '#F5C542', '#B9801C'), '#8A5A12', Math.max(0.7, 0.8 * s));
+    } else if (id === 'gold_bell') {
+      // きんの おおすず(ガチャの おおあたり): 金の くびわ に 大きな すず
+      drawNeckBand(ctx, cx, cy, s, '#F5C542', '#8A5A12', '#FFF1B0');
+      glowDot(ctx, mx, my + 9 * s, 17 * s, '#FFF2A8', 0.5);
+      drawBell(ctx, mx, my + 9 * s, 8.2 * s);
+      drawSparkle(ctx, mx + 9 * s, my + 2 * s, 3.2 * s, 0.9, '#ffffff');
     } else if (id === 'rosette') {
       // ゆうしょうの ロゼット: むらさきの ひも に、ひだ の ついた 金の まるい かざり と たれ
       drawNeckBand(ctx, cx, cy, s, '#8E6BD6', '#4F3596', '#CDBBF5');
@@ -7106,6 +7428,28 @@ button:focus-visible {
       ctx.ellipse(-9 * s, -9 * s, 8 * s, 3 * s, -0.3, 0, TAU);
       ctx.fill();
       ctx.restore();
+    } else if (id === 'halo') {
+      // てんしの わっか(ガチャの おおあたり): あたまの 上に うかぶ 金の わ
+      var hy = cy - 61 * s;
+      glowDot(ctx, cx, hy, 30 * s, '#FFF2A8', 0.55);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#B9801C';
+      ctx.lineWidth = 5.4 * s;
+      ctx.beginPath();
+      ctx.ellipse(cx, hy, 17 * s, 5.6 * s, 0, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = linGrad(ctx, cx - 17 * s, 0, cx + 17 * s, 0, [0, '#FFF6C2', 0.5, '#FFD54A', 1, '#F2B23C']);
+      ctx.lineWidth = 3.6 * s;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.1 * s;
+      ctx.beginPath();
+      ctx.ellipse(cx, hy - 0.8 * s, 15 * s, 4.2 * s, 0, Math.PI * 1.1, Math.PI * 1.75);
+      ctx.stroke();
+      ctx.restore();
+      drawSparkle(ctx, cx + 20 * s, hy - 6 * s, 3.4 * s, 0.9, '#ffffff');
+      drawSparkle(ctx, cx - 21 * s, hy + 3 * s, 2.6 * s, 0.8, '#FFE58A');
     } else if (id === 'ekicho') {
       // えきちょうの ぼうし: こん色の ぼうし に 金の おび と ほしの しるし、つやのある つば
       ctx.save();
@@ -10552,9 +10896,82 @@ button:focus-visible {
     }
   }
 
+  /* ---------- ガチャの きかい(画面の 上に 出す 絵) ---------- */
+
+  // w × h の 中に、カプセルの 入った ガチャの きかい を 描く
+  function drawGacha(ctx, w, h, t) {
+    var cx = w / 2;
+    var domeY = h * 0.36;
+    var R = Math.min(w * 0.36, h * 0.31);
+    var bodyTop = domeY + R * 0.62;
+    var bw = R * 1.86;
+    softShadow(ctx, cx, h - 7, bw * 0.62, 7, 0.24);
+    // どうたい
+    shape(ctx, rrPath(cx - bw / 2, bodyTop, bw, h - bodyTop - 8, 12), linGrad(ctx, cx - bw / 2, 0, cx + bw / 2, 0, [0, '#FF9A8A', 0.45, '#EE5A55', 1, '#B22A33']), 'rgba(110,25,30,0.8)', 1.4, function () {
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(cx - bw / 2 + 6, bodyTop, 8, h);
+      ctx.fillStyle = linGrad(ctx, 0, h - 30, 0, h - 8, [0, 'rgba(80,10,20,0)', 1, 'rgba(80,10,20,0.3)']);
+      ctx.fillRect(cx - bw / 2, h - 30, bw, 24);
+    });
+    // ガラスの ドーム と カプセル
+    var dome = ellPath(cx, domeY, R, R);
+    shape(ctx, dome, radGrad(ctx, cx - R * 0.35, domeY - R * 0.45, R * 0.1, cx, domeY, R * 1.05, [0, 'rgba(255,255,255,0.98)', 0.6, 'rgba(226,243,252,0.92)', 1, 'rgba(178,214,236,0.9)']), 'rgba(70,110,150,0.75)', 1.6, function () {
+      var cols = ['#FF8A7A', '#6FB8E8', '#FFD15C', '#8ED9A4', '#C9A4F0', '#FF9FC2'];
+      for (var i = 0; i < 11; i++) {
+        var a = hash(i, 11) * TAU;
+        var rr = R * (0.12 + hash(i, 12) * 0.62);
+        var px = cx + Math.cos(a) * rr * 1.05;
+        var py = domeY + R * 0.28 + Math.abs(Math.sin(a)) * rr * 0.55 + Math.sin(t * 2 + i) * 0.8;
+        var cr = R * 0.2;
+        var col = cols[i % cols.length];
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(hash(i, 13) * 3 + Math.sin(t * 1.3 + i) * 0.08);
+        shape(ctx, ellPath(0, 0, cr, cr), radGrad(ctx, -cr * 0.3, -cr * 0.4, cr * 0.1, 0, 0, cr * 1.1, [0, '#FFFFFF', 0.5, '#F6F6F2', 1, '#D9D9D2']), 'rgba(70,70,80,0.55)', 0.9, function () {
+          ctx.fillStyle = col;
+          ctx.fillRect(-cr - 1, -cr - 1, cr * 2 + 2, cr + 1);
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.beginPath();
+          ctx.ellipse(-cr * 0.35, -cr * 0.5, cr * 0.28, cr * 0.16, -0.5, 0, TAU);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+    });
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, domeY, R * 0.8, Math.PI * 1.12, Math.PI * 1.42);
+    ctx.stroke();
+    // ドーム と どうたい の つなぎめ
+    shape(ctx, rrPath(cx - bw / 2 - 5, bodyTop - 5, bw + 10, 12, 6), linGrad(ctx, 0, bodyTop - 5, 0, bodyTop + 7, [0, '#FFE58A', 0.5, '#F2B23C', 1, '#B9801C']), 'rgba(110,70,10,0.8)', 1.1);
+    // ハンドル
+    var kx = cx + bw * 0.2;
+    var ky = bodyTop + (h - bodyTop) * 0.36;
+    shape(ctx, ellPath(kx, ky, 13, 13), radGrad(ctx, kx - 4, ky - 5, 1, kx, ky, 14, [0, '#FFFFFF', 0.6, '#EEF0F4', 1, '#B7BDC8']), 'rgba(60,65,80,0.8)', 1.2);
+    ctx.save();
+    ctx.translate(kx, ky);
+    ctx.rotate(Math.sin(t * 1.5) * 0.5);
+    shape(ctx, rrPath(-10, -3, 20, 6, 3), linGrad(ctx, 0, -3, 0, 3, [0, '#7B8494', 1, '#4A515E']), 'rgba(30,35,45,0.8)', 0.8);
+    ctx.restore();
+    // コインの いりぐち
+    shape(ctx, rrPath(cx - bw * 0.34, ky - 9, 16, 18, 4), linGrad(ctx, 0, ky - 9, 0, ky + 9, [0, '#FFF6EA', 1, '#E3D3BC']), 'rgba(110,70,40,0.8)', 1);
+    ctx.fillStyle = '#4A3B32';
+    ctx.fillRect(cx - bw * 0.34 + 6.5, ky - 5, 3, 10);
+    // とりだしぐち
+    var oy = h - 34;
+    shape(ctx, rrPath(cx - 19, oy, 38, 20, 7), linGrad(ctx, 0, oy, 0, oy + 20, [0, '#3A2226', 1, '#6A3A40']), 'rgba(60,15,20,0.85)', 1.1);
+    shape(ctx, ellPath(cx - 2, oy + 13, 8.5, 8.5), radGrad(ctx, cx - 5, oy + 9, 1, cx - 2, oy + 13, 9.5, [0, '#FFFFFF', 0.5, '#F6F6F2', 1, '#D9D9D2']), 'rgba(70,70,80,0.6)', 0.9, function () {
+      ctx.fillStyle = '#FFD15C';
+      ctx.fillRect(cx - 12, oy + 3, 20, 10);
+    });
+  }
+
   root.NekoDraw = {
     W: W,
     H: H,
+    drawGacha: drawGacha,
     drawHome: drawHome,
     drawTown: drawTown,
     drawCatch: drawCatch,
@@ -11152,6 +11569,9 @@ button:focus-visible {
     var sm = L.stepSummary(state, nowMs());
     $('stepsToday').textContent = L.formatNum(sm.count) + 'ほ';
     $('stepsBar').style.width = Math.round(sm.unitProgress * 100) + '%';
+    var badge = $('gachaBadge');
+    badge.hidden = state.gacha.tickets <= 0;
+    badge.textContent = '🎟 ' + (state.gacha.tickets > 99 ? '99+' : state.gacha.tickets);
     var dm = L.dailySummary(state);
     $('dailyCount').textContent = dm.done + '/' + dm.total;
     var pips = $('dailyPips');
@@ -11626,6 +12046,7 @@ button:focus-visible {
       var evNow = L.eventSummary(state, nowMs()).event;
       if (evNow) toast(evNow.icon + ' あるいた ごほうび! ' + evNow.token + ' +' + r.eventTokens);
     }
+    if (r.tickets > 0) toast('🎟 ガチャけん +' + r.tickets + '(いま ' + state.gacha.tickets + 'まい)');
     if (r.along) {
       whenFree(function () {
         openAlong(r);
@@ -11850,6 +12271,16 @@ button:focus-visible {
       ? 'きょうの もくひょう(' + L.formatNum(sm.goal) + 'ほ)たっせい!'
       : 'もくひょうまで あと ' + L.formatNum(sm.goal - sm.count) + 'ほ';
     body.appendChild(el('p', { class: 'steps-sub', text: sub }));
+    body.appendChild(
+      el('button', {
+        class: 'ghost wide gacha-link',
+        type: 'button',
+        text: '🎟 ガチャ を ひく(けん ' + state.gacha.tickets + 'まい)',
+        onclick: function () {
+          openGacha();
+        }
+      })
+    );
 
     // さいきんの歩数(古い日が左、きょうが右)
     var days = sm.history.slice(0, 6).reverse().concat([{ day: 'today', count: sm.count }]);
@@ -12789,6 +13220,122 @@ button:focus-visible {
 
   /* ---------- ずかん・せってい・はじめの画面 ---------- */
 
+  /* ---------- ガチャ ---------- */
+
+  var gachaBanner = 'normal';
+  function pct(v) {
+    return (Math.round(v * 1000) / 10).toString() + '%';
+  }
+  function openGacha(result) {
+    if (!state) return;
+    var gs = L.gachaSummary(state, nowMs());
+    if (
+      !gs.banners.some(function (b) {
+        return b.id === gachaBanner;
+      })
+    )
+      gachaBanner = 'normal';
+    var banner = gs.banners.filter(function (b) {
+      return b.id === gachaBanner;
+    })[0];
+    var body = el('div');
+    var cv = el('canvas', { class: 'gacha-art', width: '300', height: '340', 'aria-hidden': 'true' });
+    var cx = cv.getContext('2d');
+    cx.setTransform(2, 0, 0, 2, 0, 0);
+    D.drawGacha(cx, 150, 170, view.t);
+    body.appendChild(
+      el('div', { class: 'gacha-top' + (gachaBanner === 'event' ? ' event' : '') }, [
+        cv,
+        el('div', { class: 'gacha-info' }, [
+          el('span', { text: 'ガチャけん' }),
+          el('b', { text: '🎟 ' + gs.tickets + 'まい' }),
+          el('small', { text: 'あと ' + L.formatNum(gs.toNext) + 'ほ あるくと 1まい' }),
+          el('small', { text: banner.note })
+        ])
+      ])
+    );
+    if (gs.banners.length > 1) {
+      var tabs = el('div', { class: 'tabs' });
+      gs.banners.forEach(function (b) {
+        tabs.appendChild(
+          el('button', {
+            class: 'tab',
+            type: 'button',
+            'aria-selected': b.id === gachaBanner ? 'true' : 'false',
+            text: b.icon + ' ' + b.name,
+            onclick: function () {
+              gachaBanner = b.id;
+              openGacha();
+            }
+          })
+        );
+      });
+      body.appendChild(tabs);
+    }
+    function pull(n) {
+      var r = L.pullGacha(state, gachaBanner, n, nowMs());
+      if (!r.ok) {
+        toast(r.message);
+        return;
+      }
+      log('info', 'ガチャ ' + gachaBanner + ' ×' + n + '(いちばん ★' + r.top + ')');
+      refreshHud();
+      save();
+      openGacha(r);
+      showBonus(r.bonus);
+      if (r.top >= 3 && view.mode === 'home') addHearts(r.top >= 4 ? 6 : 3, 196, 230);
+    }
+    var one = el('button', { class: 'primary', type: 'button', text: '1かい ひく(🎟1)', onclick: function () { pull(1); } });
+    var ten = el('button', { class: 'primary gold', type: 'button', text: '10れん(🎟10)', onclick: function () { pull(10); } });
+    if (gs.tickets < 1) one.disabled = true;
+    if (gs.tickets < 10) ten.disabled = true;
+    body.appendChild(el('div', { class: 'gacha-buttons' }, [one, ten]));
+    body.appendChild(el('p', { class: 'note', text: '10れん は あたりが 出やすく、さいごの 1つは かならず ★3 いじょう。' }));
+
+    if (result) {
+      body.appendChild(el('h3', { text: result.top >= 4 ? '🌈 おおあたり!' : 'でた もの' }));
+      var grid = el('div', { class: 'gacha-grid' + (result.results.length === 1 ? ' one' : '') });
+      result.results.forEach(function (p, i) {
+        var only = {};
+        if (p.kind === 'outfit') only[p.slot] = p.id;
+        var card = el('div', { class: 'gcard s' + p.star }, [
+          el('span', { class: 'gstar', text: '★★★★'.slice(0, p.star) }),
+          p.kind === 'outfit' ? myCatCanvas(44, only) : el('span', { class: 'gicon', text: p.icon }),
+          el('small', { text: p.name })
+        ]);
+        card.style.animationDelay = (i * 0.07).toFixed(2) + 's';
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+      if (
+        result.results.some(function (p) {
+          return p.kind === 'outfit';
+        })
+      )
+        body.appendChild(el('p', { class: 'note', text: 'あたらしい きせかえ は、🎀 きせかえ で つけられるよ。' }));
+    }
+
+    var rate = gs.rates;
+    var table = el('ul', { class: 'result rates' }, [el('li', null, [el('span', { text: 'かくりつ' }), el('span', { text: '1かい / 10れん' })])]);
+    [4, 3, 2, 1].forEach(function (star) {
+      table.appendChild(el('li', null, [el('span', { text: '★★★★'.slice(0, star) + ' ' + L.GACHA.stars[star] }), el('span', { text: pct(rate.single[star - 1]) + ' / ' + pct(rate.ten[star - 1]) })]));
+    });
+    body.appendChild(table);
+    var left = gachaBanner === 'event' ? gs.topLeft.event : gs.topLeft.normal;
+    body.appendChild(
+      el('p', {
+        class: 'note',
+        text:
+          (gachaBanner === 'event' ? '★4 は この イベントの 限定 きせかえ' : '★4 は ガチャだけの きせかえ(てんしの わっか・きんの おおすず)') +
+          (left > 0 ? '。まだ ' + left + 'つ のこっているよ' : '。ぜんぶ そろったので、かわりに ' + (gachaBanner === 'event' ? 'しるし' : 'コイン') + ' が たくさん 出るよ') +
+          '。けん は あるいた 歩数 だけで もらえるよ(お金は つかわないよ)。'
+      })
+    );
+    var keep = sheet.open ? $('sheetBody').scrollTop : 0;
+    openSheet('🎰 ガチャ', body);
+    $('sheetBody').scrollTop = result ? 0 : keep;
+  }
+
   /* ---------- おでかけ先 を えらぶ ---------- */
 
   function openAreas(message) {
@@ -12894,6 +13441,11 @@ button:focus-visible {
         })
       );
     });
+    rows.appendChild(
+      playRow('🎰', 'ガチャ', el('small', { class: 'stack' }, ['1,000ほ あるく ごとに けん が 1まい', el('span', { class: 'cat-state', text: '🎟 ' + state.gacha.tickets + 'まい もっているよ' })]), 'ひらく', function () {
+        openGacha();
+      })
+    );
     body.appendChild(rows);
     body.appendChild(el('p', { class: 'note', text: 'ミニゲームの コインは 1にち ' + ms.coinMax + 'まい まで(きょうは あと ' + ms.coinsLeft + 'まい)。' }));
 
