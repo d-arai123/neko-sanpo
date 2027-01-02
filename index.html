@@ -2178,6 +2178,123 @@ button:focus-visible {
   color: #9a8878;
 }
 
+/* ---------- きせかえ ガチャ・ふく ---------- */
+.gacha-top.wear {
+  background: radial-gradient(circle at 25% 30%, #fff7fb, #ffe3ef 70%, #ffd3e4);
+  border-color: #f0b3cc;
+}
+.gacha-machine {
+  position: relative;
+  flex: 0 0 auto;
+}
+.gacha-machine.shake {
+  animation: gshake 0.16s linear 4;
+}
+@keyframes gshake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg) translateX(-2px); }
+  75% { transform: rotate(4deg) translateX(2px); }
+}
+.capsule {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  outline: 1.5px solid rgba(90, 60, 50, 0.4);
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.95) 0 9%, transparent 26%), radial-gradient(circle at 60% 75%, rgba(90, 40, 40, 0.28), transparent 60%), var(--cap, #cfc6b8);
+  box-shadow: 0 5px 10px rgba(90, 50, 30, 0.35);
+  animation: gdrop 0.6s cubic-bezier(0.3, 0.9, 0.4, 1.4) both;
+}
+.capsule[hidden] {
+  display: none;
+}
+.capsule.s2 { --cap: #6fb8e8; }
+.capsule.s3 { --cap: #ffc93c; box-shadow: 0 0 18px rgba(255, 190, 40, 0.9); }
+.capsule.s4 { --cap: #ff8ab8; box-shadow: 0 0 26px rgba(255, 110, 180, 0.95), 0 0 50px rgba(255, 230, 120, 0.8); }
+@keyframes gdrop {
+  from { transform: translateY(-26px) scale(0.3) rotate(-120deg); opacity: 0; }
+  to { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+.pickup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #fff3c9, #ffe4ee 60%, #e6e9ff);
+  border: 1.5px solid #f0b84a;
+}
+.pickup canvas {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+}
+.pickup div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pickup b {
+  font-size: 17px;
+  color: #a33a66;
+}
+.pickup small {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #8a6a5a;
+}
+.pick-tag {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #ff8ab8, #e0508c);
+}
+.cell.wear canvas {
+  width: 72px;
+  height: 72px;
+}
+.cell .gstar {
+  font-size: 10px;
+  color: #e0a020;
+}
+.ghost.mini {
+  margin-top: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.gcard canvas {
+  width: 52px;
+  height: 52px;
+}
+.gacha-grid.one .gcard canvas {
+  width: 96px;
+  height: 96px;
+}
+
+.rows.wears .fit-row canvas {
+  width: 72px;
+  height: 72px;
+}
+
+.capsule::after {
+  content: '🐾';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  opacity: 0.8;
+}
+
 </style>
 </head>
 <body>
@@ -2684,7 +2801,28 @@ button:focus-visible {
     { id: 'rosette', slot: 'neck', name: 'ゆうしょうの ロゼット', prize: 'contest' },
     { id: 'ekicho', slot: 'head', name: 'えきちょうの ぼうし', prize: 'yamanote' },
     { id: 'halo', slot: 'head', name: 'てんしの わっか', prize: 'gacha' },
-    { id: 'gold_bell', slot: 'neck', name: 'きんの おおすず', prize: 'gacha' }
+    { id: 'gold_bell', slot: 'neck', name: 'きんの おおすず', prize: 'gacha' },
+    // ふく(全身)。price の ある 4着は おみせで 買える。prize: 'wear' は きせかえ ガチャ(star = ★の数)か、いとまき との こうかん で 手に入る
+    { id: 'border_shirt', slot: 'body', name: 'ボーダー シャツ', price: 250 },
+    { id: 'overall', slot: 'body', name: 'デニムの オーバーオール', price: 350 },
+    { id: 'sweater', slot: 'body', name: 'もこもこ セーター', price: 350 },
+    { id: 'parka', slot: 'body', name: 'ねこみみ パーカー', price: 400 },
+    { id: 'raincoat', slot: 'body', name: 'きいろい レインコート', prize: 'wear', star: 3 },
+    { id: 'sailor', slot: 'body', name: 'セーラーふく', prize: 'wear', star: 3 },
+    { id: 'jinbei', slot: 'body', name: 'あいぞめの じんべえ', prize: 'wear', star: 3 },
+    { id: 'tuxedo', slot: 'body', name: 'タキシード', prize: 'wear', star: 3 },
+    { id: 'bee', slot: 'body', name: 'みつばち スーツ', prize: 'wear', star: 3 },
+    { id: 'shark', slot: 'body', name: 'さめの きぐるみ', prize: 'wear', star: 3 },
+    { id: 'penguin', slot: 'body', name: 'ペンギンの きぐるみ', prize: 'wear', star: 3 },
+    { id: 'strawberry', slot: 'body', name: 'いちごの きぐるみ', prize: 'wear', star: 3 },
+    { id: 'pumpkin_suit', slot: 'body', name: 'かぼちゃの きぐるみ', prize: 'wear', star: 3 },
+    { id: 'shinobi', slot: 'body', name: 'しのび しょうぞく', prize: 'wear', star: 3 },
+    { id: 'dino', slot: 'body', name: 'きょうりゅうの きぐるみ', prize: 'wear', star: 4 },
+    { id: 'haregi', slot: 'body', name: 'はれぎ', prize: 'wear', star: 4 },
+    { id: 'wizard_robe', slot: 'body', name: 'よぞらの ローブ', prize: 'wear', star: 4 },
+    { id: 'dress', slot: 'body', name: 'プリンセス ドレス', prize: 'wear', star: 4 },
+    { id: 'knight', slot: 'body', name: 'きしの よろい', prize: 'wear', star: 4 },
+    { id: 'star_hero', slot: 'body', name: 'ほしの ヒーロー スーツ', prize: 'wear', star: 4 }
   ];
 
   /* ----- きせつの イベント・コラボ・とくべつな日 ----- */
@@ -2781,7 +2919,8 @@ button:focus-visible {
   var OUTFIT_SLOTS = [
     { id: 'neck', name: 'くび' },
     { id: 'head', name: 'あたま' },
-    { id: 'face', name: 'かお' }
+    { id: 'face', name: 'かお' },
+    { id: 'body', name: 'ふく' } // ともだち との コードの 並びに 使うので、あたらしい 枠は 必ず 後ろに 足す
   ];
 
   // じっせき(長く遊ぶための目標)。test が true になったら達成。
@@ -2819,6 +2958,8 @@ button:focus-visible {
     { id: 'comeback', name: 'おかえり!', desc: 'おそらへ いった ねこ を あるいて むかえに いく', coins: 50, test: function (s) { return s.counters.revived >= 1; } },
     { id: 'odd1', name: 'なんか へんだぞ?', desc: 'ねこ が へんな すがた に へんしん する', coins: 30, test: function (s) { return Object.keys(s.oddSeen).length >= 1; } },
     { id: 'odd3', name: 'へんしん コレクター', desc: 'へんな すがた を 3しゅるい みつける', coins: 100, test: function (s) { return Object.keys(s.oddSeen).length >= 3; } },
+    { id: 'wear5', name: 'おしゃれ さん', desc: 'ふくを 5ちゃく あつめる', coins: 50, test: function (s) { return wearOwned(s) >= 5; } },
+    { id: 'wear_all', name: 'クローゼット いっぱい', desc: 'ふくを ぜんぶ あつめる', coins: 300, test: function (s) { return wearOwned(s) >= wearItems().length; } },
     { id: 'gacha_ten', name: '10れん デビュー', desc: '10れん ガチャを ひく', coins: 20, test: function (s) { return s.gacha.tens >= 1; } },
     { id: 'gacha_top', name: 'おおあたり!', desc: 'ガチャで ★4 を あてる', coins: 50, test: function (s) { return s.gacha.best >= 4; } },
     { id: 'yamanote_lap', name: 'ぐるっと いっしゅう', desc: 'やまのてせんを 1しゅう する', coins: 100, test: function (s) { return s.trips.yamanote.laps >= 1; } }
@@ -2984,7 +3125,7 @@ button:focus-visible {
       others: [], // るすばん中の ねこ たち
       steps: newSteps(dayKey(nowMs)),
       daily: newDaily(dayKey(nowMs)),
-      outfit: { owned: {}, neck: null, head: null, face: null },
+      outfit: { owned: {}, neck: null, head: null, face: null, body: null },
       achievements: {},
       growth: newGrowth(),
       salon: newSalon(findById(COATS, opts.coat) ? opts.coat : COATS[0].id),
@@ -3351,11 +3492,33 @@ button:focus-visible {
     startMax: 30,
     tenGuarantee: 3,
     rates: { single: [0.7, 0.22, 0.07, 0.01], ten: [0.6, 0.27, 0.105, 0.025] },
-    stars: ['', 'ノーマル', 'レア', 'スーパーレア', 'おおあたり']
+    stars: ['', 'ノーマル', 'レア', 'スーパーレア', 'おおあたり'],
+    pickupShare: 0.5, // きせかえ ガチャの ★4 の うち、こんしゅうの めだま が 出る わりあい
+    pickupDays: 7, // めだま が かわる 日数
+    exchange: { 3: 40, 4: 100 }, // いとまき(1かい ひく ごとに 1こ)で ふくと こうかん する 数
+    spare: { 3: 10, 4: 30 } // ふくが そろった あとに、かわりに もらえる いとまき
   };
+  function wearItems() {
+    return OUTFITS.filter(function (i) {
+      return i.slot === 'body';
+    });
+  }
+  function wearOwned(state) {
+    return wearItems().filter(function (i) {
+      return state.outfit.owned[i.id];
+    }).length;
+  }
+  // こんしゅうの めだま(★4 の ふく が じゅんばんに)
+  function wearPickup(nowMs) {
+    var list = OUTFITS.filter(function (i) {
+      return i.prize === 'wear' && i.star === 4;
+    });
+    return list[Math.floor(Math.max(0, dayIndex(nowMs)) / GACHA.pickupDays) % list.length];
+  }
   function newGacha() {
+    // points=いとまき(ひいた 回数ぶん たまり、ふくと こうかん できる)
     // tickets=ガチャけん / carry=つぎの 1まい までの はんぱ の 歩数 / pulls=ひいた 回数 / tens=10れん の 回数 / best=いちばん よかった ★
-    return { tickets: 0, carry: 0, pulls: 0, tens: 0, best: 0 };
+    return { tickets: 0, carry: 0, pulls: 0, tens: 0, best: 0, points: 0 };
   }
   function gachaEarn(state, delta) {
     var g = state.gacha;
@@ -3379,7 +3542,7 @@ button:focus-visible {
     });
   }
   // ★ の数と のぼり から、けいひん を 1つ きめて わたす
-  function gachaPrize(state, banner, star, ev, rng) {
+  function gachaPrize(state, banner, star, ev, rng, nowMs) {
     function coins(n) {
       state.coins += n;
       return { star: star, kind: 'coins', amount: n, icon: '🪙', name: 'コイン ' + n + 'まい' };
@@ -3401,8 +3564,19 @@ button:focus-visible {
       state.outfit.owned[item.id] = true;
       return { star: star, kind: 'outfit', id: item.id, slot: item.slot, icon: '🎀', name: item.name, isNew: true };
     }
+    function points(n) {
+      state.gacha.points += n;
+      return { star: star, kind: 'points', amount: n, icon: '🧵', name: 'いとまき ×' + n };
+    }
     var r = rng();
     var pool;
+    if (banner === 'wear' && star >= 3) {
+      pool = unownedOutfits(state, function (i) { return i.prize === 'wear' && i.star === star; });
+      if (!pool.length) return points(GACHA.spare[star]);
+      var up = star === 4 ? wearPickup(nowMs) : null;
+      if (up && !state.outfit.owned[up.id] && r < GACHA.pickupShare) return outfit([up]);
+      return outfit(pool);
+    }
     if (banner === 'event') {
       if (star === 1) return r < 0.6 ? tokens(1) : coins(5 + Math.floor(rng() * 6));
       if (star === 2) return r < 0.7 ? tokens(3) : food('snack', 1);
@@ -3429,7 +3603,7 @@ button:focus-visible {
     var ten = count === 10;
     if (count !== 1 && !ten) return { ok: false, message: '1かい か 10れん を えらんでね' };
     var ev = currentEvent(state);
-    if (banner !== 'normal' && banner !== 'event') return { ok: false, message: 'その ガチャは ないみたい' };
+    if (banner !== 'normal' && banner !== 'event' && banner !== 'wear') return { ok: false, message: 'その ガチャは ないみたい' };
     if (banner === 'event' && !ev) return { ok: false, message: 'イベント ガチャは イベントの あいだ だけ ひけるよ' };
     if (g.tickets < count) return { ok: false, message: 'ガチャけん が あと ' + (count - g.tickets) + 'まい たりないよ。' + formatNum(GACHA.perTicket) + 'ほ あるくと 1まい' };
     g.tickets -= count;
@@ -3440,9 +3614,10 @@ button:focus-visible {
       var star = pickByWeight(rates, rng()) + 1;
       if (ten && i === count - 1 && top < GACHA.tenGuarantee && star < GACHA.tenGuarantee) star = GACHA.tenGuarantee;
       if (star > top) top = star;
-      results.push(gachaPrize(state, banner, star, ev, rng));
+      results.push(gachaPrize(state, banner, star, ev, rng, nowMs));
     }
     g.pulls += count;
+    g.points += count;
     if (ten) g.tens += 1;
     if (top > g.best) g.best = top;
     return finish(state, { ok: true, banner: banner, ten: ten, results: results, top: top, tickets: g.tickets, message: top >= 4 ? 'おおあたり!' : top >= 3 ? 'いいものが 出たよ!' : 'ガチャを ひいたよ' });
@@ -3451,6 +3626,8 @@ button:focus-visible {
     var ev = currentEvent(state);
     var g = state.gacha;
     var banners = [{ id: 'normal', name: 'つうじょう ガチャ', icon: '🎰', note: 'コイン・ごはん・きせかえ。★4 は ガチャだけの きせかえ' }];
+    var up = wearPickup(nowMs);
+    banners.unshift({ id: 'wear', name: 'きせかえ ガチャ', icon: '👗', note: '★3 と ★4 は ぜんしんの ふく! こんしゅうの めだまは「' + up.name + '」' });
     if (ev) banners.push({ id: 'event', name: ev.name + ' ガチャ', icon: ev.icon, note: ev.token + ' と、' + ev.name + ' の 限定 きせかえ が 出るよ' });
     return {
       tickets: g.tickets,
@@ -3459,11 +3636,30 @@ button:focus-visible {
       pulls: g.pulls,
       banners: banners,
       rates: { single: GACHA.rates.single.slice(), ten: GACHA.rates.ten.slice() },
+      points: g.points,
+      pickup: { id: up.id, name: up.name, owned: !!state.outfit.owned[up.id], share: GACHA.pickupShare, daysLeft: GACHA.pickupDays - (Math.max(0, dayIndex(nowMs)) % GACHA.pickupDays) },
+      wearCount: { owned: wearOwned(state), total: wearItems().length },
+      wear: OUTFITS.filter(function (i) { return i.prize === 'wear'; }).map(function (i) {
+        var cost = GACHA.exchange[i.star];
+        return { id: i.id, name: i.name, star: i.star, owned: !!state.outfit.owned[i.id], cost: cost, canGet: !state.outfit.owned[i.id] && g.points >= cost };
+      }),
       topLeft: {
+        wear: unownedOutfits(state, function (i) { return i.prize === 'wear' && i.star === 4; }).length,
         normal: unownedOutfits(state, function (i) { return i.prize === 'gacha'; }).length,
         event: ev ? unownedOutfits(state, function (i) { return i.event === ev.id; }).length : 0
       }
     };
+  }
+  // いとまき を つかって、すきな ふくと こうかん する(運が わるくても いつかは かならず 手に入る)
+  function exchangeWear(state, id) {
+    var item = findById(OUTFITS, id);
+    if (!item || item.prize !== 'wear') return { ok: false, message: 'その ふくは こうかん できないみたい' };
+    if (state.outfit.owned[id]) return { ok: false, message: 'もう もっているよ' };
+    var cost = GACHA.exchange[item.star];
+    if (state.gacha.points < cost) return { ok: false, message: 'いとまき が あと ' + (cost - state.gacha.points) + 'こ たりないよ' };
+    state.gacha.points -= cost;
+    state.outfit.owned[id] = true;
+    return finish(state, { ok: true, item: item, cost: cost, message: '「' + item.name + '」と こうかん したよ!' });
   }
   function sanitizeGacha(raw, rawSteps) {
     var g = newGacha();
@@ -3478,6 +3674,8 @@ button:focus-visible {
     if (isNum(raw.pulls)) g.pulls = Math.max(0, Math.floor(raw.pulls));
     if (isNum(raw.tens)) g.tens = clamp(Math.floor(raw.tens), 0, Math.floor(g.pulls / 10));
     if (isNum(raw.best)) g.best = clamp(Math.floor(raw.best), 0, 4);
+    // いとまき が 入る 前の セーブ には、これまでに ひいた 回数ぶん を わたす
+    g.points = isNum(raw.points) ? clamp(Math.floor(raw.points), 0, 1e6) : g.pulls;
     return g;
   }
 
@@ -3592,7 +3790,7 @@ button:focus-visible {
   function memorialList(state) {
     return state.memorial.map(function (m) {
       var form = m.form ? findById(FORMS, m.form) : null;
-      return { name: m.name, coat: m.coat, stage: m.stage, eye: m.eye, look: { personality: m.personality, group: form ? form.group : null }, outfit: { neck: null, head: null, face: null }, title: m.title, born: m.born, goneAt: m.goneAt, kids: m.kids };
+      return { name: m.name, coat: m.coat, stage: m.stage, eye: m.eye, look: { personality: m.personality, group: form ? form.group : null }, outfit: { neck: null, head: null, face: null, body: null }, title: m.title, born: m.born, goneAt: m.goneAt, kids: m.kids };
     });
   }
   function sanitizeGone(raw, nowMs) {
@@ -3716,7 +3914,7 @@ button:focus-visible {
         hunger: hungerOf(c, state.lastTick)
       };
     }
-    var list = state.empty ? [] : [row(state, true, { neck: state.outfit.neck, head: state.outfit.head, face: state.outfit.face })];
+    var list = state.empty ? [] : [row(state, true, { neck: state.outfit.neck, head: state.outfit.head, face: state.outfit.face, body: state.outfit.body })];
     state.others.forEach(function (c) {
       list.push(row(c, false, c.worn));
     });
@@ -4611,7 +4809,7 @@ button:focus-visible {
     var item = findById(OUTFITS, id);
     if (!item) return { ok: false, message: 'その きせかえは ないみたい' };
     if (state.outfit.owned[id]) return { ok: false, message: 'もう もっているよ' };
-    if (item.prize) return { ok: false, message: item.prize === 'yamanote' ? 'これは やまのてせんを 1しゅう すると もらえるよ' : item.prize === 'gacha' ? 'これは ガチャの おおあたり で でるよ' : 'これは ねこコンテストで ゆうしょう すると もらえるよ' };
+    if (item.prize) return { ok: false, message: item.prize === 'yamanote' ? 'これは やまのてせんを 1しゅう すると もらえるよ' : item.prize === 'gacha' ? 'これは ガチャの おおあたり で でるよ' : item.prize === 'wear' ? 'これは きせかえ ガチャで でるよ。いとまき とも こうかん できるよ' : 'これは ねこコンテストで ゆうしょう すると もらえるよ' };
     if (item.event) {
       var ev = currentEvent(state);
       if (!ev || ev.id !== item.event) return { ok: false, message: 'これは「' + findById(EVENTS, item.event).name + '」の あいだだけ こうかん できるよ' };
@@ -5812,7 +6010,7 @@ button:focus-visible {
   function meetCode(state, nowMs, rng) {
     var g = state.growth;
     var o = state.outfit;
-    var data = [meetId(state, rng), Math.floor(nowMs / 60000), state.name, state.coat, state.salon.eye || 0, state.stage, g.personality || 0, g.form || 0, o.neck || 0, o.head || 0, o.face || 0];
+    var data = [meetId(state, rng), Math.floor(nowMs / 60000), state.name, state.coat, state.salon.eye || 0, state.stage, g.personality || 0, g.form || 0, o.neck || 0, o.head || 0, o.face || 0, o.body || 0];
     var bytes = bytesOf(JSON.stringify(data));
     return MEET.head + '.' + toB64(bytes) + '.' + checkOf(bytes);
   }
@@ -5822,7 +6020,7 @@ button:focus-visible {
   }
   // コードの 中身を 1つずつ 確かめて、であった ねこ の カードに する。おかしければ null
   function meetCardOf(d) {
-    if (!Array.isArray(d) || d.length !== 11) return null;
+    if (!Array.isArray(d) || (d.length !== 12 && d.length !== 11)) return null; // 11 = ふく が 入る 前の コード
     if (typeof d[0] !== 'string' || !/^[a-z0-9]{8}$/.test(d[0]) || !isNum(d[1])) return null;
     if (typeof d[2] !== 'string' || !findById(COATS, d[3]) || !findById(STAGES, d[5])) return null;
     var form = findById(FORMS, d[7]);
@@ -5877,7 +6075,7 @@ button:focus-visible {
   // 絵を 描く ための 形に なおす
   function meetView(c) {
     var form = c.form ? findById(FORMS, c.form) : null;
-    return { id: c.id, name: c.name, coat: c.coat, stage: c.stage, eye: c.eye, look: { personality: c.personality, group: form ? form.group : null }, outfit: { neck: c.neck, head: c.head, face: c.face }, times: c.times, firstDay: c.firstDay, lastDay: c.lastDay };
+    return { id: c.id, name: c.name, coat: c.coat, stage: c.stage, eye: c.eye, look: { personality: c.personality, group: form ? form.group : null }, outfit: { neck: c.neck, head: c.head, face: c.face, body: c.body || null }, times: c.times, firstDay: c.firstDay, lastDay: c.lastDay };
   }
   function meetCards(state) {
     return state.meet.cards.map(meetView);
@@ -5888,7 +6086,7 @@ button:focus-visible {
     if (typeof raw.id === 'string' && /^[a-z0-9]{8}$/.test(raw.id)) out.id = raw.id;
     (Array.isArray(raw.cards) ? raw.cards : []).forEach(function (c) {
       if (!c || typeof c !== 'object' || out.cards.length >= MEET.cardsMax) return;
-      var card = meetCardOf([c.id, 0, c.name, c.coat, c.eye, c.stage, c.personality, c.form, c.neck, c.head, c.face]);
+      var card = meetCardOf([c.id, 0, c.name, c.coat, c.eye, c.stage, c.personality, c.form, c.neck, c.head, c.face, c.body]);
       if (!card || card.id === out.id) return;
       if (
         out.cards.some(function (x) {
@@ -6257,7 +6455,7 @@ button:focus-visible {
   }
 
   function sanitizeOutfit(raw) {
-    var o = { owned: {}, neck: null, head: null, face: null };
+    var o = { owned: {}, neck: null, head: null, face: null, body: null };
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return o;
     var owned = raw.owned && typeof raw.owned === 'object' ? raw.owned : {};
     OUTFITS.forEach(function (item) {
@@ -6431,6 +6629,8 @@ button:focus-visible {
     oddList: oddList,
     GACHA: GACHA,
     pullGacha: pullGacha,
+    exchangeWear: exchangeWear,
+    wearPickup: wearPickup,
     gachaSummary: gachaSummary,
     STARVE: STARVE,
     hungerOf: hungerOf,
@@ -7121,8 +7321,14 @@ button:focus-visible {
       lid.lineTo(ex + (rx + 2 * s), ey - 1.5 * s + (side > 0 ? drop : -drop));
       lid.lineTo(ex - (rx + 2 * s), ey - 1.5 * s + (side > 0 ? -drop : drop));
       lid.closePath();
+      // 目の まるい 形の 中だけに かぶせる(四角い あとが 毛の もようの 上に 出ない ように)
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx + 1.3 * s, ry + 1.3 * s, 0, 0, TAU);
+      ctx.clip();
       ctx.fillStyle = c.eyeLid || c.base;
       ctx.fill(lid);
+      ctx.restore();
       ctx.strokeStyle = lineCol;
       ctx.lineWidth = 1.8 * s;
       ctx.beginPath();
@@ -7888,8 +8094,15 @@ button:focus-visible {
     var tt = o.t || 0;
     if (look.wisp > 0) glowDot(ctx, cx, cy, 54 * s, '#CFE8FF', 0.42); // おばけ: うしろが ぼんやり ひかる
     if (look.shine > 0) glowDot(ctx, cx, cy - 4 * s, 50 * s, '#FFF6C8', 0.38);
-    if (outfit && outfit.neck) drawNeckItem(ctx, outfit.neck, cx, cy, s);
-    drawEars(ctx, c, cx, cy, s, look);
+    var wear = wearOf({ outfit: outfit });
+    var hooded = !!wear && !!wear.hood && !outfit.head; // ぼうし を かぶって いる ときは フードを おろす
+    if (outfit && outfit.neck && !hooded) drawNeckItem(ctx, outfit.neck, cx, cy, s);
+    if (hooded && wear.hoodBack) {
+      ctx.save();
+      wear.hoodBack(ctx, kit, cx, cy, s, tt);
+      ctx.restore();
+    }
+    if (!(hooded && wear.hidesEars)) drawEars(ctx, c, cx, cy, s, look);
     var hp = headPath(cx, cy, s, look.cheek);
     shape(ctx, hp, furGrad(ctx, c, cx, cy - 2 * s, 40 * s), c.line, 1.6, function () {
       var i;
@@ -8084,8 +8297,13 @@ button:focus-visible {
       }
     }
     if (outfit && outfit.face && face !== 'sleep') drawFaceItem(ctx, outfit.face, cx, cy, s, lx, look.eye);
+    if (hooded) {
+      ctx.save();
+      wear.hood(ctx, kit, cx, cy, s, tt);
+      ctx.restore();
+    }
     if (outfit && outfit.head) drawHeadItem(ctx, outfit.head, cx, cy, s);
-    else if (look.cap > 0) {
+    else if (look.cap > 0 && !hooded) {
       // ねぼすけ まくら: ナイトキャップ(ぼうし を かぶって いない とき だけ)
       ctx.save();
       ctx.translate(cx, cy - 29 * s);
@@ -8125,7 +8343,7 @@ button:focus-visible {
     }
     if (look.wisp > 0) {
       // ふわふわ おばけ: ついてくる ひとだま
-      if (!(outfit && outfit.head)) {
+      if (!(outfit && outfit.head) && !hooded) {
         // おでこの 白い さんかく(ぼうし を かぶって いない とき だけ)
         var tri = polyPath([cx + lx - 8 * s, cy - 21 * s, cx + lx + 8 * s, cy - 21 * s, cx + lx, cy - 35 * s]);
         shape(ctx, tri, linGrad(ctx, 0, cy - 35 * s, 0, cy - 21 * s, [0, '#FFFFFF', 1, '#E3ECF8']), 'rgba(120,140,175,0.9)', Math.max(0.7, 1 * s));
@@ -8303,6 +8521,84 @@ button:focus-visible {
   }
 
   // おすわり(正面)
+  /* ---------- 全身の きせかえ(服) ---------- */
+
+  /*
+   * 服の 絵は wear-daily.js・wear-costume.js に 1着ずつ 書いてある(NekoWear.items)。ここは 着せる 手順だけ。
+   * 1着 = { line, hidesEars, back, torso, leg, front, hoodBack, hood }(どれも なくてもよい)。くわしい 約束は wear-daily.js の 先頭。
+   */
+  function wearOf(o) {
+    var id = o.outfit ? o.outfit.body : null;
+    return id && root.NekoWear ? root.NekoWear.items[id] || null : null;
+  }
+  // 胴: 体の 形で 切りぬいた 中に 服を 描き、ふちを 服の 線で なぞる
+  function wearTorso(ctx, wear, path, g) {
+    if (!wear || !wear.torso) return;
+    ctx.save();
+    ctx.clip(path);
+    wear.torso(ctx, kit, g);
+    ctx.restore();
+    ctx.strokeStyle = wear.line || '#5B4636';
+    ctx.lineWidth = 1.6;
+    ctx.stroke(path);
+  }
+  function wearLeg(ctx, wear, path, l) {
+    if (!wear || !wear.leg) return;
+    ctx.save();
+    ctx.clip(path);
+    wear.leg(ctx, kit, l);
+    ctx.restore();
+  }
+  function wearPart(ctx, wear, part, g) {
+    if (!wear || !wear[part]) return;
+    ctx.save();
+    wear[part](ctx, kit, g);
+    ctx.restore();
+  }
+  // そで: あしの 上から cuffAt(0〜1)の ところまで 布、そこに そでぐち
+  function drawSleeve(ctx, l, colors, cuffAt, cuffColor) {
+    var end = l.y + l.h * (cuffAt === undefined ? 0.66 : cuffAt);
+    ctx.fillStyle = l.far ? colors[2] : linGrad(ctx, l.x, 0, l.x + l.w, 0, [0, colors[0], 0.5, colors[1], 1, colors[2]]);
+    ctx.fillRect(l.x - 2, l.y - 3, l.w + 4, end - l.y + 3);
+    ctx.fillStyle = l.far ? tint(cuffColor || colors[2], -0.15) : cuffColor || colors[2];
+    ctx.fillRect(l.x - 2, end - 3.2, l.w + 4, 3.2);
+    ctx.fillStyle = alpha('#2B1B22', 0.22);
+    ctx.fillRect(l.x - 2, end, l.w + 4, 1.6);
+  }
+  // フード: 頭を つつみ、顔だけ 出る。colors = [明るい, もと, 暗い, 線]。rim = ふちの 色
+  function drawHood(ctx, cx, cy, s, colors, rim) {
+    var p = new Path2D();
+    p.moveTo(cx - 41 * s, cy + 6 * s);
+    p.bezierCurveTo(cx - 44 * s, cy - 25 * s, cx - 22 * s, cy - 37 * s, cx, cy - 37 * s);
+    p.bezierCurveTo(cx + 22 * s, cy - 37 * s, cx + 44 * s, cy - 25 * s, cx + 41 * s, cy + 6 * s);
+    p.bezierCurveTo(cx + 39 * s, cy + 26 * s, cx + 22 * s, cy + 33 * s, cx, cy + 33 * s);
+    p.bezierCurveTo(cx - 22 * s, cy + 33 * s, cx - 39 * s, cy + 26 * s, cx - 41 * s, cy + 6 * s);
+    p.closePath();
+    var hole = ellPath(cx, cy + 4.5 * s, 30.5 * s, 23.5 * s);
+    var ring = new Path2D(p);
+    ring.addPath(hole);
+    ctx.save();
+    ctx.fillStyle = radGrad(ctx, cx - 14 * s, cy - 24 * s, 3 * s, cx, cy, 46 * s, [0, colors[0], 0.5, colors[1], 1, colors[2]]);
+    ctx.fill(ring, 'evenodd');
+    // 顔に おちる フードの かげ
+    ctx.save();
+    ctx.clip(hole);
+    ctx.strokeStyle = 'rgba(50,25,30,0.2)';
+    ctx.lineWidth = 7 * s;
+    ctx.stroke(hole);
+    ctx.restore();
+    ctx.strokeStyle = colors[3];
+    ctx.lineWidth = 1.6 * s;
+    ctx.stroke(p);
+    ctx.strokeStyle = colors[3];
+    ctx.lineWidth = 4.6 * s;
+    ctx.stroke(hole);
+    ctx.strokeStyle = rim || colors[0];
+    ctx.lineWidth = 2.8 * s;
+    ctx.stroke(hole);
+    ctx.restore();
+  }
+
   function catSit(ctx, c, o) {
     var t = o.t + (o.seed || 0) * 1.7;
     var sw = Math.sin(t * 2.1);
@@ -8310,9 +8606,12 @@ button:focus-visible {
     var hs = o.headScale || 1;
     var look = o.look || LOOK_BASE;
     var bw = look.bodyW;
+    var wear = wearOf(o);
+    var g = { pose: 'sit', t: t, l: -33, r: 33, top: -60 - br, bottom: 3, cx: 0, cy: -30, neckX: 0, neckY: -47 - br };
     drawTail(ctx, c, [14 * bw, -12, 50 * bw + sw * 4, -4, 62 * bw + sw * 7, -34, 44 * bw + sw * 10, -52 + Math.abs(sw) * 3], 11, look);
     ctx.save();
     ctx.scale(bw, 1); // 体つき(太さ)は、頭としっぽ以外を横に伸び縮みさせて表す
+    wearPart(ctx, wear, 'back', g);
     // うしろ足
     for (var side = -1; side <= 1; side += 2) {
       shape(ctx, ellPath(side * 22, -4, 12, 7.5), furGrad(ctx, c, side * 22, -5, 12), c.line, 1.5);
@@ -8333,6 +8632,7 @@ button:focus-visible {
       ctx.fillStyle = linGrad(ctx, 0, -62, 0, -40, [0, 'rgba(50,25,30,0.22)', 1, 'rgba(50,25,30,0)']);
       ctx.fillRect(-36, -62, 72, 24);
     });
+    wearTorso(ctx, wear, body, g);
     // まえ足
     for (side = -1; side <= 1; side += 2) {
       var lx = side * 7.5;
@@ -8343,6 +8643,12 @@ button:focus-visible {
           ctx.fillRect(lx - 7, -13, 14, 15);
         }
       });
+      if (wear && wear.leg) {
+        wearLeg(ctx, wear, leg, { pose: 'sit', x: lx - 6, y: -34, w: 12, h: 35, side: side, far: false, hind: false });
+        ctx.strokeStyle = wear.line || '#5B4636';
+        ctx.lineWidth = 1.3;
+        ctx.stroke(leg);
+      }
       var paw = ellPath(lx, -2.5, 8, 5.5);
       shape(ctx, paw, c.socks || linGrad(ctx, 0, -8, 0, 3, [0, c.light, 1, c.base]), c.line, 1.4);
       ctx.strokeStyle = alpha(c.line, 0.55);
@@ -8354,8 +8660,9 @@ button:focus-visible {
       ctx.lineTo(lx + 2.6, 2);
       ctx.stroke();
     }
+    wearPart(ctx, wear, 'front', g);
     ctx.restore();
-    if (look.ruff > 0) {
+    if (look.ruff > 0 && !wear) {
       var rf = 0.8 + look.ruff * 0.25;
       // 毛先: 左肩 → 左 → 左下 → まんなか下 → 右下 → 右 → 右肩(あいだの点は谷)
       drawRuff(
@@ -8365,7 +8672,7 @@ button:focus-visible {
         look.ruff
       );
     }
-    if (look.chestHeart > 0) drawChestHeart(ctx, c, 0, -39 - br * 0.5, 6.2);
+    if (look.chestHeart > 0 && !wear) drawChestHeart(ctx, c, 0, -39 - br * 0.5, 6.2);
     var headTilt = (o.tilt || 0) + Math.sin(t * 0.9) * 0.025;
     ctx.save();
     ctx.translate(0, -58 - br * 0.6);
@@ -8374,7 +8681,7 @@ button:focus-visible {
     ctx.restore();
   }
 
-  function drawLeg(ctx, c, hx, hy, ang, len, far) {
+  function drawLeg(ctx, c, hx, hy, ang, len, far, wear) {
     ctx.save();
     ctx.translate(hx, hy);
     ctx.rotate(ang);
@@ -8386,6 +8693,12 @@ button:focus-visible {
         ctx.fillRect(-6, len - 9, 12, 10);
       }
     });
+    if (wear && wear.leg) {
+      wearLeg(ctx, wear, p, { pose: 'walk', x: -4.5, y: -2, w: 9, h: len, side: 1, far: far, hind: hx < 0 });
+      ctx.strokeStyle = wear.line || '#5B4636';
+      ctx.lineWidth = 1.3;
+      ctx.stroke(p);
+    }
     ctx.restore();
   }
 
@@ -8400,15 +8713,18 @@ button:focus-visible {
     var dip = o.headDip || 0;
     var look = o.look || LOOK_BASE;
     var thick = 1 + (look.bodyW - 1) * 1.1; // 横から見たときの体の厚み
+    var wear = wearOf(o);
+    var g = { pose: 'walk', t: t, l: -33, r: 32, top: -47, bottom: -13, cx: 0, cy: -30, neckX: 20, neckY: -32 };
     ctx.save();
     ctx.translate(0, -bob);
-    drawLeg(ctx, c, -19, -21, Math.sin(ph + Math.PI) * amp, 21 + bob, true);
-    drawLeg(ctx, c, 17, -21, Math.sin(ph) * amp, 21 + bob, true);
+    drawLeg(ctx, c, -19, -21, Math.sin(ph + Math.PI) * amp, 21 + bob, true, wear);
+    drawLeg(ctx, c, 17, -21, Math.sin(ph) * amp, 21 + bob, true, wear);
     drawTail(ctx, c, [-27, -34, -44, -40, -52 - sw * 3, -60, -40 + sw * 5, -76 + Math.abs(sw) * 2], 9, look);
     ctx.save();
     ctx.translate(0, -30);
     ctx.scale(1, thick);
     ctx.translate(0, 30);
+    wearPart(ctx, wear, 'back', g);
     var body = new Path2D();
     body.moveTo(-31, -24);
     body.bezierCurveTo(-35, -44, -12, -48, 6, -47);
@@ -8421,10 +8737,17 @@ button:focus-visible {
       ctx.ellipse(4, -14, 26, 8, 0, 0, TAU);
       ctx.fill();
     });
+    wearTorso(ctx, wear, body, g);
     ctx.restore();
-    drawLeg(ctx, c, -23, -20, Math.sin(ph) * amp, 20 + bob, false);
-    drawLeg(ctx, c, 21, -20, Math.sin(ph + Math.PI) * amp, 20 + bob, false);
-    if (look.ruff > 0) drawRuff(ctx, c, [19, -42, 26, -38, 35, -38, 29, -33, 36, -29, 29, -26, 31, -19, 23, -24, 19, -42], look.ruff);
+    drawLeg(ctx, c, -23, -20, Math.sin(ph) * amp, 20 + bob, false, wear);
+    drawLeg(ctx, c, 21, -20, Math.sin(ph + Math.PI) * amp, 20 + bob, false, wear);
+    ctx.save();
+    ctx.translate(0, -30);
+    ctx.scale(1, thick);
+    ctx.translate(0, 30);
+    wearPart(ctx, wear, 'front', g);
+    ctx.restore();
+    if (look.ruff > 0 && !wear) drawRuff(ctx, c, [19, -42, 26, -38, 35, -38, 29, -33, 36, -29, 29, -26, 31, -19, 23, -24, 19, -42], look.ruff);
     ctx.save();
     ctx.translate(30 + dip * 6, -44 + dip * 22);
     ctx.rotate(dip * 0.5 + (o.moving ? Math.sin(ph * 2) * 0.03 : 0));
@@ -8439,18 +8762,23 @@ button:focus-visible {
     var br = 1 + Math.sin(t * 1.5) * 0.035;
     var look = o.look || LOOK_BASE;
     var round = 1 + (look.bodyW - 1) * 0.7;
+    var wear = wearOf(o);
+    var g = { pose: 'sleep', t: t, l: -32, r: 44, top: -35 * round, bottom: 1, cx: 6, cy: -17 * round, neckX: -14, neckY: -18 };
     ctx.save();
     ctx.scale(1, br);
+    wearPart(ctx, wear, 'back', g);
     var body = ellPath(6, -17 * round, 38 * (1 + (look.bodyW - 1) * 0.4), 18 * round);
     shape(ctx, body, furGrad(ctx, c, 6, -20, 40), c.line, 1.6, function () {
       bodyPatterns(ctx, c, 6, -18, 36, 17, 5);
     });
+    wearTorso(ctx, wear, body, g);
+    wearPart(ctx, wear, 'front', g);
     ctx.restore();
     drawTail(ctx, c, [40, -12, 44, 2, 10, 4, -6, -3], 9, look);
     ctx.save();
     ctx.translate(-22, -12 - (br - 1) * 30);
     ctx.rotate(-0.12);
-    drawHead(ctx, c, 0, -8, 0.78 * (o.headScale || 1), { face: 'sleep', outfit: o.outfit ? { head: o.outfit.head } : null, look: look });
+    drawHead(ctx, c, 0, -8, 0.78 * (o.headScale || 1), { face: 'sleep', outfit: o.outfit ? { head: o.outfit.head, body: o.outfit.body } : null, look: look });
     ctx.restore();
     // まえ足をあごの下に
     shape(ctx, ellPath(-22, -3, 9, 5), c.socks || c.light, c.line, 1.3);
@@ -10888,7 +11216,7 @@ button:focus-visible {
   // 毛色えらびなどに使う、ねこだけの小さな絵
   function drawCatIcon(ctx, w, h, coat, stage, t, outfit, growth, eye) {
     ctx.clearRect(0, 0, w, h);
-    drawCat(ctx, w / 2 - 6, h - 8, { coat: coat, stage: stage || 'kitten', pose: 'sit', t: t || 0, face: 'normal', blink: false, scale: (h / 120), outfit: outfit || null, growth: growth || null, eye: eye || null });
+    drawCat(ctx, w / 2 - 6, h - 8, { coat: coat, stage: stage || 'kitten', pose: 'sit', t: t || 0, face: 'normal', blink: false, scale: h / (outfit && (outfit.body || outfit.head) ? 146 : 130), outfit: outfit || null, growth: growth || null, eye: eye || null });
   }
 
   /* ---------- ミニゲーム「さかな キャッチ」 ---------- */
@@ -11204,9 +11532,36 @@ button:focus-visible {
     });
   }
 
+  // 服の ファイルから 使う 絵の 道具
+  var kit = {
+    TAU: TAU,
+    shape: shape,
+    linGrad: linGrad,
+    radGrad: radGrad,
+    ballGrad: ballGrad,
+    softShadow: softShadow,
+    glowDot: glowDot,
+    rrPath: rrPath,
+    ellPath: ellPath,
+    polyPath: polyPath,
+    starPath: starPath,
+    heartPath: heartPath,
+    bow: drawBow,
+    bell: drawBell,
+    flower: drawFlower,
+    sparkle: drawSparkle,
+    alpha: alpha,
+    mix: mix,
+    tint: tint,
+    hash: hash,
+    sleeve: drawSleeve,
+    hood: drawHood
+  };
+
   root.NekoDraw = {
     W: W,
     H: H,
+    kit: kit,
     drawGacha: drawGacha,
     drawHome: drawHome,
     drawTown: drawTown,
@@ -11214,6 +11569,1548 @@ button:focus-visible {
     drawCat: drawCat,
     drawCatIcon: drawCatIcon,
     envAt: envAt
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*
+ * ねこさんぽ — 全身の きせかえ の絵(ふだん着・和服・正装)
+ *
+ * 【1着の 約束】 W.items[id] = { line, hidesEars, back, torso, leg, front, hoodBack, hood }
+ *  line      : 服の りんかく線の 色(必ず 書く)
+ *  torso(ctx, K, g) : 胴。体の 形で 切りぬかれた 中に 描くので、はみ出してよい。まず 全体を 塗る
+ *  leg(ctx, K, l)   : そで。あしの 形で 切りぬかれた 中に 描く。足先の 毛は 見えるように K.sleeve を 使う
+ *  back(ctx, K, g)  : 体の うしろ(はね・マント・せびれ)。切りぬき なし
+ *  front(ctx, K, g) : あしの 手前(えり・ボタン・スカート・ひも)。切りぬき なし。頭よりは 奥
+ *  hoodBack / hood(ctx, K, cx, cy, s, t) : 頭の うしろ / 頭の 上。大きさは 必ず s を 掛ける。ぼうしを かぶると 出ない
+ *  hidesEars : true なら ねこの 耳を かくす(フードを かぶる 服)
+ * 【g】 { pose: 'sit'|'walk'|'sleep', t, l, r, top, bottom, cx, cy, neckX, neckY }  体の はんい と、首の 前の 位置
+ *    sit  … 正面。頭が y=-50 より上を かくす。見えるのは 胸(y -50〜-34)と わき、あしの あいだ
+ *    walk … 右向き。頭が x=10 より右の 上を かくす。見えるのは 背中と おなか
+ *    sleep… 左に 頭の 丸まり。見えるのは x=4〜44 の 背中
+ * 【l】 { pose, x, y, w, h, side, far, hind }  far=奥の あし、hind=うしろ あし
+ * 【K】 draw.js の kit(shape・linGrad・radGrad・sleeve・hood・bow・flower・sparkle など)
+ * 光は 左上から。平らな 一色ぬりに せず、必ず 明るい側と 暗い側を つける。
+ */
+(function (root) {
+  'use strict';
+  var W = (root.NekoWear = root.NekoWear || { items: {} });
+  var TAU = Math.PI * 2;
+
+  // 胴ぜんたいの ぬり(左上が 明るく、右下が 暗い)
+  function base(ctx, K, g, c) {
+    ctx.fillStyle = K.linGrad(ctx, g.l, g.top, g.r, g.bottom, [0, c[0], 0.45, c[1], 1, c[2]]);
+    ctx.fillRect(g.l - 8, g.top - 8, g.r - g.l + 16, g.bottom - g.top + 16);
+  }
+  // 布の しわ・頭の かげ
+  function folds(ctx, K, g, a) {
+    ctx.fillStyle = K.linGrad(ctx, 0, g.top, 0, g.top + 24, [0, 'rgba(40,20,35,' + (a || 0.24) + ')', 1, 'rgba(40,20,35,0)']);
+    ctx.fillRect(g.l - 8, g.top - 8, g.r - g.l + 16, 34);
+    ctx.strokeStyle = 'rgba(40,20,35,0.16)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (g.pose === 'sit') {
+      ctx.moveTo(-26, -24);
+      ctx.quadraticCurveTo(-20, -18, -17, -8);
+      ctx.moveTo(26, -24);
+      ctx.quadraticCurveTo(20, -18, 17, -8);
+    } else if (g.pose === 'walk') {
+      ctx.moveTo(-20, -40);
+      ctx.quadraticCurveTo(-15, -30, -18, -18);
+      ctx.moveTo(8, -42);
+      ctx.quadraticCurveTo(4, -30, 9, -18);
+    } else {
+      ctx.moveTo(22, -32);
+      ctx.quadraticCurveTo(30, -20, 24, -6);
+    }
+    ctx.stroke();
+  }
+  // 丸みに そった 横じま
+  function stripes(ctx, g, color, step, width, from) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (g.pose === 'sit') {
+      for (var y = from === undefined ? g.top + 6 : from; y < g.bottom + 6; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(-38, y - 3);
+        ctx.quadraticCurveTo(0, y + 5, 38, y - 3);
+        ctx.stroke();
+      }
+    } else {
+      // 横むき・まるまり では、体を 輪切りに する むき
+      for (var x = g.l - 4; x < g.r + 6; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, g.top - 4);
+        ctx.quadraticCurveTo(x + 6, g.cy, x, g.bottom + 6);
+        ctx.stroke();
+      }
+    }
+  }
+  function button(ctx, K, x, y, r, light, mid, dark) {
+    K.shape(ctx, K.ellPath(x, y, r, r), K.ballGrad(ctx, x, y, r, light, mid, dark), 'rgba(40,25,30,0.6)', 0.7);
+  }
+  // フードに つく 三角の 耳
+  function hoodEars(ctx, K, cx, cy, s, c, inner) {
+    for (var d = -1; d <= 1; d += 2) {
+      var p = new Path2D();
+      p.moveTo(cx + d * 37 * s, cy - 14 * s);
+      p.quadraticCurveTo(cx + d * 39 * s, cy - 38 * s, cx + d * 30 * s, cy - 54 * s);
+      p.quadraticCurveTo(cx + d * 15 * s, cy - 46 * s, cx + d * 7 * s, cy - 30 * s);
+      p.closePath();
+      K.shape(ctx, p, K.linGrad(ctx, cx - 30 * s, cy - 54 * s, cx + 30 * s, cy - 14 * s, [0, c[0], 0.5, c[1], 1, c[2]]), c[3], 1.5 * s);
+      var q = new Path2D();
+      q.moveTo(cx + d * 31 * s, cy - 24 * s);
+      q.quadraticCurveTo(cx + d * 33 * s, cy - 37 * s, cx + d * 28.5 * s, cy - 46 * s);
+      q.quadraticCurveTo(cx + d * 20 * s, cy - 41 * s, cx + d * 15 * s, cy - 32 * s);
+      q.closePath();
+      ctx.fillStyle = inner;
+      ctx.fill(q);
+    }
+  }
+  // 着物の えり(V字に 重なる)。c=[布, ふち]
+  function kimonoCollar(ctx, K, g, outer, inner, line) {
+    if (g.pose === 'sleep') return;
+    var x = g.neckX;
+    var y = g.neckY;
+    var k = g.pose === 'walk' ? 0.62 : 1;
+    function band(dx, color, w) {
+      ctx.lineCap = 'butt';
+      ctx.lineJoin = 'round';
+      function trace() {
+        ctx.beginPath();
+        ctx.moveTo(x + (20 - dx) * k, y - 8 * k);
+        ctx.lineTo(x - (5 - dx * 0.2) * k, y + (17 - dx * 0.6) * k);
+        ctx.moveTo(x - (20 - dx) * k, y - 8 * k);
+        ctx.lineTo(x + (5 - dx * 0.2) * k, y + (17 - dx * 0.6) * k);
+      }
+      trace();
+      ctx.strokeStyle = line;
+      ctx.lineWidth = (w + 1.6) * k;
+      ctx.stroke();
+      trace();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w * k;
+      ctx.stroke();
+    }
+    band(4, inner, 5);
+    band(0, outer, 5.5);
+  }
+
+  /* ---------- パーカー(ねこみみ フード) ---------- */
+  var MINT = ['#C9F2E3', '#7CD3BA', '#3F9B86', '#1F5F52'];
+  W.items.parka = {
+    line: MINT[3],
+    hidesEars: true,
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, MINT);
+      // おなかの ポケット
+      var x = g.pose === 'sit' ? 0 : g.pose === 'walk' ? -2 : 20;
+      var y = g.pose === 'sit' ? -24 : g.pose === 'walk' ? -25 : -14;
+      var p = K.polyPath([x - 12, y - 6, x + 12, y - 6, x + 17, y + 4, x + 17, y + 11, x - 17, y + 11, x - 17, y + 4]);
+      K.shape(ctx, p, K.linGrad(ctx, x - 16, y - 6, x + 16, y + 10, [0, '#A9E6D2', 1, '#57B59F']), K.alpha(MINT[3], 0.7), 1.1);
+      folds(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, MINT, 0.68, '#F5FFFB');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      // フードの ひも
+      var x = g.neckX;
+      var y = g.neckY;
+      for (var d = -1; d <= 1; d += 2) {
+        ctx.strokeStyle = MINT[3];
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + d * 6, y);
+        ctx.quadraticCurveTo(x + d * 8, y + 7, x + d * 5, y + 12);
+        ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        K.shape(ctx, K.ellPath(x + d * 5, y + 13, 1.9, 2.6), '#FFE08A', '#9A6B14', 0.7);
+      }
+    },
+    hoodBack: function (ctx, K, cx, cy, s) {
+      hoodEars(ctx, K, cx, cy, s, MINT, '#FFC9D6');
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, MINT, '#F5FFFB');
+    }
+  };
+
+  /* ---------- ボーダー シャツ ---------- */
+  var SHIRT = ['#FFFFFF', '#F6F1E6', '#D4C8B4'];
+  W.items.border_shirt = {
+    line: '#3C4A78',
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, SHIRT);
+      stripes(ctx, g, '#4664B4', 8.5, 3.8);
+      folds(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, SHIRT, 0.5, '#4664B4');
+      ctx.fillStyle = '#4664B4';
+      ctx.fillRect(l.x - 2, l.y + l.h * 0.12, l.w + 4, 2.8);
+      ctx.fillRect(l.x - 2, l.y + l.h * 0.3, l.w + 4, 2.8);
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      var k = g.pose === 'walk' ? 0.7 : 1;
+      var p = new Path2D();
+      p.moveTo(g.neckX - 19 * k, g.neckY - 7 * k);
+      p.quadraticCurveTo(g.neckX, g.neckY + 11 * k, g.neckX + 19 * k, g.neckY - 7 * k);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#2C3862';
+      ctx.lineWidth = 6.4 * k;
+      ctx.stroke(p);
+      ctx.strokeStyle = '#5C7CCB';
+      ctx.lineWidth = 4.2 * k;
+      ctx.stroke(p);
+    }
+  };
+
+  /* ---------- デニムの オーバーオール ---------- */
+  var DENIM = ['#8FB4E3', '#4F7DBE', '#2C4F86', '#1B3157'];
+  var YELLOW = ['#FFF3B8', '#FFD75E', '#DE9F22'];
+  W.items.overall = {
+    line: DENIM[3],
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, YELLOW);
+      var grad = K.linGrad(ctx, g.l, g.top, g.r, g.bottom, [0, DENIM[0], 0.5, DENIM[1], 1, DENIM[2]]);
+      var p;
+      if (g.pose === 'sit') p = K.polyPath([-40, -28, -15, -33, -13, -48, 13, -48, 15, -33, 40, -28, 40, 10, -40, 10]);
+      else if (g.pose === 'walk') p = K.polyPath([-42, -52, -14, -52, -6, -33, 14, -31, 14, -4, -42, -4]);
+      else p = K.polyPath([14, -44, 50, -44, 50, 6, 8, 6, 10, -18]);
+      K.shape(ctx, p, grad, DENIM[3], 1.3);
+      // ぬい目
+      ctx.setLineDash([2.4, 2]);
+      ctx.strokeStyle = '#FFD98A';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      if (g.pose === 'sit') {
+        ctx.moveTo(-11, -45);
+        ctx.lineTo(11, -45);
+        ctx.moveTo(-36, -25);
+        ctx.lineTo(-17, -30);
+        ctx.moveTo(36, -25);
+        ctx.lineTo(17, -30);
+      } else if (g.pose === 'walk') {
+        ctx.moveTo(-16, -50);
+        ctx.lineTo(-8, -31);
+        ctx.lineTo(12, -29);
+      } else {
+        ctx.moveTo(17, -40);
+        ctx.lineTo(13, -18);
+        ctx.lineTo(11, 2);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (g.pose !== 'sit') {
+        var px = g.pose === 'walk' ? -22 : 28;
+        var py = g.pose === 'walk' ? -37 : -24;
+        K.shape(ctx, K.rrPath(px - 6, py, 12, 12, 2.5), K.alpha(DENIM[0], 0.75), '#FFD98A', 1);
+      }
+      folds(ctx, K, g, 0.2);
+    },
+    leg: function (ctx, K, l) {
+      if (l.hind) K.sleeve(ctx, l, DENIM, 0.78, '#DCEBFF');
+      else K.sleeve(ctx, l, YELLOW, 0.44, '#FFF8DC');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      if (g.pose === 'walk') {
+        ctx.strokeStyle = DENIM[3];
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-11, -45);
+        ctx.quadraticCurveTo(2, -42, 9, -30);
+        ctx.stroke();
+        ctx.strokeStyle = DENIM[1];
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        button(ctx, K, 9, -29, 2.4, '#FFF6C2', '#F5C542', '#B9801C');
+        return;
+      }
+      for (var d = -1; d <= 1; d += 2) {
+        ctx.strokeStyle = DENIM[3];
+        ctx.lineWidth = 6.2;
+        ctx.beginPath();
+        ctx.moveTo(d * 20, -60);
+        ctx.lineTo(d * 11, -44);
+        ctx.stroke();
+        ctx.strokeStyle = DENIM[1];
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+        button(ctx, K, d * 11, -43, 2.8, '#FFF6C2', '#F5C542', '#B9801C');
+      }
+    }
+  };
+
+  /* ---------- もこもこ セーター ---------- */
+  var KNIT = ['#FF9E93', '#E4574F', '#A32B33', '#6B1822'];
+  W.items.sweater = {
+    line: KNIT[3],
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, KNIT);
+      // あみ目(ななめの 小さな しるし)
+      ctx.strokeStyle = 'rgba(255,220,210,0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var y = g.top; y < g.bottom + 4; y += 5) {
+        for (var x = g.l - 2; x < g.r + 4; x += 6) {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 2.4, y + 2.6);
+          ctx.lineTo(x + 4.8, y);
+        }
+      }
+      ctx.stroke();
+      // ゆきの もよう の 帯
+      function band(a, b) {
+        ctx.strokeStyle = '#FFF6EA';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'miter';
+        ctx.beginPath();
+        for (var i = 0; i <= 14; i++) {
+          var k = -42 + i * 6.5;
+          if (a) ctx.lineTo(b + (i % 2) * 5, k - 18);
+          else ctx.lineTo(k, b + (i % 2) * 5);
+        }
+        ctx.stroke();
+      }
+      if (g.pose === 'sit') {
+        band(false, -42);
+        band(false, -16);
+      } else if (g.pose === 'walk') {
+        band(true, -18);
+        band(true, 2);
+      } else {
+        band(true, 14);
+        band(true, 32);
+      }
+      folds(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, KNIT, 0.7, '#FFF1E4');
+      ctx.fillStyle = l.far ? '#D8BFB2' : '#FFF6EA';
+      ctx.fillRect(l.x - 2, l.y + l.h * 0.3, l.w + 4, 2.2);
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      // タートルネック
+      var k = g.pose === 'walk' ? 0.7 : 1;
+      ctx.save();
+      ctx.translate(g.neckX, g.neckY - 1);
+      if (g.pose === 'walk') ctx.rotate(-0.35);
+      K.softShadow(ctx, 0, 8 * k, 20 * k, 4 * k, 0.24);
+      K.shape(ctx, K.rrPath(-20 * k, -6 * k, 40 * k, 12 * k, 6 * k), K.linGrad(ctx, 0, -6 * k, 0, 6 * k, [0, '#FFB1A6', 0.5, '#E86058', 1, '#A32B33']), KNIT[3], 1.2, function () {
+        ctx.fillStyle = 'rgba(90,15,25,0.28)';
+        for (var i = -6; i <= 6; i++) ctx.fillRect(i * 3.4 * k, -7 * k, 1.1 * k, 15 * k);
+      });
+      ctx.restore();
+    }
+  };
+
+  /* ---------- きいろい レインコート ---------- */
+  var RAIN = ['#FFF6B0', '#FFD43E', '#E09A12', '#8A5A08'];
+  W.items.raincoat = {
+    line: RAIN[3],
+    hidesEars: true,
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, RAIN);
+      folds(ctx, K, g);
+      // ビニールの つや
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (g.pose === 'sit') {
+        ctx.moveTo(-25, -34);
+        ctx.quadraticCurveTo(-28, -22, -24, -12);
+      } else if (g.pose === 'walk') {
+        ctx.moveTo(-22, -42);
+        ctx.quadraticCurveTo(-8, -45, 2, -43);
+      } else {
+        ctx.moveTo(10, -30);
+        ctx.quadraticCurveTo(24, -34, 34, -25);
+      }
+      ctx.stroke();
+      ctx.fillStyle = K.alpha('#B9730A', 0.35);
+      if (g.pose === 'sit') ctx.fillRect(-40, -4, 80, 2);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, RAIN, 0.62, '#FFF8CC');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      if (g.pose === 'walk') {
+        button(ctx, K, 12, -24, 2.3, '#FFFFFF', '#6FB8E8', '#2F6FA8');
+        return;
+      }
+      button(ctx, K, 0, -43, 2.8, '#FFFFFF', '#6FB8E8', '#2F6FA8');
+      button(ctx, K, 0, -35, 2.8, '#FFFFFF', '#6FB8E8', '#2F6FA8');
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, RAIN, '#FFFBE0');
+      // つば と つや
+      var brim = new Path2D();
+      brim.moveTo(cx - 25 * s, cy - 14 * s);
+      brim.quadraticCurveTo(cx, cy - 39 * s, cx + 25 * s, cy - 14 * s);
+      brim.quadraticCurveTo(cx, cy - 25 * s, cx - 25 * s, cy - 14 * s);
+      brim.closePath();
+      K.shape(ctx, brim, K.linGrad(ctx, 0, cy - 32 * s, 0, cy - 14 * s, [0, '#FFF3A0', 1, '#F0B42A']), RAIN[3], 1.2 * s);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 3 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34.5 * s, Math.PI * 1.16, Math.PI * 1.36);
+      ctx.stroke();
+    }
+  };
+
+  /* ---------- セーラーふく ---------- */
+  var NAVY = ['#6C86C8', '#33498C', '#1E2C5C', '#141D40'];
+  W.items.sailor = {
+    line: NAVY[3],
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, ['#FFFFFF', '#F4F6FB', '#C6CFE0']);
+      if (g.pose === 'sleep') {
+        ctx.fillStyle = K.linGrad(ctx, 20, 0, 46, 0, [0, NAVY[0], 1, NAVY[2]]);
+        ctx.fillRect(24, -44, 30, 60);
+      }
+      folds(ctx, K, g, 0.18);
+    },
+    leg: function (ctx, K, l) {
+      if (l.hind) return;
+      K.sleeve(ctx, l, ['#FFFFFF', '#F4F6FB', '#C6CFE0'], 0.42, NAVY[1]);
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      var i;
+      // ひだの スカート
+      var sk = new Path2D();
+      if (g.pose === 'sit') {
+        sk.moveTo(-27, -24);
+        sk.quadraticCurveTo(0, -18, 27, -24);
+        sk.quadraticCurveTo(36, -12, 38, -3);
+        sk.quadraticCurveTo(0, 5, -38, -3);
+        sk.quadraticCurveTo(-36, -12, -27, -24);
+      } else {
+        sk.moveTo(-34, -40);
+        sk.quadraticCurveTo(-20, -50, -10, -47);
+        sk.quadraticCurveTo(-6, -28, -8, -11);
+        sk.quadraticCurveTo(-24, -5, -42, -14);
+        sk.quadraticCurveTo(-40, -30, -34, -40);
+      }
+      sk.closePath();
+      K.shape(ctx, sk, K.linGrad(ctx, -38, 0, 38, 0, [0, NAVY[0], 0.5, NAVY[1], 1, NAVY[2]]), NAVY[3], 1.3, function () {
+        for (i = -5; i <= 5; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(10,15,45,0.3)' : 'rgba(255,255,255,0.1)';
+          if (g.pose === 'sit') ctx.fill(K.polyPath([i * 5, -26, i * 5 + 3, -26, i * 8 + 4, 6, i * 8 - 1, 6]));
+          else ctx.fillRect(-26 + i * 6, -52, 3, 50);
+        }
+      });
+      // 大きな えり
+      var k = g.pose === 'walk' ? 0.66 : 1;
+      var x = g.neckX;
+      var y = g.neckY;
+      var col = K.polyPath([x - 21 * k, y - 9 * k, x + 21 * k, y - 9 * k, x + 17 * k, y + 7 * k, x, y + 15 * k, x - 17 * k, y + 7 * k]);
+      K.shape(ctx, col, K.linGrad(ctx, x - 20 * k, y, x + 20 * k, y, [0, NAVY[0], 0.5, NAVY[1], 1, NAVY[2]]), NAVY[3], 1.2);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.3 * k;
+      ctx.beginPath();
+      ctx.moveTo(x - 16 * k, y - 4 * k);
+      ctx.lineTo(x - 13.5 * k, y + 5 * k);
+      ctx.lineTo(x, y + 11.5 * k);
+      ctx.lineTo(x + 13.5 * k, y + 5 * k);
+      ctx.lineTo(x + 16 * k, y - 4 * k);
+      ctx.stroke();
+      K.bow(ctx, x, y + 11 * k, 12 * k, 11 * k, 0, '#F0525E', '#9C2530', '#FFA6AB');
+    }
+  };
+
+  /* ---------- じんべえ ---------- */
+  var INDIGO = ['#7D9BD0', '#3E5C9C', '#253B6E', '#172648'];
+  W.items.jinbei = {
+    line: INDIGO[3],
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, INDIGO);
+      // たてじま
+      ctx.strokeStyle = 'rgba(225,235,255,0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (var i = -7; i <= 7; i++) {
+        if (g.pose === 'sit') {
+          ctx.moveTo(i * 4.6, -62);
+          ctx.quadraticCurveTo(i * 6.4, -28, i * 5, 6);
+        } else {
+          ctx.moveTo(g.l, g.cy + i * 3.6);
+          ctx.quadraticCurveTo(g.cx, g.cy + i * 4.4 - 3, g.r, g.cy + i * 3.6);
+        }
+      }
+      ctx.stroke();
+      folds(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, INDIGO, 0.46, '#EAF1FF');
+    },
+    front: function (ctx, K, g) {
+      kimonoCollar(ctx, K, g, '#2F4A84', '#F6F9FF', INDIGO[3]);
+      if (g.pose === 'sleep') return;
+      // わきの ひも
+      var x = g.pose === 'walk' ? 2 : 15;
+      var y = g.pose === 'walk' ? -25 : -27;
+      K.bow(ctx, x, y, 9, 8, 0.2, '#F6F9FF', '#5B6F9E', '#FFFFFF');
+    }
+  };
+
+  /* ---------- タキシード ---------- */
+  var BLACK = ['#6E7284', '#33364A', '#191B2A', '#0B0C16'];
+  W.items.tuxedo = {
+    line: BLACK[3],
+    back: function (ctx, K, g) {
+      // えんびの すそ
+      var tail = g.pose === 'sit' ? [-31, -16, -44, 4, -24, 2] : g.pose === 'walk' ? [-26, -40, -48, -18, -28, -20] : null;
+      if (!tail) return;
+      K.shape(ctx, K.polyPath(tail), K.linGrad(ctx, tail[2], 0, tail[0], 0, [0, BLACK[1], 1, BLACK[2]]), BLACK[3], 1.2);
+      if (g.pose === 'sit') K.shape(ctx, K.polyPath([31, -16, 44, 4, 24, 2]), K.linGrad(ctx, 24, 0, 44, 0, [0, BLACK[1], 1, BLACK[2]]), BLACK[3], 1.2);
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, BLACK);
+      if (g.pose === 'sit') {
+        // シャツと カマーバンド
+        K.shape(ctx, K.polyPath([-15, -62, 15, -62, 6, -22, -6, -22]), K.linGrad(ctx, -12, 0, 12, 0, [0, '#FFFFFF', 0.6, '#F3F5FA', 1, '#CFD6E4']), BLACK[3], 1);
+        ctx.fillStyle = K.linGrad(ctx, 0, -24, 0, -14, [0, '#C8434F', 1, '#7E1E2A']);
+        ctx.fillRect(-9, -24, 18, 30);
+      }
+      folds(ctx, K, g, 0.15);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      if (g.pose === 'walk') {
+        ctx.moveTo(-26, -40);
+        ctx.quadraticCurveTo(-10, -46, 4, -44);
+      } else if (g.pose === 'sleep') {
+        ctx.moveTo(12, -31);
+        ctx.quadraticCurveTo(26, -34, 36, -24);
+      }
+      ctx.stroke();
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, BLACK, 0.72, '#FFFFFF');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      var k = g.pose === 'walk' ? 0.68 : 1;
+      var x = g.neckX;
+      var y = g.neckY;
+      for (var d = -1; d <= 1; d += 2) {
+        // つやのある えり
+        var lap = K.polyPath([x + d * 9 * k, y - 8 * k, x + d * 20 * k, y - 4 * k, x + d * 17 * k, y + 6 * k, x + d * 5 * k, y + 19 * k]);
+        K.shape(ctx, lap, K.linGrad(ctx, x - 18 * k, y, x + 18 * k, y + 16 * k, [0, '#8C91A8', 0.5, '#454960', 1, '#232638']), BLACK[3], 1);
+      }
+      K.bow(ctx, x, y + 2 * k, 12 * k, 11 * k, 0, '#D9434F', '#7E1E2A', '#FF9AA0');
+      if (g.pose === 'sit') {
+        button(ctx, K, 0, -36, 1.7, '#FFFFFF', '#55596E', '#191B2A');
+        button(ctx, K, 0, -30, 1.7, '#FFFFFF', '#55596E', '#191B2A');
+      }
+    }
+  };
+
+  /* ---------- はれぎ(ふりそで) ---------- */
+  var BENI = ['#FF9A9A', '#DE3F55', '#9A1E3C', '#5E0F24'];
+  function petals(ctx, K, x, y, r, a, b) {
+    K.flower(ctx, x, y, r, 5, a, b, 'rgba(120,40,60,0.5)', '#FFE08A', r / 9);
+  }
+  W.items.haregi = {
+    line: BENI[3],
+    back: function (ctx, K, g) {
+      // 背中の 大きな おび(ふくらすずめ)
+      if (g.pose === 'sleep') return;
+      var x = g.pose === 'sit' ? 0 : -14;
+      var y = g.pose === 'sit' ? -40 : -48;
+      for (var d = -1; d <= 1; d += 2) {
+        var p = new Path2D();
+        var w = g.pose === 'sit' ? 47 : 17;
+        p.moveTo(x, y);
+        p.bezierCurveTo(x + d * w * 0.5, y - 20, x + d * w, y - 17, x + d * w, y - 3);
+        p.bezierCurveTo(x + d * w, y + 11, x + d * w * 0.5, y + 12, x, y + 4);
+        p.closePath();
+        K.shape(ctx, p, K.linGrad(ctx, x - w, y - 18, x + w, y + 12, [0, '#FFF4C0', 0.5, '#F0BE3E', 1, '#B07A14']), '#7A5410', 1.2);
+      }
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, BENI);
+      // すその ぼかし
+      if (g.pose === 'sit') {
+        ctx.fillStyle = K.linGrad(ctx, 0, -18, 0, 4, [0, 'rgba(255,214,150,0)', 1, 'rgba(255,214,150,0.75)']);
+        ctx.fillRect(-40, -18, 80, 26);
+        petals(ctx, K, -25, -17, 6, '#FFFFFF', '#FFC4D2');
+        petals(ctx, K, 25, -12, 6.5, '#FFF3C4', '#FFB13C');
+        petals(ctx, K, 23, -36, 4, '#FFFFFF', '#FFC4D2');
+        petals(ctx, K, -22, -38, 4, '#FFF3C4', '#FFB13C');
+      } else if (g.pose === 'walk') {
+        petals(ctx, K, -24, -28, 6.5, '#FFFFFF', '#FFC4D2');
+        petals(ctx, K, 12, -38, 4.5, '#FFF3C4', '#FFB13C');
+        petals(ctx, K, 9, -20, 5, '#FFFFFF', '#FFC4D2');
+      } else {
+        petals(ctx, K, 15, -25, 6, '#FFFFFF', '#FFC4D2');
+        petals(ctx, K, 33, -13, 6.5, '#FFF3C4', '#FFB13C');
+      }
+      folds(ctx, K, g, 0.2);
+      // おび
+      var ob = K.linGrad(ctx, g.l, g.top, g.r, g.bottom, [0, '#FFF4C0', 0.5, '#F0BE3E', 1, '#B07A14']);
+      if (g.pose === 'walk') {
+        K.shape(ctx, K.rrPath(-13, -54, 13, 50, 2), ob, '#7A5410', 1.1);
+        ctx.fillStyle = '#3E8F7A';
+        ctx.fillRect(-8, -54, 3, 50);
+      } else if (g.pose === 'sit') {
+        K.shape(ctx, K.rrPath(-42, -35, 84, 12, 1), ob, '#7A5410', 1.1);
+        ctx.fillStyle = '#3E8F7A';
+        ctx.fillRect(-42, -30.5, 84, 3);
+      }
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, BENI, 0.55, '#FFF3E0');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      kimonoCollar(ctx, K, g, '#FFFDF6', '#4CA58C', BENI[3]);
+      // ながい そで
+      if (g.pose === 'sit') {
+        for (var d = -1; d <= 1; d += 2) {
+          var p = new Path2D();
+          p.moveTo(d * 12, -33);
+          p.quadraticCurveTo(d * 25, -32, d * 29, -22);
+          p.quadraticCurveTo(d * 32, -8, d * 27, -3);
+          p.quadraticCurveTo(d * 19, 0, d * 14, -5);
+          p.closePath();
+          K.shape(ctx, p, K.linGrad(ctx, -28, -32, 28, 0, [0, '#FF9A9A', 0.5, '#E04A5E', 1, '#A3203F']), BENI[3], 1.2);
+          petals(ctx, K, d * 21.5, -13, 5.2, '#FFFFFF', '#FFC4D2');
+        }
+      }
+      // しろい ふわふわ(ショール)
+      var k = g.pose === 'walk' ? 0.66 : 1;
+      for (var i = 0; i < 7; i++) {
+        var a = Math.PI * (0.06 + i * 0.147);
+        var fx = g.neckX + Math.cos(a) * 21 * k;
+        var fy = g.neckY - 9 * k + Math.sin(a) * 11 * k;
+        K.shape(ctx, K.ellPath(fx, fy, 6 * k, 5.4 * k), K.ballGrad(ctx, fx, fy, 6 * k, '#FFFFFF', '#FFF9F2', '#DDD0C8'), 'rgba(150,125,120,0.55)', 0.8);
+      }
+    },
+    // 花の かんざし(耳は 出したまま)
+    hood: function (ctx, K, cx, cy, s) {
+      petals(ctx, K, cx - 24 * s, cy - 24 * s, 9 * s, '#FFFFFF', '#FF9FB6');
+      petals(ctx, K, cx - 13 * s, cy - 29 * s, 6 * s, '#FFF3C4', '#FFB13C');
+      ctx.lineWidth = 1 * s;
+      for (var i = 0; i < 3; i++) {
+        var x = cx + (-31 + i * 4) * s;
+        ctx.strokeStyle = '#C98F1E';
+        ctx.beginPath();
+        ctx.moveTo(x, cy - 17 * s);
+        ctx.lineTo(x, cy + (-6 + i) * s);
+        ctx.stroke();
+        K.shape(ctx, K.ellPath(x, cy + (-5 + i) * s, 2 * s, 2 * s), '#FFD54A', '#8A5A12', 0.6 * s);
+      }
+    }
+  };
+
+  /* ---------- プリンセス ドレス ---------- */
+  var ROSE = ['#FFE6F0', '#FFA9C8', '#DB6A98', '#8E3560'];
+  W.items.dress = {
+    line: ROSE[3],
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, ROSE);
+      if (g.pose === 'sleep') {
+        for (var r = 0; r < 3; r++) {
+          ctx.fillStyle = K.linGrad(ctx, 16 + r * 9, -34, 30 + r * 9, 0, [0, '#FFFFFF', 0.4, '#FFC9DD', 1, '#E886AE']);
+          ctx.beginPath();
+          ctx.ellipse(40 + r * 5, -16, 28 - r * 6, 30, 0, 0, TAU);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(190,80,125,0.45)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+      folds(ctx, K, g, 0.16);
+    },
+    leg: function (ctx, K, l) {
+      if (l.hind) return;
+      K.sleeve(ctx, l, ['#FFFFFF', '#FFE1EC', '#E9A9C4'], 0.3, '#FFFFFF');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sleep') return;
+      var i, r;
+      // 3だんの ふんわり スカート(下の だん から 描く)
+      for (r = 2; r >= 0; r--) {
+        var p = new Path2D();
+        var n = 7;
+        if (g.pose === 'sit') {
+          var w = 27 + r * 7.5;
+          var y0 = -27;
+          var y1 = -15 + r * 7.5;
+          p.moveTo(-15, y0);
+          p.quadraticCurveTo(-w * 0.9, y0 + 4, -w, y1);
+          for (i = 0; i < n; i++) {
+            var x0 = -w + (i * 2 * w) / n;
+            p.quadraticCurveTo(x0 + w / n, y1 + 7, x0 + (2 * w) / n, y1);
+          }
+          p.quadraticCurveTo(w * 0.9, y0 + 4, 15, y0);
+        } else {
+          var bx = -14 - r * 9;
+          p.moveTo(2, -47);
+          p.quadraticCurveTo(bx + 4, -52, bx - 6, -40 - r);
+          for (i = 0; i < 5; i++) {
+            var yy = -40 - r + i * 6.6;
+            p.quadraticCurveTo(bx - 13, yy + 3.3, bx - 6, yy + 6.6);
+          }
+          p.quadraticCurveTo(-6, -3, 2, -12);
+        }
+        p.closePath();
+        K.shape(ctx, p, K.linGrad(ctx, -40, -40, 34, 6, [0, '#FFFFFF', 0.4, r === 1 ? '#FFD6E5' : '#FFBAD2', 1, '#E07FA8']), K.alpha(ROSE[3], 0.75), 1.1);
+      }
+      // こしの リボン と 首かざり
+      var k = g.pose === 'walk' ? 0.7 : 1;
+      if (g.pose === 'sit') K.bow(ctx, 0, -27, 15, 13, 0, '#F06A9A', '#9C2E60', '#FFC2D8');
+      else K.bow(ctx, -2, -44, 11, 10, 0.25, '#F06A9A', '#9C2E60', '#FFC2D8');
+      for (i = -3; i <= 3; i++) {
+        var px = g.neckX + i * 5 * k;
+        var py = g.neckY + (6 - i * i * 0.9) * k;
+        K.shape(ctx, K.ellPath(px, py, 2.3 * k, 2.3 * k), K.ballGrad(ctx, px, py, 2.3 * k, '#FFFFFF', '#FFF1F6', '#D9B7C6'), 'rgba(150,90,115,0.6)', 0.6);
+      }
+      K.sparkle(ctx, g.pose === 'sit' ? -24 : -30, g.pose === 'sit' ? -12 : -30, 3 + Math.sin(g.t * 3.2) * 1.2, 0.95, '#FFF4B8');
+      K.sparkle(ctx, g.pose === 'sit' ? 27 : -12, g.pose === 'sit' ? -6 : -16, 2.6 + Math.cos(g.t * 2.7) * 1.1, 0.9, '#FFFFFF');
+    },
+    // ティアラ(耳は 出したまま)
+    hood: function (ctx, K, cx, cy, s) {
+      var p = K.polyPath([cx - 15 * s, cy - 26 * s, cx - 17 * s, cy - 37 * s, cx - 8 * s, cy - 32 * s, cx, cy - 44 * s, cx + 8 * s, cy - 32 * s, cx + 17 * s, cy - 37 * s, cx + 15 * s, cy - 26 * s]);
+      K.shape(ctx, p, K.linGrad(ctx, cx - 16 * s, cy - 42 * s, cx + 16 * s, cy - 26 * s, [0, '#FFFDF0', 0.45, '#FFD86B', 1, '#C98F1E']), '#8A5A12', 1.2 * s);
+      K.shape(ctx, K.heartPath(cx, cy - 32.5 * s, 3.6 * s), '#F0506E', '#8E1E3A', 0.7 * s);
+      K.sparkle(ctx, cx + 1 * s, cy - 45 * s, 3.4 * s, 0.95, '#FFF4B8');
+    }
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*
+ * ねこさんぽ — 全身の きせかえ の絵(きぐるみ・コスチューム)。約束は wear-daily.js の 先頭。
+ */
+(function (root) {
+  'use strict';
+  var W = (root.NekoWear = root.NekoWear || { items: {} });
+
+  // 色は 光・地色・かげ・ふち の順
+  var GOLD = ['#FFFFD9', '#FFD462', '#C07122', '#78401E'];
+  var SNOW = ['#FFFFFF', '#F6FCFF', '#ADC9E1', '#4C6787'];
+  var SHINE = 'rgba(255,255,255,0.65)';
+  var SHADE = 'rgba(36,19,43,0.26)';
+
+  // 始点のあとに 直線(2個)・二次曲線(4個)・三次曲線(6個)を並べる
+  function path(x, y, parts, closed) {
+    var p = new Path2D();
+    p.moveTo(x, y);
+    for (var i = 0; i < parts.length; i++) {
+      var a = parts[i];
+      if (a.length === 2) p.lineTo(a[0], a[1]);
+      else if (a.length === 4) p.quadraticCurveTo(a[0], a[1], a[2], a[3]);
+      else p.bezierCurveTo(a[0], a[1], a[2], a[3], a[4], a[5]);
+    }
+    if (closed) p.closePath();
+    return p;
+  }
+  function edge(ctx, p, color, w) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.stroke(p);
+  }
+  function silk(ctx, K, c, x, y, u, v) {
+    return K.linGrad(ctx, x, y, u, v, [0, c[0], 0.48, c[1], 1, c[2]]);
+  }
+  function base(ctx, K, g, c) {
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.fillStyle = silk(ctx, K, c, g.l + 7, g.top, g.r - 5, g.bottom);
+    ctx.fillRect(g.l - 12, g.top - 6, g.r - g.l + 24, g.bottom - g.top + 12);
+  }
+  function shade(ctx, K, g) {
+    var sit = g.pose === 'sit';
+    ctx.fillStyle = K.linGrad(ctx, 0, g.top, 0, g.bottom, [
+      0, sit ? 'rgba(25,12,40,0.55)' : SHINE, sit ? 0.42 : 0.16, 'rgba(255,255,255,0)',
+      0.61, 'rgba(36,19,43,0)', 1, SHADE
+    ]);
+    ctx.fillRect(g.l - 12, g.top - 6, g.r - g.l + 24, g.bottom - g.top + 12);
+    if (sit) K.softShadow(ctx, 0, g.neckY, 31, 11, 0.4);
+    else if (g.pose === 'walk') K.softShadow(ctx, 21, -40, 26, 16, 0.4);
+    else K.softShadow(ctx, -6, -19, 25, 22, 0.46);
+  }
+  function bead(ctx, K, x, y, r, c) {
+    K.softShadow(ctx, x + 0.6, y + r * 0.85, r * 1.45, r * 0.65, 0.4);
+    K.shape(ctx, K.ellPath(x, y, r, r), K.ballGrad(ctx, x, y, r, c[0], c[1], c[2]), c[3], 0.8);
+    K.shape(ctx, K.ellPath(x - r * 0.32, y - r * 0.43, r * 0.29, r * 0.18, -0.55), SHINE);
+  }
+  // 頭の中心に原点を移し、線幅もまとめて拡大縮小する
+  function head(ctx, cx, cy, s) {
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.lineCap = ctx.lineJoin = 'round';
+  }
+  function bib(ctx, K, g, c, seam, ribs) {
+    var sit = g.pose === 'sit';
+    var walk = g.pose === 'walk';
+    var p = sit ? K.ellPath(0, -26, 18.5, 26) :
+      walk ? path(-31, -15, [[-13, -28, 8, -21, 31, -36], [38, -6], [-31, -4]], true) :
+      path(5, -6, [[22, -15, 36, -10, 48, -24], [51, 6], [5, 6]], true);
+    K.shape(ctx, p, silk(ctx, K, c, -8, sit ? -42 : -26, 11, -2), seam, 1.1, function () {
+      if (!ribs) return;
+      for (var i = 0; i < 6; i++) {
+        var y = -46 + i * 7.6;
+        var x = i * 9 - (walk ? 22 : 2);
+        var q = sit ? path(-21, y, [[0, y + 8, 21, y]]) : path(x, -32, [[x - 6, -21, x + 1, 1]]);
+        edge(ctx, q, SHINE, 2.7);
+        edge(ctx, q, '#CD9044', 0.95);
+      }
+    });
+  }
+
+  /* きょうりゅう … 琥珀色のせびれと ミルク色の角 */
+  var DINO = ['#94F4EC', '#21B9BD', '#22639C', '#153965'];
+  var FIN = ['#FFF7A9', '#FFB342', '#D85438', '#88392B'];
+  function plates(ctx, K, row) {
+    for (var i = row.length - 1; i >= 0; i--) {
+      var a = row[i];
+      ctx.save();
+      ctx.translate(a[0], a[1]);
+      ctx.rotate(a[2]);
+      ctx.scale(a[3], a[3]);
+      var p = path(-9, 4, [[-8, -3, -5, -13, -2, -14], [1, -15, 7, -6, 9, 4]], true);
+      K.shape(ctx, p, silk(ctx, K, FIN, -5, -12, 4, 3), FIN[3], 1.35);
+      edge(ctx, path(-5.7, -2, [[-5, -7, -2.5, -10.5]]), SHINE, 1.7);
+      edge(ctx, path(0, -7, [[4, -3, 5, 2]]), 'rgba(166,58,23,0.4)', 1.2);
+      ctx.restore();
+    }
+  }
+  function scales(ctx, K, x, y, r) {
+    K.shape(ctx, K.ellPath(x, y + 0.9, r, r * 0.78, -0.45), SHINE);
+    K.shape(ctx, K.ellPath(x, y, r, r * 0.78, -0.45), silk(ctx, K, DINO, x + r, y + r, x, y - r), DINO[3], 0.65);
+  }
+  W.items.dino = {
+    line: DINO[3],
+    hidesEars: true,
+    back: function (ctx, K, g) {
+      if (g.pose === 'sit') plates(ctx, K, [[-20, -44, -1.22, 0.96], [-26, -32, -1.43, 0.93], [-28, -19, -1.64, 0.72]]);
+      else if (g.pose === 'walk') plates(ctx, K, [[5, -46, -0.1, 1], [-9, -46, -0.25, 0.97], [-22, -41, -0.64, 0.81], [-29, -33, -1, 0.58]]);
+      else plates(ctx, K, [[11, g.top + 1, 0, 0.86], [24, g.top + 4, 0.32, 0.86], [35, g.top + 9, 0.73, 0.69], [41, g.cy - 2, 1.1, 0.54]]);
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, DINO);
+      bib(ctx, K, g, ['#FFFFE6', '#FFE59B', '#EEAF56'], '#90603B', true);
+      var marks = g.pose === 'sit' ? [[-21,-33,2.7],[-24,-26,1.6],[22,-30,3],[21,-21,2]] :
+        g.pose === 'walk' ? [[-22,-34,3],[-15,-38,2],[-10,-31,3.5],[-1,-38,2.9],[2,-32,1.5]] :
+        [[14,-25,3.3],[22,-28,2],[24,-20,3.5],[34,-21,2.3],[16,-17,1.7]];
+      for (var i = 0; i < marks.length; i++) scales(ctx, K, marks[i][0], marks[i][1], marks[i][2]);
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, DINO, 0.7, '#FFE49B');
+      if (!l.far) scales(ctx, K, l.x + l.w * 0.46, l.y + l.h * 0.28, l.w * 0.2);
+    },
+    hoodBack: function (ctx, K, cx, cy, s) {
+      head(ctx, cx, cy, s);
+      plates(ctx, K, [[0,-35,0,1.13],[-15,-33,-0.38,1],[-29,-25,-0.75,0.92],[-38,-12,-1.13,0.81],[-40,2,-1.52,0.75],[-36,15,-1.94,0.65],[-28,24,-2.22,0.63]]);
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, DINO, '#FFEDAE');
+      head(ctx, cx, cy, s);
+      for (var d = -1; d <= 1; d += 2) {
+        K.softShadow(ctx, d * 22, -26, 11, 5, 0.52);
+        var horn = path(d * 15, -29, [[d * 21, -34, d * 25, -44], [d * 28, -49, d * 30, -34, d * 27, -26], [d * 21, -23, d * 15, -29]], true);
+        K.shape(ctx, horn, silk(ctx, K, ['#FFFFFC','#FFF1BE','#CE8745'], d * 23 - 3, -41, d * 23 + 4, -26), '#86502B', 1.2);
+        edge(ctx, path(d * 19, -33, [[d * 22, -30, d * 27.5, -31]]), '#DAA562', 1);
+        scales(ctx, K, d * 35, -5, 3.2);
+        scales(ctx, K, d * 36, 3, 1.8);
+      }
+      K.softShadow(ctx, 0, -19, 17, 5, 0.48);
+      K.shape(ctx, K.ellPath(0, -23, 14.5, 6.5), silk(ctx, K, DINO, -6, -29, 3, -14), DINO[3], 1.15);
+      for (d = -1; d <= 1; d += 2) K.shape(ctx, K.ellPath(d * 6.7, -23, 1.55, 2.2, d * 0.45), DINO[3], '#95ECE2', 0.65);
+      edge(ctx, path(-10, -26, [[-6, -28, -2, -27]]), SHINE, 1.6);
+    }
+  };
+
+  /* みつばち … 大小のはねに 透ける葉脈 */
+  var HONEY = ['#FFF9AA', '#FFCB30', '#D87A17', '#693A21'];
+  var INK = ['#645068', '#332B39', '#191829', '#201622'];
+  function wing(ctx, K, x, y, angle, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    var p = path(0, 0, [[3, -18, 10, -37, 22, -36], [37, -34, 33, -11, 0, 0]], true);
+    K.shape(ctx, p, K.linGrad(ctx, 9, -36, 20, 0, [0, 'rgba(255,255,255,0.95)', 0.5, 'rgba(172,240,255,0.65)', 1, 'rgba(116,146,218,0.48)']), '#56799B', 1.45);
+    edge(ctx, path(2, -2, [[18, -14, 21, -29], [21, -22, 27, -21]]), 'rgba(72,139,172,0.6)', 1.1);
+    edge(ctx, path(10, -22, [[15, -33, 22, -32]]), '#FFFFFF', 2.5);
+    ctx.restore();
+  }
+  W.items.bee = {
+    line: HONEY[3],
+    hidesEars: true,
+    back: function (ctx, K, g) {
+      var wave = Math.sin(g.t * 5) * 0.055;
+      if (g.pose === 'sit') {
+        for (var d = -1; d <= 1; d += 2) {
+          ctx.save();
+          ctx.scale(d, 1);
+          wing(ctx, K, 20, -29, 1.15 + wave, 0.7);
+          wing(ctx, K, 19, -29, 0.38 + wave, 1.07);
+          ctx.restore();
+        }
+      } else if (g.pose === 'walk') {
+        wing(ctx, K, -11, -40, -0.32 + wave, 0.86);
+        wing(ctx, K, -5, -40, -1.32 + wave, 1);
+      } else {
+        wing(ctx, K, 15, g.top + 7, 0.54, 0.72);
+        wing(ctx, K, 16, g.top + 7, 0.05, 0.65);
+      }
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, HONEY);
+      var black = silk(ctx, K, INK, g.l, g.top, g.r, g.bottom);
+      for (var i = 0; i < 4; i++) {
+        var y = -45 + i * 16;
+        var x = (g.pose === 'walk' ? -29 : -11) + i * 17;
+        var p = g.pose === 'sit' ? path(-36, y, [[0, y + 11, 36, y]]) :
+          path(x, -52, [[x + (g.pose === 'sleep' ? 12 : -10), -26, x, 5]]);
+        edge(ctx, p, HONEY[3], 9);
+        edge(ctx, p, black, 7.6);
+      }
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, HONEY, 0.66, INK[1]);
+      ctx.fillStyle = INK[1];
+      ctx.fillRect(l.x - 2, l.y + l.h * 0.16, l.w + 4, l.h * 0.19);
+    },
+    hoodBack: function (ctx, K, cx, cy, s) {
+      head(ctx, cx, cy, s);
+      for (var d = -1; d <= 1; d += 2) {
+        var p = path(d * 10, -30, [[d * 12, -46, d * 24, -49]]);
+        edge(ctx, p, INK[3], 4);
+        edge(ctx, p, INK[0], 1.6);
+        bead(ctx, K, d * 24, -49, 5.6, INK);
+      }
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, HONEY, '#FFF5C8');
+      head(ctx, cx, cy, s);
+      for (var d = -1; d <= 1; d += 2) {
+        K.shape(ctx, path(d * 40, -10, [[d * 36, -12, d * 29, -9], [d * 32, -2], [d * 36, -5, d * 41, -3]], true), INK[1], INK[3], 1);
+      }
+      K.softShadow(ctx, -22, -21, 11, 5, 0.38);
+      K.flower(ctx, -22, -25, 8.2, 5, '#FFFFFF', '#FFEAC3', '#9C682A', '#FFAB14', 0.94);
+    }
+  };
+
+  /* さめ … 背びれと 口もとのギザギザ */
+  var SEA = ['#B7E8FF', '#598FC8', '#324678', '#192F55'];
+  function dorsal(ctx, K, x, y, angle, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    var p = path(-12, 4, [[-7, -5, -10, -14, -13, -20], [-14, -24, 6, -19, 14, 4]], true);
+    K.shape(ctx, p, silk(ctx, K, SEA, -11, -20, 2, 2), SEA[3], 1.4);
+    edge(ctx, path(-9, -18, [[-1, -16, 5, -7]]), SHINE, 1.9);
+    ctx.restore();
+  }
+  function gills(ctx, x, y, k) {
+    for (var i = 0; i < 3; i++) {
+      var u = x + i * 4 * k;
+      var p = path(u, y + i, [[u - 3 * k, y + 5, u, y + 10 - i]]);
+      edge(ctx, p, SHINE, 3 * k);
+      edge(ctx, p, SEA[3], 1.65 * k);
+    }
+  }
+  W.items.shark = {
+    line: SEA[3],
+    hidesEars: true,
+    back: function (ctx, K, g) {
+      if (g.pose === 'sit') dorsal(ctx, K, -24, -32, -1.36, 0.86);
+      else if (g.pose === 'walk') dorsal(ctx, K, -9, -45, -0.1, 1);
+      else dorsal(ctx, K, 22, g.top + 4, 0.45, 0.89);
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, SEA);
+      bib(ctx, K, g, SNOW, SEA[3]);
+      if (g.pose === 'sit') {
+        gills(ctx, -25, -35, 0.63);
+        gills(ctx, 20, -35, 0.63);
+      } else if (g.pose === 'walk') gills(ctx, -5, -39, 1);
+      else gills(ctx, 16, -27, 1.15);
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, SEA, 0.66, '#F0FCFF');
+    },
+    hoodBack: function (ctx, K, cx, cy, s) {
+      head(ctx, cx, cy, s);
+      dorsal(ctx, K, 1, -35, 0.13, 0.88);
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, SEA, '#EC848A');
+      head(ctx, cx, cy, s);
+      // 上下の弧だけに歯を付け、目の横は空ける
+      for (var d = -1; d <= 1; d += 2) {
+        var n = d < 0 ? 9 : 7;
+        var span = d < 0 ? 0.89 : 0.86;
+        for (var i = 0; i < n; i++) {
+          var a = (2 * i / n - 1) * span;
+          var b = a + 2 * span / n;
+          var m = (a + b) / 2;
+          var h = d < 0 ? 5.5 - 4.6 * m * m : 3.6;
+          var x = (30 - h) * Math.sin(m);
+          var y = 4.5 + d * (23 - h) * Math.cos(m);
+          var p = path(30.5 * Math.sin(a), 4.5 + d * 23.5 * Math.cos(a), [
+            [30.5 * Math.sin(b), 4.5 + d * 23.5 * Math.cos(b)], [x + 0.4, y], [x, y + d * 0.6, x - 0.4, y]
+          ], true);
+          K.shape(ctx, p, silk(ctx, K, SNOW, x - 2, y - 3, x + 3, y + 4), '#643B50', 0.85);
+        }
+        bead(ctx, K, d * 23, -21, 3.7, INK);
+        K.shape(ctx, K.ellPath(d * 6, -25, 1.15, 1.9, d * 0.6), SEA[3]);
+      }
+      edge(ctx, path(-29, -23, [[-23, -31, -11, -32]]), SHINE, 2.3);
+    }
+  };
+
+  /* ペンギン … そでの外まで伸びるフリッパー */
+  var PENG = ['#647997', '#263954', '#101727', '#101528'];
+  function flipper(ctx, K, x, y, angle, k, d) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(k * d, k);
+    var p = path(-4, 4, [[-4, -6, 5, -6, 10, 3], [16, 14, 16, 27, 12, 28], [8, 30, -2, 17, -4, 4]], true);
+    ctx.save();
+    ctx.translate(0, 2.2);
+    K.shape(ctx, p, SHADE);
+    ctx.restore();
+    K.shape(ctx, p, silk(ctx, K, PENG, d < 0 ? 11 : -2, -3, 7, 24), PENG[3], 1.3);
+    edge(ctx, path(0, 2, [[0, 13, 10, 24]]), '#A4C2D8', 2.3);
+    edge(ctx, path(3, -0.5, [[7, 0, 10, 8]]), SHINE, 1.25);
+    ctx.restore();
+  }
+  W.items.penguin = {
+    line: PENG[3],
+    hidesEars: true,
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, PENG);
+      bib(ctx, K, g, SNOW, '#172338');
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, l.pose === 'sit' ? SNOW : PENG, 0.68, '#FFB135');
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sit') {
+        flipper(ctx, K, -18, -38, 0.26, 1, -1);
+        flipper(ctx, K, 18, -38, -0.26, 1, 1);
+      } else if (g.pose === 'walk') flipper(ctx, K, 7, -35, 0.78, 0.87, -1);
+      else flipper(ctx, K, 14, g.cy - 6, -0.82, 0.79, 1);
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, PENG, '#F7FBFF');
+      head(ctx, cx, cy, s);
+      for (var d = -1; d <= 1; d += 2) {
+        K.shape(ctx, K.ellPath(d * 13, -22.5, 8.8, 7.4, d * 0.36), silk(ctx, K, SNOW, d * 13 - 5, -30, d * 13 + 5, -15), PENG[3], 1);
+        bead(ctx, K, d * 12.7, -22.8, 3.6, INK);
+        K.shape(ctx, K.ellPath(d * 32, -12, 4.6, 2.2, d * 0.48), '#F19386');
+      }
+      K.softShadow(ctx, 0, -17, 11, 4.6, 0.45);
+      var beak = path(-9, -20, [[-6, -28, 6, -28, 9, -20], [7, -17, 0, -14], [-7, -17, -9, -20]], true);
+      K.shape(ctx, beak, silk(ctx, K, FIN, -4, -25, 1, -14), '#7B3918', 1.2);
+      edge(ctx, path(-8, -20, [[0, -18, 8, -20]]), '#A3541E', 1);
+      edge(ctx, path(-5, -22, [[-3, -24, 0, -24]]), SHINE, 1.6);
+    }
+  };
+
+  /* いちご … くぼみのある種と 葉っぱのぼうし */
+  var BERRY = ['#FF9B95', '#EF3857', '#9D143B', '#791334'];
+  var LEAF = ['#DDF588', '#65B64A', '#216543', '#214F32'];
+  function leaf(ctx, K, x, y, angle, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    var p = path(0, 0, [[-10, 5, -5, 13, 0, 19], [4, 14, 10, 5, 0, 0]], true);
+    K.shape(ctx, p, silk(ctx, K, LEAF, -5, 2, 5, 16), LEAF[3], 1.1);
+    edge(ctx, path(0, 1, [[-1.5, 7, 0, 14]]), '#E3ED8B', 1.05);
+    ctx.restore();
+  }
+  function seed(ctx, K, x, y, angle) {
+    K.shape(ctx, K.ellPath(x, y + 0.8, 2.45, 3.25, angle), 'rgba(255,189,160,0.55)');
+    K.shape(ctx, K.ellPath(x, y, 2.4, 3.1, angle), '#AD1F3F');
+    K.shape(ctx, K.ellPath(x, y + 0.3, 1.42, 2.24, angle), silk(ctx, K, GOLD, x - 1, y - 1, x + 1, y + 2));
+  }
+  W.items.strawberry = {
+    line: BERRY[3],
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, BERRY);
+      var sit = g.pose === 'sit';
+      for (var j = 0; j < (sit ? 5 : 3); j++) {
+        var y = (sit ? -42 : g.pose === 'walk' ? -41 : g.cy - 10) + j * 10.5;
+        for (var i = -2; i <= 2; i++) {
+          var x = (g.pose === 'sleep' ? 21 : 0) + i * 11.5 + (j % 2 ? 5.75 : 0);
+          if (sit && j > 0 && Math.abs(x) < 13) continue;
+          seed(ctx, K, x, y + 1.8 - i * i * 0.65, i * 0.18 + (sit ? 0 : -0.55));
+        }
+      }
+      shade(ctx, K, g);
+      edge(ctx, sit ? path(-24, -28, [[-25, -23, -24, -20]]) :
+        g.pose === 'walk' ? path(-19, -40, [[-13, -43, -8, -43]]) : path(13, g.top + 4, [[21, g.top + 4, 26, g.top + 7]]), SHINE, 2.5);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, BERRY, 0.69, '#FFE3B9');
+      if (!l.far) seed(ctx, K, l.x + l.w / 2, l.y + l.h * 0.26, l.side * 0.25);
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      head(ctx, cx, cy, s);
+      K.softShadow(ctx, 0, -26, 31, 8, 0.53);
+      K.shape(ctx, K.ellPath(0, -32, 21, 8.3), silk(ctx, K, LEAF, -12, -40, 7, -25), LEAF[3], 1.1);
+      K.shape(ctx, path(-4, -36, [[-3, -44, 4, -49], [9, -46], [4, -42, 3, -35]], true), silk(ctx, K, LEAF, -3, -46, 5, -37), LEAF[3], 1.1);
+      for (var i = -2; i <= 2; i++) leaf(ctx, K, i * 3, -36, -i * 0.63, i ? 1.12 : 1);
+      K.flower(ctx, 16, -30, 7.6, 5, '#FFFFFF', '#FFE4D3', '#9B5141', '#FFBF2D', 0.86);
+    }
+  };
+
+  /* かぼちゃ … 丸い房を外から重ねる */
+  var PUMPKIN = ['#FFE274', '#FF9226', '#C04215', '#803014'];
+  function rib(ctx, K, x, y, w, h, tilt) {
+    var p = K.ellPath(x, y, w, h, tilt);
+    K.shape(ctx, p, K.linGrad(ctx, x - w, y - h * 0.32, x + w, y + h * 0.13,
+      [0, '#E76A1D', 0.27, '#FFC345', 0.57, '#FF9624', 0.88, '#EA6514', 1, '#AB3512']), '#A13B13', 1.05);
+    edge(ctx, path(x - w * 0.62, y - h * 0.23, [[x - w * 0.57, y - h * 0.48, x - w * 0.27, y - h * 0.63]]), 'rgba(255,244,155,0.7)', 1.8);
+  }
+  W.items.pumpkin_suit = {
+    line: PUMPKIN[3],
+    hidesEars: true,
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, PUMPKIN);
+      var sit = g.pose === 'sit';
+      var h = (g.bottom - g.top) * 0.54;
+      for (var j = 2; j >= 0; j--) {
+        for (var d = -1; d <= 1; d += 2) {
+          rib(ctx, K, g.cx + j * d * (sit ? 11 : 13.7), g.cy, 11.2, h, -j * d * 0.13);
+          if (!j) break;
+        }
+      }
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, PUMPKIN, 0.68, LEAF[2]);
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      K.hood(ctx, cx, cy, s, PUMPKIN, '#FFDF79');
+      head(ctx, cx, cy, s);
+      for (var d = -1; d <= 1; d += 2) {
+        var p = path(d * 8, -36, [[d * 21, -30, d * 23, -14]]);
+        edge(ctx, p, '#B44413', 2);
+        edge(ctx, path(d * 12, -35, [[d * 24, -28, d * 25, -15]]), '#FFCC50', 1.6);
+        edge(ctx, path(d * 24, -29, [[d * 42, -14, d * 35, 10, d * 29, 17]]), '#B44413', 1.7);
+      }
+      K.softShadow(ctx, 0, -34, 16, 5, 0.45);
+      leaf(ctx, K, -2, -36, 1.12, 1.17);
+      var stem = path(-7, -35, [[-2, -39, -6, -48], [3, -50], [2, -42, 7, -35], [0, -32, -7, -35]], true);
+      K.shape(ctx, stem, silk(ctx, K, LEAF, -5, -47, 6, -35), LEAF[3], 1.4);
+      edge(ctx, path(-2, -46, [[1, -43, 0, -36]]), '#DEF084', 1.4);
+      var curl = path(3, -36, [[14, -34, 12, -47, 21, -44], [29, -41, 20, -34, 18, -39]]);
+      edge(ctx, curl, LEAF[3], 3.8);
+      edge(ctx, curl, LEAF[1], 1.9);
+    }
+  };
+
+  /* マント … すその形・丈・裏地を仕立て分ける */
+  var NIGHT = ['#8882EA', '#423696', '#1B164F', '#160F3A'];
+  var RUBY = ['#FF8B70', '#D93446', '#781535', '#541128'];
+  var IRIS = ['#FFA6E6', '#BB4BC9', '#592382', '#411759'];
+  function trim(ctx, p, color, width) {
+    edge(ctx, p, SHADE, width + 2.4);
+    edge(ctx, p, GOLD[3], width + 1.2);
+    edge(ctx, p, color, width);
+  }
+  function star(ctx, K, x, y, r) {
+    var p = K.starPath(x, y, r);
+    K.softShadow(ctx, x + 0.5, y + r * 0.6, r * 1.2, r * 0.65, 0.46);
+    K.shape(ctx, p, silk(ctx, K, GOLD, x - 2, y - r, x + r * 0.45, y + r), GOLD[3], r > 6 ? 1.1 : 0.65);
+    if (r > 5) {
+      K.shape(ctx, K.polyPath([x, y, x, y - r * 0.88, x + r * 0.26, y - r * 0.35]), '#FFFDE5');
+      K.shape(ctx, K.polyPath([x, y, x + r * 0.51, y + r * 0.7, x, y + r * 0.43]), '#BD6322');
+      edge(ctx, path(x - r * 0.73, y - r * 0.23, [[x - r * 0.27, y - r * 0.32], [x - 0.3, y - r * 0.76]]), SHINE, 1.2);
+    }
+  }
+  function moon(ctx, K, x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.48);
+    ctx.scale(r / 10, r / 10);
+    var p = path(4, -9, [[-9, -7, -4, 8, 8, 5], [3, 14, -11, 10, -10, -1], [-9, -9, 0, -12, 4, -9]], true);
+    K.shape(ctx, p, silk(ctx, K, GOLD, -7, -9, 3, 10), '#774324', 1.25);
+    edge(ctx, path(-8, 0, [[-8, -5, -3, -7]]), '#FFFFE0', 1.5);
+    ctx.restore();
+  }
+  function cape(ctx, K, g, c, lining) {
+    var hero = c === IRIS;
+    var mage = c === NIGHT;
+    var gold = silk(ctx, K, GOLD, -36, -42, 30, -6);
+    var wave = Math.sin(g.t * (hero ? 4.2 : 2.6)) * (hero ? 5 : 2.4);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    if (g.pose === 'sleep') return;
+    if (g.pose === 'walk') {
+      var y = (hero ? -54 : mage ? -37 : -32) + wave;
+      var x = hero ? -65 : mage ? -54 : -50;
+      var end = hero ? [[x + 12, y + 17], [x + 1, y + 23]] :
+        mage ? [[x + 9, y + 4, x + 3, y + 12], [x + 13, y + 12, x + 9, y + 21]] :
+        [[x + 1, y + 15, x + 12, y + 20]];
+      var hem = end.concat([[x + 24, y + 13, -22, -14, 8, -31]]);
+      var cloth = path(17, -39, [[-11, -61, -33, y - 11, x, y]].concat(hem), true);
+      K.shape(ctx, cloth, silk(ctx, K, c, -39, y - 9, -31, y + 17), c[3], 1.45, function () {
+        K.shape(ctx, path(x, y, [[-41, y - 2, -24, -35, -11, -40], [-18, -20], [x - 5, y + 29]], true), lining);
+        edge(ctx, path(x + 9, y - 1, [[-34, y - 8, -21, -44, 3, -45]]), K.alpha(c[0], 0.75), 2.5);
+        edge(ctx, path(x + 10, y + 8, [[-31, y + 2, -27, -36, 3, -42]]), SHADE, 3);
+      });
+      trim(ctx, path(x, y, hem), hero ? '#FFDE80' : gold, 1.8);
+      if (mage || hero) star(ctx, K, x + 16, y + 5, 4.3);
+      return;
+    }
+    for (var d = -1; d <= 1; d += 2) {
+      ctx.save();
+      ctx.scale(d, 1);
+      var w = (hero ? 53 : mage ? 46 : 42) + d * wave * 0.55;
+      var h = hero ? -16 + wave : mage ? -3 : -6;
+      var bottom = hero ? [[39, h + 1], [36, -6], [18, -12]] :
+        mage ? [[36, -9, 34, 0], [27, -6, 19, -3]] : [[39, 0, 18, -4]];
+      var p = path(10, -53, [[34, -50, 30, -26, w, h]].concat(bottom), true);
+      K.shape(ctx, p, silk(ctx, K, c, d < 0 ? 35 : 17, -44, d < 0 ? 18 : 40, -6), c[3], 1.4, function () {
+        K.shape(ctx, path(18, -44, [[28, -33, 24, -14, w, h], [15, 6]], true), lining);
+        edge(ctx, path(21, -44, [[31, -30, 27, -20, 34, -10]]), SHADE, 3.5);
+        edge(ctx, path(24, -44, [[32, -35, 32, -23, w - 4, h - 3]]), K.alpha(c[0], 0.72), 1.8);
+      });
+      trim(ctx, path(w, h, bottom), gold, 1.8);
+      if (mage) star(ctx, K, 34, -14, 3.4);
+      ctx.restore();
+    }
+  }
+
+  /* まほうつかい … 三日月の留め具、星を吊った帽子 */
+  function stars(ctx, K, x, y) {
+    moon(ctx, K, x, y, 8.3);
+    star(ctx, K, x + 5, y - 4, 4);
+    star(ctx, K, x + 13, y + 3, 2.9);
+    K.sparkle(ctx, x - 10, y - 6, 2.6, 0.95, '#FFE29B');
+    K.sparkle(ctx, x + 4, y + 7, 2, 0.88, '#ADEAFF');
+  }
+  W.items.wizard_robe = {
+    line: NIGHT[3],
+    back: function (ctx, K, g) {
+      cape(ctx, K, g, NIGHT, '#632972');
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, NIGHT);
+      if (g.pose === 'sit') {
+        for (var d = -1; d <= 1; d += 2) {
+          var fold = path(d * 8, -48, [[d * 12, -17, d * 19, 2]]);
+          edge(ctx, fold, NIGHT[2], 7.5);
+          trim(ctx, fold, '#FFCF60', 1.6);
+          star(ctx, K, d * 20, -25, 4.2);
+          K.sparkle(ctx, d * 24, -15, 3, 0.95, '#ABDFFF');
+        }
+      } else {
+        var walk = g.pose === 'walk';
+        var x = walk ? -12 : 22;
+        var y = walk ? -32 : g.cy - 2;
+        var p = walk ? path(-36, -43, [[-23, -19, -7, -26, 8, -17], [21, -52], [-34, -54]], true) :
+          path(3, g.top - 4, [[25, g.top + 2, 40, g.top - 5, 48, -7], [29, -5, 16, -14, 3, -7]], true);
+        K.shape(ctx, p, silk(ctx, K, NIGHT, x - 8, y - 14, x + 8, y + 9), NIGHT[3], 1.4);
+        trim(ctx, walk ? path(-32, -31, [[-21, -17, -8, -24, 9, -16]]) : path(4, -9, [[18, -16, 32, -3, 46, -13]]), '#FFCE68', 1.7);
+        stars(ctx, K, x, y);
+      }
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, NIGHT, 0.72, GOLD[1]);
+      if (!l.far) star(ctx, K, l.x + l.w / 2, l.y + l.h * 0.29, l.w * 0.32);
+    },
+    front: function (ctx, K, g) {
+      if (g.pose !== 'sit') return;
+      for (var d = -1; d <= 1; d += 2) {
+        var p = path(0, -37, [[d * 11, -41, d * 18, -54], [d * 30, -33], [d * 12, -35, d * 7, -28]], true);
+        K.shape(ctx, p, silk(ctx, K, NIGHT, -12, -49, 15, -28), NIGHT[3], 1.4);
+        trim(ctx, path(d * 29, -34, [[d * 15, -35, d * 7, -28]]), '#FFDD83', 1.7);
+      }
+      bead(ctx, K, 0, -35, 9.3, NIGHT);
+      moon(ctx, K, 0, -35, 7.6);
+      star(ctx, K, 4, -38, 3.1);
+      K.sparkle(ctx, -6, -38, 3 + Math.sin(g.t * 2.7), 0.94, '#FFE094');
+    },
+    hood: function (ctx, K, cx, cy, s) {
+      head(ctx, cx, cy, s);
+      ctx.rotate(-0.11);
+      var brim = K.ellPath(0, -30, 36, 8);
+      K.softShadow(ctx, 0, -24, 34, 7, 0.52);
+      K.shape(ctx, brim, silk(ctx, K, NIGHT, -18, -39, -7, -22), NIGHT[3], 1.5);
+      edge(ctx, path(-34, -28, [[-26, -20, 24, -20, 34, -28]]), '#FFCA61', 1.8);
+      // 帽子の先を横へ折り、一覧の小さな枠に収める
+      var cone = path(-22, -32, [[-13, -45, -16, -50, -1, -52], [13, -54, 19, -47, 31, -45], [22, -41, 12, -44], [13, -39, 22, -31], [5, -26, -13, -27, -22, -32]], true);
+      K.shape(ctx, cone, silk(ctx, K, NIGHT, -14, -56, 16, -35), NIGHT[3], 1.5);
+      edge(ctx, path(-14, -41, [[-10, -49, -3, -49]]), 'rgba(211,204,255,0.5)', 2.2);
+      trim(ctx, path(-19, -36, [[-6, -31, 6, -31, 18, -35]]), silk(ctx, K, GOLD, -18, -37, 15, -32), 4.5);
+      star(ctx, K, -2, -43, 5.5);
+      star(ctx, K, 7, -48, 2.6);
+      edge(ctx, path(29, -45, [[32, -41, 30, -36]]), GOLD[1], 1.4);
+      star(ctx, K, 30, -35, 4.6);
+    }
+  };
+
+  /* しのび … 風で別々に返る 二本のスカーフ */
+  var INDIGO = ['#555E85', '#272B51', '#13122E', '#0B0E24'];
+  var SCARF = ['#FFC085', '#F4533E', '#A41B3C', '#751632'];
+  var JADE = ['#B2F9D7', '#36B7A3', '#166176', '#113449'];
+  function scarf(ctx, K, g) {
+    var walk = g.pose === 'walk';
+    var sleep = g.pose === 'sleep';
+    ctx.save();
+    if (sleep) {
+      ctx.translate(7, g.top + 8);
+      ctx.scale(-0.72, 0.55);
+      ctx.rotate(-0.22);
+    } else ctx.translate(walk ? 13 : -12, walk ? -39 : -42);
+    var x = walk ? -81 : -56;
+    for (var i = 1; i >= 0; i--) {
+      var end = x + i * 12;
+      var y = (sleep ? -2 : walk ? -18 : -6) + 14 * i + Math.sin(g.t * 3.6 + i * 1.8) * (sleep ? 1 : 6);
+      var bend = Math.cos(g.t * 3.6 + i) * (sleep ? 0.6 : 3.7);
+      var p = path(1, -4, [[end * 0.53, -15 + bend, end * 0.59, y + 10, end, y - 7],
+        [end + 4, y + 1], [end - 2, y + 6], [end * 0.57, y + 21, end * 0.43, -4 + bend, 1, 6]], true);
+      K.shape(ctx, p, silk(ctx, K, SCARF, end, y - 7, end * 0.52, y + 12), SCARF[3], 1.2);
+      edge(ctx, path(end + 7, y - 1, [[end * 0.56, y + 12, end * 0.46, -11 + bend, 0, 0]]), '#FFBA74', 1.45);
+    }
+    ctx.restore();
+  }
+  function knot(ctx, K, x, y) {
+    K.softShadow(ctx, x, y + 3, 8, 5, 0.46);
+    for (var i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(i * Math.PI / 2);
+      K.shape(ctx, path(0, 0, [[-5, -4, -2, -7, 2, -7], [0, -5, 4, -2, 0, 0]], true), silk(ctx, K, SNOW, -2, -7, 2, 0), INDIGO[3], 0.9);
+      ctx.restore();
+    }
+    bead(ctx, K, x, y, 2.1, GOLD);
+  }
+  W.items.shinobi = {
+    line: INDIGO[3],
+    back: scarf,
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, INDIGO);
+      var sit = g.pose === 'sit';
+      var walk = g.pose === 'walk';
+      if (sit) {
+        for (var d = -1; d <= 1; d += 2) {
+          var p = path(20 * d, -51, [[12 * d, -36, -8 * d, -23]]);
+          edge(ctx, p, INDIGO[3], 8.4);
+          edge(ctx, p, INDIGO[0], 5.9);
+          edge(ctx, p, '#99D8DB', 1.4);
+        }
+      } else {
+        edge(ctx, walk ? path(-15, -48, [[-7, -31, 14, -24]]) : path(8, -34, [[13, -23, 38, -8]]), INDIGO[0], 3);
+        if (!walk) {
+          var cloth = path(6, g.top, [[22, g.top + 1, 43, g.cy - 6], [36, g.cy + 1], [15, g.top + 9, 6, g.top + 14]], true);
+          K.shape(ctx, cloth, silk(ctx, K, SCARF, 12, g.top, 22, g.cy), SCARF[3], 1.2);
+        }
+      }
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, INDIGO, 0.7, '#8494B4');
+      var x = l.x, y = l.y + l.h * 0.19;
+      for (var i = 0; i < 2; i++) {
+        var a = y + i * l.h * 0.24;
+        edge(ctx, path(x, a, [[x + l.w, y + (1 - i) * l.h * 0.24]]), l.far ? INDIGO[0] : '#A4B6CC', 1.8);
+      }
+    },
+    front: function (ctx, K, g) {
+      var sit = g.pose === 'sit';
+      var walk = g.pose === 'walk';
+      var p = sit ? path(-26, -26, [[0, -21, 26, -26]]) :
+        walk ? path(-11, -45, [[-15, -29, -10, -19]]) : path(28, g.top + 8, [[21, g.cy, 24, -8]]);
+      edge(ctx, p, INDIGO[3], 9.6);
+      edge(ctx, p, silk(ctx, K, JADE, -20, -36, 23, -16), 7.1);
+      edge(ctx, p, '#ACE8CE', 1.1);
+      knot(ctx, K, sit ? 13 : walk ? -12 : 24, sit ? -24 : walk ? -32 : g.cy);
+      if (g.pose === 'sleep') return;
+      p = sit ? path(-22, -47, [[-6, -34, 19, -46]]) : path(5, -46, [[7, -32, 24, -27]]);
+      edge(ctx, p, SCARF[3], 12);
+      edge(ctx, p, silk(ctx, K, SCARF, -13, -48, 8, -34), 9.7);
+      edge(ctx, p, '#FFAD68', 1.5);
+    }
+  };
+
+  /* きし … 銀板に映る空と、金の羽根かざり */
+  var STEEL = ['#F6FFFF', '#A9C4DE', '#51628D', '#2C3354'];
+  function silver(ctx, K, x, y, u, v) {
+    return K.linGrad(ctx, x, y, u, v, [0, '#C6DEF5', 0.22, '#FFFFFF', 0.43, '#B2C9E3', 0.61, '#758CB5', 0.73, '#DBEAFF', 1, '#536185']);
+  }
+  function pauldron(ctx, K, x, y, d, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(d * size, size);
+    var p = path(-10, 3, [[-9, -13, 10, -12, 13, 4], [4, 9, -10, 3]], true);
+    var lip = path(-9, 3, [[1, 8, 12, 4]]);
+    K.softShadow(ctx, 1, 8, 16, 7, 0.55);
+    for (var i = 1; i >= 0; i--) {
+      ctx.save();
+      ctx.translate(i * 0.8, i * 5.5);
+      if (i) ctx.scale(0.91, 0.92);
+      K.shape(ctx, p, silver(ctx, K, -7 * d, -7, 8 * d, 6), STEEL[3], 1.4);
+      if (i) edge(ctx, lip, STEEL[3], 1.4);
+      else trim(ctx, lip, silk(ctx, K, GOLD, -8 * d, 2, 11 * d, 6), 2.4);
+      ctx.restore();
+    }
+    edge(ctx, path(-6, -2, [[-2, -8, 5, -5]]), '#FFFFFF', 1.6);
+    bead(ctx, K, 7, 0, 1.8, GOLD);
+    ctx.restore();
+  }
+  function breastplate(ctx, K, x, y, k) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    var p = path(-17, -11, [[0, -5, 17, -11], [19, 6, 9, 11, 0, 15], [-9, 11, -19, 6, -17, -11]], true);
+    K.softShadow(ctx, 0, 12, 18, 7, 0.54);
+    K.shape(ctx, p, silver(ctx, K, -14, -7, 13, 8), STEEL[3], 1.5, function () {
+      K.shape(ctx, K.polyPath([0,-9,19,-11,18,8,0,15]), 'rgba(31,45,95,0.19)');
+      edge(ctx, path(0, -10, [[0, 14]]), '#F3FFFF', 1.4);
+    });
+    trim(ctx, path(-15, 2, [[-10, 9, 0, 13], [10, 9, 15, 2]]), silk(ctx, K, GOLD, -13, 1, 11, 10), 2);
+    for (var d = -1; d <= 1; d += 2) {
+      var feather = path(0, 5, [[d * 7, 5, d * 12, -4], [d * 6, -2, 0, -4]], true);
+      K.shape(ctx, feather, silk(ctx, K, GOLD, -4, -3, 3, 4), GOLD[3], 0.9);
+    }
+    bead(ctx, K, 0, 0, 5.3, GOLD);
+    bead(ctx, K, 0, 0, 3.5, RUBY);
+    ctx.restore();
+  }
+  W.items.knight = {
+    line: STEEL[3],
+    back: function (ctx, K, g) {
+      cape(ctx, K, g, RUBY, '#881736');
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, STEEL);
+      var sit = g.pose === 'sit';
+      var walk = g.pose === 'walk';
+      for (var i = 0; i < 4; i++) {
+        var y = -5 - i * 10;
+        var x = (walk ? -32 : 2) + i * 13;
+        var plate = sit ? path(-33, y - 18, [[33, y - 18], [33, y], [0, y + 10, -33, y]], true) :
+          path(x, -52, [[x + 22, -52], [x + 22, 3], [x, 3], [x - 12, g.cy, x, -52]], true);
+        K.shape(ctx, plate, sit ? silver(ctx, K, -24, y - 3, 20, y + 4) : silver(ctx, K, x - 7, g.top + 4, x + 7, g.bottom), STEEL[3], 1.2);
+      }
+      if (!sit) {
+        var mantle = walk ? path(-38, -49, [[15, -51], [4, -32], [-12, -44, -37, -27]], true) :
+          path(0, g.top - 6, [[47, g.top - 6], [49, -11], [27, -27, 19, -11, 0, -12]], true);
+        K.shape(ctx, mantle, silk(ctx, K, RUBY, 0, g.top, 1, g.cy), RUBY[3], 1.3);
+        trim(ctx, walk ? path(4, -32, [[-12, -44, -37, -27]]) : path(49, -11, [[27, -27, 19, -11, 0, -12]]), '#FFC94F', 1.8);
+      }
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, STEEL, 0.72, '#FFCA57');
+      if (l.far) return;
+      var x = l.x, y = l.y + l.h * 0.4;
+      edge(ctx, path(x, y, [[x + l.w / 2, y + 3, x + l.w, y]]), STEEL[3], 1.4);
+      edge(ctx, path(x + 2, y + 3, [[x + 2, y + l.h * 0.15]]), SHINE, 1.4);
+    },
+    front: function (ctx, K, g) {
+      if (g.pose === 'sit') {
+        breastplate(ctx, K, 0, -34, 1);
+        pauldron(ctx, K, -20, -37, -1, 1);
+        pauldron(ctx, K, 20, -37, 1, 1);
+        K.sparkle(ctx, -24, -41, 3.4 + Math.sin(g.t * 3), 0.95, '#C2EBFF');
+      } else {
+        var walk = g.pose === 'walk';
+        var x = walk ? 3 : 23;
+        var y = walk ? -31 : g.cy - 3;
+        pauldron(ctx, K, x, y, walk ? -1 : 1, 0.94);
+        bead(ctx, K, x - 2, y - 1, 3.6, GOLD);
+        bead(ctx, K, x - 2, y - 1, 2.2, RUBY);
+        K.sparkle(ctx, x - 6, y - 4, 2.8, 0.94, '#D9F6FF');
+      }
+    }
+  };
+
+  /* ほしのヒーロー … 翡翠色のスーツに 流れ星 */
+  function heroStar(ctx, K, x, y, r, t) {
+    K.softShadow(ctx, x, y + 4, r * 1.42, r, 0.54);
+    K.shape(ctx, K.ellPath(x, y, r, r), silk(ctx, K, JADE, x - r, y - r, x, y + r), JADE[3], 1.3);
+    K.shape(ctx, K.ellPath(x, y, r * 0.8, r * 0.8), JADE[3], '#A4FCEC', 1.2);
+    star(ctx, K, x, y, r * 1.09);
+    K.sparkle(ctx, x - r * 0.36, y - r * 0.52, r * (0.29 + 0.09 * Math.sin(t * 3.8)), 0.96, '#FFF7AA');
+  }
+  W.items.star_hero = {
+    line: JADE[3],
+    back: function (ctx, K, g) {
+      cape(ctx, K, g, IRIS, '#712AA0');
+    },
+    torso: function (ctx, K, g) {
+      base(ctx, K, g, JADE);
+      if (g.pose === 'sit') {
+        for (var d = -1; d <= 1; d += 2) {
+          var p = path(d * 29, -51, [[d * 21, -40, d * 6, -38], [d * 7, -31], [d * 24, -32, d * 32, -38]], true);
+          K.shape(ctx, p, silk(ctx, K, SNOW, -5, -45, 5, -31), JADE[3], 1.2);
+          edge(ctx, path(d * 32, -27, [[d * 20, -17, d * 18, 2]]), JADE[2], 7);
+        }
+      } else {
+        var walk = g.pose === 'walk';
+        var cloth = walk ? path(-37, -52, [[22, -54], [7, -35], [-10, -42, -34, -28]], true) :
+          path(1, g.top - 4, [[51, g.top - 2], [46, -7], [34, -13], [26, -9], [4, -16]], true);
+        K.shape(ctx, cloth, silk(ctx, K, IRIS, 4, g.top, 14, g.cy), IRIS[3], 1.2);
+        trim(ctx, walk ? path(-34, -28, [[-10, -42, 7, -35]]) : path(4, -16, [[26, -9], [34, -13], [46, -7]]), '#FFDC7A', 1.8);
+        if (!walk) {
+          edge(ctx, path(13, g.cy - 4, [[24, g.cy - 14, 38, g.cy - 6]]), '#FFDB77', 2.6);
+          star(ctx, K, 35, g.cy - 6, 3);
+        }
+      }
+      shade(ctx, K, g);
+    },
+    leg: function (ctx, K, l) {
+      K.sleeve(ctx, l, JADE, 0.71, '#FFD453');
+      var x = l.x, y = l.y + l.h * 0.32;
+      var p = path(x, y, [[x + l.w / 2, y + 3.2], [x + l.w, y]]);
+      edge(ctx, p, JADE[3], 3.8);
+      edge(ctx, p, l.far ? STEEL[1] : '#E8FFFC', 2.1);
+    },
+    front: function (ctx, K, g) {
+      var sit = g.pose === 'sit';
+      if (g.pose === 'sleep') {
+        heroStar(ctx, K, 21, g.cy - 3, 8.4, g.t);
+        return;
+      }
+      var p = sit ? path(-26, -21, [[0, -15, 26, -21]]) : path(-15, -44, [[-19, -30, -14, -19]]);
+      edge(ctx, p, JADE[3], 8);
+      edge(ctx, p, silk(ctx, K, GOLD, -19, -32, 19, -16), 5.6);
+      var x = sit ? 0 : -16;
+      var y = sit ? -18 : -28;
+      K.shape(ctx, K.rrPath(x - 5.5, y - 4.1, 11, 8.2, 2.4), silk(ctx, K, GOLD, x - 3, y - 4, x + 2, y + 4), GOLD[3], 1.1);
+      K.shape(ctx, K.polyPath([x - 3.5,y,x,y - 2.8,x + 3.5,y,x,y + 2.8]), IRIS[1], IRIS[3], 0.8);
+      if (sit) {
+        for (var d = -1; d <= 1; d += 2) {
+          var collar = path(d * 6, -37, [[d * 19, -41, d * 25, -50], [d * 23, -39], [d * 16, -34, d * 6, -34]], true);
+          K.shape(ctx, collar, silk(ctx, K, IRIS, -8, -48, 14, -35), IRIS[3], 1.2);
+          trim(ctx, path(d * 6, -34, [[d * 16, -34, d * 23, -39]]), '#FFDC77', 1.6);
+        }
+      }
+      heroStar(ctx, K, sit ? 0 : 3, sit ? -35 : -30, sit ? 10.7 : 8.8, g.t);
+    }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -11630,7 +13527,7 @@ button:focus-visible {
   var toastBusy = false;
   var growthQueue = []; // 知らせるのを待っている 成長の分かれ道
   var mini = null; // あそんでいる さいちゅうの「さかな キャッチ」
-  var outfitTab = 'neck'; // きせかえ の画面で、いま開いている種類
+  var outfitTab = 'body'; // きせかえ の画面で、いま開いている種類
 
   function log(level, message) {
     S.appendLog(storage, level, message, nowMs());
@@ -13281,9 +15178,14 @@ button:focus-visible {
     );
 
     // 種類を切りかえる ボタン
-    var tabs = L.OUTFIT_SLOTS.map(function (slot) {
-      return { id: slot.id, name: slot.name };
-    }).concat([
+    var tabs = L.OUTFIT_SLOTS.slice()
+      .sort(function (a, b) {
+        return (b.id === 'body' ? 1 : 0) - (a.id === 'body' ? 1 : 0); // ふく を いちばん 左に
+      })
+      .map(function (slot) {
+        return { id: slot.id, name: slot.name };
+      })
+      .concat([
       { id: 'coat', name: 'けの いろ' },
       { id: 'eye', name: 'めの いろ' }
     ]);
@@ -13306,7 +15208,7 @@ button:focus-visible {
     });
     body.appendChild(tabBar);
 
-    var rows = el('div', { class: 'rows' });
+    var rows = el('div', { class: 'rows' + (outfitTab === 'body' ? ' wears' : '') });
     if (outfitTab === 'coat') {
       L.COATS.forEach(function (coat) {
         var on = state.coat === coat.id;
@@ -13365,10 +15267,24 @@ button:focus-visible {
           }
         });
         if (!owned && state.coins < item.price) btn.disabled = true;
-        rows.appendChild(outfitRow(myCatCanvas(56, only), item.name, owned ? el('small', { text: on ? 'つけているよ' : 'もっているよ' }) : priceTag(item.price), btn, on));
+        rows.appendChild(outfitRow(myCatCanvas(outfitTab === 'body' ? 72 : 56, only), item.name, owned ? el('small', { text: on ? 'つけているよ' : 'もっているよ' }) : priceTag(item.price), btn, on));
       });
     }
     body.appendChild(rows);
+    if (outfitTab === 'body') {
+      var wc = L.gachaSummary(state, nowMs()).wearCount;
+      body.appendChild(
+        el('button', {
+          class: 'ghost wide',
+          type: 'button',
+          text: '👗 きせかえ ガチャ で ふくを ふやす(' + wc.owned + ' / ' + wc.total + 'ちゃく)',
+          onclick: function () {
+            gachaBanner = 'wear';
+            openGacha();
+          }
+        })
+      );
+    }
     body.appendChild(
       el('p', {
         class: 'note',
@@ -13377,7 +15293,7 @@ button:focus-visible {
             ? 'けの いろは びようしつで そめられるよ。いちど そめた いろには、いつでも ただで もどせるよ。'
             : outfitTab === 'eye'
               ? 'めの いろも かえられるよ。かった いろには、いつでも ただで かえられるよ。'
-              : 'コインは、おさんぽ・おねがい・じっさいに あるいた ほすう で たまるよ。くび・あたま・かお に 1つずつ つけられるよ。'
+              : 'コインは、おさんぽ・おねがい・じっさいに あるいた ほすう で たまるよ。ふく・くび・あたま・かお に 1つずつ つけられるよ。' + (outfitTab === 'body' ? 'フードの ふくは、ぼうしを かぶると フードを おろすよ。' : '')
       })
     );
     openSheet('きせかえ', body);
@@ -13461,7 +15377,9 @@ button:focus-visible {
 
   /* ---------- ガチャ ---------- */
 
-  var gachaBanner = 'normal';
+  var gachaBanner = 'wear';
+  var gachaBusy = false; // カプセルが 出てくる えんしゅつの さいちゅう
+  var GACHA_TAB = { wear: 'きせかえ', normal: 'つうじょう', event: 'イベント' };
   function pct(v) {
     return (Math.round(v * 1000) / 10).toString() + '%';
   }
@@ -13473,7 +15391,7 @@ button:focus-visible {
         return b.id === gachaBanner;
       })
     )
-      gachaBanner = 'normal';
+      gachaBanner = 'wear';
     var banner = gs.banners.filter(function (b) {
       return b.id === gachaBanner;
     })[0];
@@ -13483,8 +15401,8 @@ button:focus-visible {
     cx.setTransform(2, 0, 0, 2, 0, 0);
     D.drawGacha(cx, 150, 170, view.t);
     body.appendChild(
-      el('div', { class: 'gacha-top' + (gachaBanner === 'event' ? ' event' : '') }, [
-        cv,
+      el('div', { class: 'gacha-top' + (gachaBanner === 'event' ? ' event' : gachaBanner === 'wear' ? ' wear' : '') }, [
+        el('div', { class: 'gacha-machine', id: 'gachaMachine' }, [cv, el('span', { class: 'capsule', id: 'gachaCapsule', hidden: 'hidden' })]),
         el('div', { class: 'gacha-info' }, [
           el('span', { text: 'ガチャけん' }),
           el('b', { text: '🎟 ' + gs.tickets + 'まい' }),
@@ -13501,8 +15419,9 @@ button:focus-visible {
             class: 'tab',
             type: 'button',
             'aria-selected': b.id === gachaBanner ? 'true' : 'false',
-            text: b.icon + ' ' + b.name,
+            text: b.icon + ' ' + GACHA_TAB[b.id],
             onclick: function () {
+              if (gachaBusy) return;
               gachaBanner = b.id;
               openGacha();
             }
@@ -13511,7 +15430,22 @@ button:focus-visible {
       });
       body.appendChild(tabs);
     }
+    if (gachaBanner === 'wear') {
+      var only0 = { body: gs.pickup.id };
+      body.appendChild(
+        el('div', { class: 'pickup' }, [
+          myCatCanvas(92, only0),
+          el('div', null, [
+            el('span', { class: 'pick-tag', text: 'こんしゅうの めだま ★4' }),
+            el('b', { text: gs.pickup.name }),
+            el('small', { text: gs.pickup.owned ? 'もう もっているよ。ほかの ★4 が 出るよ' : '★4 の はんぶんは この ふく!' }),
+            el('small', { text: 'あと ' + gs.pickup.daysLeft + 'にちで つぎの めだまに かわるよ' })
+          ])
+        ])
+      );
+    }
     function pull(n) {
+      if (gachaBusy) return;
       var r = L.pullGacha(state, gachaBanner, n, nowMs());
       if (!r.ok) {
         toast(r.message);
@@ -13519,10 +15453,26 @@ button:focus-visible {
       }
       log('info', 'ガチャ ' + gachaBanner + ' ×' + n + '(いちばん ★' + r.top + ')');
       refreshHud();
-      save();
-      openGacha(r);
-      showBonus(r.bonus);
-      if (r.top >= 3 && view.mode === 'home') addHearts(r.top >= 4 ? 6 : 3, 196, 230);
+      save(); // けいひん は ここで もう もらっている(えんしゅつの とちゅうで とじても なくならない)
+      gachaBusy = true;
+      one.disabled = true;
+      ten.disabled = true;
+      var machine = $('gachaMachine');
+      var capsule = $('gachaCapsule');
+      $('sheetBody').scrollTop = 0;
+      if (machine) machine.classList.add('shake');
+      window.setTimeout(function () {
+        if (!capsule) return;
+        capsule.className = 'capsule s' + r.top;
+        capsule.hidden = false;
+      }, 650);
+      window.setTimeout(function () {
+        gachaBusy = false;
+        if (sheet.open && document.body.contains(machine)) openGacha(r);
+        else toast('🎰 ' + r.message);
+        showBonus(r.bonus);
+        if (r.top >= 3 && view.mode === 'home') addHearts(r.top >= 4 ? 6 : 3, 196, 230);
+      }, 1350);
     }
     var one = el('button', { class: 'primary', type: 'button', text: '1かい ひく(🎟1)', onclick: function () { pull(1); } });
     var ten = el('button', { class: 'primary gold', type: 'button', text: '10れん(🎟10)', onclick: function () { pull(10); } });
@@ -13539,7 +15489,7 @@ button:focus-visible {
         if (p.kind === 'outfit') only[p.slot] = p.id;
         var card = el('div', { class: 'gcard s' + p.star }, [
           el('span', { class: 'gstar', text: '★★★★'.slice(0, p.star) }),
-          p.kind === 'outfit' ? myCatCanvas(44, only) : el('span', { class: 'gicon', text: p.icon }),
+          p.kind === 'outfit' ? myCatCanvas(result.results.length === 1 ? 96 : 52, only) : el('span', { class: 'gicon', text: p.icon }),
           el('small', { text: p.name })
         ]);
         card.style.animationDelay = (i * 0.07).toFixed(2) + 's';
@@ -13560,16 +15510,48 @@ button:focus-visible {
       table.appendChild(el('li', null, [el('span', { text: '★★★★'.slice(0, star) + ' ' + L.GACHA.stars[star] }), el('span', { text: pct(rate.single[star - 1]) + ' / ' + pct(rate.ten[star - 1]) })]));
     });
     body.appendChild(table);
-    var left = gachaBanner === 'event' ? gs.topLeft.event : gs.topLeft.normal;
+    var left = gs.topLeft[gachaBanner];
     body.appendChild(
       el('p', {
         class: 'note',
         text:
-          (gachaBanner === 'event' ? '★4 は この イベントの 限定 きせかえ' : '★4 は ガチャだけの きせかえ(てんしの わっか・きんの おおすず)') +
-          (left > 0 ? '。まだ ' + left + 'つ のこっているよ' : '。ぜんぶ そろったので、かわりに ' + (gachaBanner === 'event' ? 'しるし' : 'コイン') + ' が たくさん 出るよ') +
+          (gachaBanner === 'event' ? '★4 は この イベントの 限定 きせかえ' : gachaBanner === 'wear' ? '★3 と ★4 は ぜんしんの ふく。もっている ふくは 出ないよ。★4 は' : '★4 は ガチャだけの きせかえ(てんしの わっか・きんの おおすず)') +
+          (left > 0 ? (gachaBanner === 'wear' ? '' : '。') + 'まだ ' + left + 'つ のこっているよ' : (gachaBanner === 'wear' ? '' : '。') + 'ぜんぶ そろったので、かわりに ' + (gachaBanner === 'event' ? 'しるし' : gachaBanner === 'wear' ? 'いとまき' : 'コイン') + ' が たくさん 出るよ') +
           '。けん は あるいた 歩数 だけで もらえるよ(お金は つかわないよ)。'
       })
     );
+    if (gachaBanner === 'wear') {
+      // いとまき と こうかん(あつめた ふくの いちらん を かねる)
+      body.appendChild(el('h3', { text: '🧵 いとまき ' + gs.points + 'こ と こうかん' }));
+      body.appendChild(el('p', { class: 'note', text: 'どの ガチャでも 1かい ひくと いとまき が 1こ。ためれば すきな ふくと かならず こうかん できるよ。' }));
+      var wg = el('div', { class: 'grid friend-grid' });
+      gs.wear
+        .slice()
+        .sort(function (a, b) {
+          return b.star - a.star;
+        })
+        .forEach(function (w) {
+          var btn = el('button', {
+            class: 'ghost mini',
+            type: 'button',
+            text: w.owned ? 'もっているよ' : '🧵 ' + w.cost,
+            onclick: function () {
+              if (gachaBusy) return;
+              var r = L.exchangeWear(state, w.id);
+              toast(r.message);
+              if (!r.ok) return;
+              log('info', 'いとまきと こうかん: ' + w.id);
+              refreshHud();
+              save();
+              openGacha();
+              showBonus(r.bonus);
+            }
+          });
+          if (w.owned || !w.canGet) btn.disabled = true;
+          wg.appendChild(el('div', { class: 'cell wear' + (w.owned ? ' mine' : '') }, [el('span', { class: 'gstar', text: '★★★★'.slice(0, w.star) }), myCatCanvas(72, { body: w.id }), el('span', { text: w.name }), btn]));
+        });
+      body.appendChild(wg);
+    }
     var keep = sheet.open ? $('sheetBody').scrollTop : 0;
     openSheet('🎰 ガチャ', body);
     $('sheetBody').scrollTop = result ? 0 : keep;
